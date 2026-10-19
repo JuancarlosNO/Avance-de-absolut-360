@@ -6,15 +6,54 @@ const ADMIN_SECTION_META = {
   dashboard: { title: 'Dashboard', sub: 'Resumen general de tu tienda' },
   products: { title: 'Productos', sub: 'Gestiona el catálogo e inventario' },
   orders: { title: 'Pedidos', sub: 'Historial de compras de clientes' },
-  clients: { title: 'Clientes', sub: 'Usuarios registrados en la tienda' },
-  insights: { title: 'Insights IA', sub: 'Recomendaciones inteligentes automáticas' },
   quotes: { title: 'Cotizaciones', sub: 'Solicitudes de clientes' },
+  clients: { title: 'Clientes', sub: 'Usuarios registrados y actividad' },
   finance: { title: 'Finanzas', sub: 'Ingresos, gastos y balance (local)' },
   receipts: { title: 'Comprobantes', sub: 'Facturas y boletas registradas' },
   team: { title: 'Equipo', sub: 'Roles admin y vendedor' },
-  backup: { title: 'Respaldo', sub: 'Exportar / restaurar datos y EmailJS' },
-  profile: { title: 'Mi Perfil', sub: 'Datos de tu cuenta de administrador' }
+  emails: { title: 'Correos', sub: 'Avisos del sistema (cotizaciones y pedidos)' },
+  claims: { title: 'Reclamaciones', sub: 'Libro de reclamaciones de la tienda' },
+  profile: { title: 'Mi Perfil', sub: 'Datos de cuenta y EmailJS' }
 };
+
+
+/* ===== Día 5: empty states + responsive helpers ===== */
+function adminEmptyHTML({ icon, title, text, primaryLabel, primaryAction, secondaryLabel, secondaryAction }) {
+  const esc = (typeof escapeHtml === 'function') ? escapeHtml : (s) => String(s || '');
+  let actions = '';
+  if (primaryLabel || secondaryLabel) {
+    actions = '<div class="empty-actions">';
+    if (primaryLabel && primaryAction) {
+      actions += `<button type="button" class="btn-primary btn-sm" onclick="${primaryAction}">${esc(primaryLabel)}</button>`;
+    }
+    if (secondaryLabel && secondaryAction) {
+      actions += `<button type="button" class="btn-secondary btn-sm" onclick="${secondaryAction}">${esc(secondaryLabel)}</button>`;
+    }
+    actions += '</div>';
+  }
+  return `<div class="empty-admin">
+    <div class="big">${icon || '📭'}</div>
+    <h3>${esc(title || 'Sin datos')}</h3>
+    <p>${text || ''}</p>
+    ${actions}
+  </div>`;
+}
+
+function setAdminSidebarOpen(open) {
+  const sidebar = document.getElementById('adminSidebar');
+  let backdrop = document.getElementById('adminSidebarBackdrop');
+  if (!backdrop) {
+    backdrop = document.createElement('div');
+    backdrop.id = 'adminSidebarBackdrop';
+    backdrop.className = 'admin-sidebar-backdrop';
+    backdrop.addEventListener('click', () => setAdminSidebarOpen(false));
+    document.body.appendChild(backdrop);
+  }
+  if (!sidebar) return;
+  sidebar.classList.toggle('open', !!open);
+  backdrop.classList.toggle('show', !!open);
+  document.body.style.overflow = open && window.innerWidth <= 960 ? 'hidden' : '';
+}
 
 function guardAdminPage() {
   if (!isLoggedIn() || !isAdmin()) {
@@ -56,24 +95,25 @@ function switchAdminSection(section) {
   } else if (section === 'clients') {
     renderAdminClients();
     updateAdminBadges();
-  } else if (section === 'emails') { try { renderAdminEmails(); } catch (e) { console.warn(e); } }
-  if (section === 'quotes') {
+  } else if (section === 'emails') {
+    try { renderAdminEmails(); } catch (e) { console.warn(e); }
+  } else if (section === 'quotes') {
     renderAdminQuotes();
     updateAdminBadges();
-  } else if (section === 'insights') {
-    generateInsights();
   } else if (section === 'profile') {
     renderAdminProfile();
+    try { if (typeof loadEmailJSKeysIntoForm === 'function') loadEmailJSKeysIntoForm(); } catch (_) {}
+    try { if (typeof updateEmailJSStatus === 'function') updateEmailJSStatus(); } catch (_) {}
   }
 
   updateAdminNavBadges();
   // Close mobile sidebar
-  document.getElementById('adminSidebar')?.classList.remove('open');
+  try { setAdminSidebarOpen(false); } catch (_) { document.getElementById('adminSidebar')?.classList.remove('open'); }
 
   if (section === 'finance') renderFinance();
   if (section === 'receipts') renderReceipts();
   if (section === 'team') renderTeam();
-  if (section === 'backup') renderBackupStatus();
+  if (section === 'claims') { try { renderAdminClaims(); } catch (e) { console.warn(e); } }
 
 }
 
@@ -127,7 +167,13 @@ function renderActivityFeed() {
   });
 
   if (items.length === 0) {
-    feed.innerHTML = '<div class="empty-admin"><div class="big">📭</div><p>Sin actividad reciente</p></div>';
+    feed.innerHTML = adminEmptyHTML({
+      icon: '✨',
+      title: 'Sin actividad reciente',
+      text: 'Aquí verás inicios de sesión, pedidos y cambios del sistema.',
+      primaryLabel: 'Ver pedidos',
+      primaryAction: "switchAdminSection('orders')"
+    });
     return;
   }
 
@@ -182,7 +228,19 @@ function renderAdminOrders() {
   }
 
   if (rows.length === 0) {
-    list.innerHTML = '<div class="empty-admin"><div class="big">📭</div><p>' + (orders.length ? 'Sin resultados' : 'Aún no hay pedidos') + '</p></div>';
+    list.innerHTML = adminEmptyHTML({
+      icon: orders.length ? '🔎' : '🛒',
+      title: orders.length ? 'Sin resultados' : 'Aún no hay pedidos',
+      text: orders.length
+        ? 'Prueba otro término de búsqueda o limpia los filtros.'
+        : 'Cuando un cliente compre o acepte una cotización, los pedidos aparecerán aquí.',
+      primaryLabel: orders.length ? 'Limpiar búsqueda' : 'Ver tienda',
+      primaryAction: orders.length
+        ? "document.getElementById('adminOrdersSearch').value='';renderAdminOrders();"
+        : "location.href='app.html'",
+      secondaryLabel: 'Ir a cotizaciones',
+      secondaryAction: "switchAdminSection('quotes')"
+    });
     updateAdminBadges();
     return;
   }
@@ -298,7 +356,13 @@ function renderAdminQuotes() {
   if (countEl) countEl.textContent = qlist.length + ' cotizaciones' + (unseen ? ' · ' + unseen + ' nuevas' : '');
 
   if (!qlist.length) {
-    list.innerHTML = '<div class="empty-admin"><div class="big">📋</div><p>Aún no hay cotizaciones</p></div>';
+    list.innerHTML = adminEmptyHTML({
+      icon: '📋',
+      title: 'No hay cotizaciones',
+      text: 'Las solicitudes de cotización de la tienda aparecerán aquí para formalizar y enviar.',
+      primaryLabel: 'Ir al dashboard',
+      primaryAction: "switchAdminSection('dashboard')"
+    });
     return;
   }
 
@@ -394,7 +458,17 @@ function renderAdminClients() {
   if (countEl) countEl.textContent = clients.length + ' de ' + totalClients + ' clientes';
 
   if (clients.length === 0) {
-    list.innerHTML = '<div class="empty-admin"><div class="big">👥</div><p>' + (totalClients ? 'Sin resultados' : 'No hay clientes registrados') + '</p></div>';
+    list.innerHTML = adminEmptyHTML({
+      icon: totalClients ? '🔎' : '👥',
+      title: totalClients ? 'Sin resultados' : 'No hay clientes registrados',
+      text: totalClients
+        ? 'Ningún cliente coincide con la búsqueda.'
+        : 'Los registros desde la tienda aparecerán aquí automáticamente.',
+      primaryLabel: totalClients ? 'Limpiar búsqueda' : 'Ver tienda',
+      primaryAction: totalClients
+        ? "document.getElementById('adminClientsSearch').value='';renderAdminClients();"
+        : "location.href='app.html'"
+    });
     return;
   }
 
@@ -407,8 +481,8 @@ function renderAdminClients() {
         <div class="client-row-main">
           <div class="user-avatar client-avatar">${(c.name || 'C')[0].toUpperCase()}</div>
           <div>
-            <strong>${c.name}</strong>
-            <div class="client-email">${c.email}</div>
+            <strong>${typeof escapeHtml==='function'?escapeHtml(c.name):c.name}</strong>
+            <div class="client-email">${typeof escapeHtml==='function'?escapeHtml(c.email):c.email}</div>
             <div class="client-sub">
               Desde ${c.createdAt || '—'}
               ${c.phone ? ' · ' + c.phone : ''}
@@ -442,112 +516,26 @@ function updateAdminNavBadges() {
     bc.textContent = n || '';
     bc.style.display = n ? 'inline-flex' : 'none';
   }
+  try {
+    const claims = JSON.parse(localStorage.getItem('claims') || '[]');
+    const cu = claims.filter(c => c.seenByAdmin === false).length;
+    const bcl = document.getElementById('badgeClaims');
+    if (bcl) {
+      if (cu > 0) { bcl.textContent = cu; bcl.style.display = 'inline-flex'; bcl.classList.add('badge-alert'); }
+      else { bcl.textContent = ''; bcl.style.display = 'none'; bcl.classList.remove('badge-alert'); }
+    }
+  } catch (_) {}
+  try {
+    const qlist = (typeof quotes !== 'undefined' && Array.isArray(quotes)) ? quotes : JSON.parse(localStorage.getItem('quotes') || '[]');
+    const uq = qlist.filter(q => q.seenByAdmin === false).length;
+    const bq = document.getElementById('badgeQuotes');
+    if (bq) {
+      if (uq > 0) { bq.textContent = uq; bq.style.display = 'inline-flex'; bq.classList.add('badge-alert'); }
+      else { bq.textContent = ''; bq.style.display = 'none'; bq.classList.remove('badge-alert'); }
+    }
+  } catch (_) {}
 }
 
-function generateInsights() {
-  const grid = document.getElementById('insightsGrid');
-  if (!grid) return;
-
-  const insights = [];
-  const lowStock = products.filter(p => p.stock > 0 && p.stock <= 5);
-  const outStock = products.filter(p => p.stock <= 0);
-  const topRated = [...products].filter(p => p.inStock).sort((a, b) => (b.rating || 0) - (a.rating || 0))[0];
-  const offers = products.filter(p => p.offer);
-  const totalRevenue = orders.reduce((s, o) => s + o.total, 0);
-  const avgOrder = orders.length ? totalRevenue / orders.length : 0;
-  const cats = {};
-  products.forEach(p => { cats[p.category] = (cats[p.category] || 0) + 1; });
-  const topCat = Object.entries(cats).sort((a, b) => b[1] - a[1])[0];
-  const noDesc = products.filter(p => !p.description || p.description.length < 20);
-
-  if (outStock.length > 0) {
-    insights.push({
-      icon: '🚨',
-      title: `${outStock.length} producto(s) agotados`,
-      text: outStock.slice(0, 3).map(p => p.name).join(', ') + (outStock.length > 3 ? '…' : '') + '. Reabastece para no perder ventas.',
-      priority: 'high'
-    });
-  }
-  if (lowStock.length > 0) {
-    insights.push({
-      icon: '⚡',
-      title: 'Stock bajo detectado',
-      text: `${lowStock.length} productos con ≤5 unidades. Prioriza reposición de: ${lowStock.slice(0, 2).map(p => p.name).join(', ')}.`,
-      priority: 'med'
-    });
-  }
-  if (topRated) {
-    insights.push({
-      icon: '⭐',
-      title: 'Producto estrella',
-      text: `"${topRated.name}" lidera con ⭐${topRated.rating} (${topRated.reviews} reseñas). Ideal para destacarlo en inicio.`,
-      priority: 'low'
-    });
-  }
-  if (offers.length === 0) {
-    insights.push({
-      icon: '🔥',
-      title: 'Sin ofertas activas',
-      text: 'No hay productos en oferta. Crear promociones puede aumentar la conversión hasta un 25%.',
-      priority: 'med'
-    });
-  } else {
-    insights.push({
-      icon: '🔥',
-      title: `${offers.length} ofertas activas`,
-      text: 'Buen ritmo promocional. Revisa que tengan stock suficiente para no frustrar a los clientes.',
-      priority: 'low'
-    });
-  }
-  if (orders.length > 0) {
-    insights.push({
-      icon: '💵',
-      title: 'Ticket promedio',
-      text: `Ingresos totales ${formatPrice(totalRevenue)} en ${orders.length} pedidos. Ticket medio: ${formatPrice(avgOrder)}.`,
-      priority: 'low'
-    });
-  } else {
-    insights.push({
-      icon: '🛒',
-      title: 'Aún no hay ventas',
-      text: 'Comparte la tienda o activa cupones (BIENVENIDO10) para atraer las primeras compras.',
-      priority: 'med'
-    });
-  }
-  if (topCat) {
-    insights.push({
-      icon: '📂',
-      title: `Categoría dominante: ${topCat[0]}`,
-      text: `${topCat[1]} productos. Considera equilibrar el catálogo o potenciar las otras categorías.`,
-      priority: 'low'
-    });
-  }
-  if (noDesc.length > 0) {
-    insights.push({
-      icon: '📝',
-      title: 'Descripciones incompletas',
-      text: `${noDesc.length} productos tienen descripción corta o vacía. Mejora el SEO y la conversión.`,
-      priority: 'med'
-    });
-  }
-  const clients = users.filter(u => u.role === 'client').length;
-  insights.push({
-    icon: '👥',
-    title: `${clients} cliente(s) registrados`,
-    text: clients < 3
-      ? 'Base de clientes pequeña. Facilita el registro y ofrece beneficios exclusivos.'
-      : 'Buena base de usuarios. Analiza pedidos para campañas de recompra.',
-    priority: clients < 3 ? 'med' : 'low'
-  });
-
-  grid.innerHTML = insights.map(i => `
-    <div class="insight-card priority-${i.priority}">
-      <div class="insight-icon">${i.icon}</div>
-      <h4>${i.title}</h4>
-      <p>${i.text}</p>
-    </div>
-  `).join('');
-}
 
 function renderAdminProfile() {
   if (!currentUser) return;
@@ -597,18 +585,22 @@ function initAdminPage() {
   if (chipName) chipName.textContent = (currentUser.name || 'Admin').split(' ')[0];
   if (chipAvatar) chipAvatar.textContent = (currentUser.name || 'A')[0].toUpperCase();
 
-  // Sidebar toggle mobile
+  // Sidebar toggle mobile (Día 5)
   const sidebarEl = document.getElementById('adminSidebar');
   document.getElementById('sidebarToggle')?.addEventListener('click', (e) => {
     e.stopPropagation();
-    sidebarEl?.classList.toggle('open');
+    const open = !sidebarEl?.classList.contains('open');
+    setAdminSidebarOpen(open);
   });
   document.addEventListener('click', (e) => {
     if (!sidebarEl || !sidebarEl.classList.contains('open')) return;
     if (window.innerWidth > 960) return;
     if (!sidebarEl.contains(e.target) && !e.target.closest('#sidebarToggle')) {
-      sidebarEl.classList.remove('open');
+      setAdminSidebarOpen(false);
     }
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 960) setAdminSidebarOpen(false);
   });
 
   // Profile form
@@ -625,7 +617,7 @@ function initAdminPage() {
       users[idx].name = name;
       users[idx].phone = phone;
       users[idx].address = address;
-      if (newPass && newPass.length >= 6) users[idx].password = newPass;
+      if (newPass && newPass.length >= 6) users[idx].password = (typeof hashPassword === 'function' ? hashPassword(newPass) : newPass);
       saveUsers();
       currentUser.name = name;
       currentUser.phone = phone;
@@ -783,7 +775,7 @@ function printQuote(quoteId, opts) {
   if (!q) return alert('Cotización no encontrada');
   const storeEmail = (typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email)
     ? STORE_CONTACT.email
-    : 'comercial@absolut-360.com';
+    : 'comercial@absolut360.com';
   const qty = Number(q.qty) || 1;
   const total = Number(q.amount != null ? q.amount : (q.total || 0));
   const unit = q.unitPrice != null ? Number(q.unitPrice) : (qty ? total / qty : total);
@@ -919,7 +911,7 @@ async function downloadQuotePDF(quoteId) {
   }
   const storeEmail = (typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email)
     ? STORE_CONTACT.email
-    : 'comercial@absolut-360.com';
+    : 'comercial@absolut360.com';
   const qty = Number(q.qty) || 1;
   const total = Number(q.amount != null ? q.amount : (q.total || 0));
   const unit = q.unitPrice != null ? Number(q.unitPrice) : (qty ? total / qty : total);
@@ -1102,7 +1094,13 @@ function renderFinance() {
   const el = document.getElementById('financeList');
   if (!el) return;
   if (!list.length) {
-    el.innerHTML = '<div class="empty-admin"><div class="big">💰</div><p>Sin movimientos. Registra ingresos o gastos.</p></div>';
+    el.innerHTML = adminEmptyHTML({
+      icon: '💰',
+      title: 'Sin movimientos',
+      text: 'Registra ingresos o gastos para ver el balance de la demo.',
+      primaryLabel: 'Registrar movimiento',
+      primaryAction: "document.getElementById('financeModal')?.classList.add('show')"
+    });
     return;
   }
   el.innerHTML = list.map(f => `
@@ -1169,7 +1167,13 @@ function renderReceipts() {
   if (!el) return;
   const list = getReceipts();
   if (!list.length) {
-    el.innerHTML = '<div class="empty-admin"><div class="big">🧾</div><p>Sin comprobantes aún</p></div>';
+    el.innerHTML = adminEmptyHTML({
+      icon: '🧾',
+      title: 'Sin comprobantes',
+      text: 'Aún no hay facturas o boletas registradas en esta demo.',
+      primaryLabel: 'Ver pedidos',
+      primaryAction: "switchAdminSection('orders')"
+    });
     return;
   }
   el.innerHTML = list.map(r => `
@@ -1209,6 +1213,16 @@ function renderTeam() {
   const el = document.getElementById('teamList');
   if (!el) return;
   const staff = getStaff();
+  if (!staff.length) {
+    el.innerHTML = adminEmptyHTML({
+      icon: '👔',
+      title: 'Sin miembros de equipo',
+      text: 'Agrega administradores o vendedores para gestionar la tienda.',
+      primaryLabel: 'Agregar staff',
+      primaryAction: "openTeamModal()"
+    });
+    return;
+  }
   el.innerHTML = staff.map(s => `
     <div class="order-row">
       <div class="order-row-main">
@@ -1243,7 +1257,7 @@ function saveTeamMember() {
   try {
     const users = JSON.parse(localStorage.getItem('users') || '[]');
     if (!users.some(u => (u.email||'').toLowerCase() === email)) {
-      users.push({ id: Date.now(), name, email, password, role, points: 0 });
+      users.push({ id: Date.now(), name, email, password: (typeof hashPassword === 'function' ? hashPassword(password) : password), role, points: 0 });
       localStorage.setItem('users', JSON.stringify(users));
     }
   } catch (_) {}
@@ -1332,35 +1346,7 @@ function renderBackupStatus() {
 function testEmailJSHint() {
   alert('Para activar EmailJS:\n1) Crea cuenta en https://www.emailjs.com\n2) Crea un Service y Template\n3) En app.js busca EMAILJS_CONFIG y pon:\n   enabled: true,\n   publicKey, serviceId, templateId\n4) Recarga la tienda.\n\nHasta entonces se usan mailto y WhatsApp.');
 }
-function runImageSeoDemo() {
-  const products = JSON.parse(localStorage.getItem('products') || '[]');
-  const out = document.getElementById('seoDemoOut');
-  if (!out) return;
-  const sample = (products.length ? products : []).slice(0, 8);
-  if (!sample.length) {
-    out.textContent = 'No hay productos.';
-    return;
-  }
-  out.innerHTML = sample.map(p => {
-    const slug = String(p.name || 'producto')
-      .toLowerCase()
-      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '')
-      .slice(0, 60);
-    return `<div style="padding:6px 0;border-bottom:1px solid rgba(148,163,184,0.12)"><strong>${p.name}</strong><br><code>${slug}-absolut360.jpg</code><br><span style="color:#94a3b8">Alt: ${String(p.name).slice(0, 80)} | Absolut 360</span></div>`;
-  }).join('');
-}
 
-// Wire modal close buttons
-document.addEventListener('click', (e) => {
-  if (e.target.matches('[data-close]')) {
-    e.target.closest('.modal-overlay')?.classList.remove('show');
-  }
-});
-
-
-/* ===== Cotización formal + link de aceptación (demo video) ===== */
 function adminGetQuotes() {
   if (typeof quotes !== 'undefined' && Array.isArray(quotes)) return quotes;
   return JSON.parse(localStorage.getItem('quotes') || '[]');
@@ -1391,7 +1377,7 @@ function adminOpenFormalizeQuote(id) {
       <div style="background:rgba(201,162,39,0.12);border:1px solid rgba(201,162,39,0.35);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:12px;line-height:1.45">
         <strong style="color:#e8c547">📧 Correo comercial (como en el video)</strong><br>
         La copia del PDF se envía a:<br>
-        <code style="color:#f1f5f9;font-size:13px">${(typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email) ? STORE_CONTACT.email : 'comercial@absolut-360.com'}</code>
+        <code style="color:#f1f5f9;font-size:13px">${(typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email) ? STORE_CONTACT.email : 'comercial@absolut360.com'}</code>
         <div style="margin-top:6px;color:#94a3b8">Cliente recibe: <strong style="color:#cbd5e1">${q.email || 'sin email'}</strong></div>
       </div>
       <div class="form-group" style="margin-bottom:10px"><label style="display:block;font-size:12px;margin-bottom:4px">Monto total (S/)</label>
@@ -1428,7 +1414,7 @@ function adminSendFormalQuote(id) {
     q.notes = notes;
     q.status = 'enviada';
     q.seenByAdmin = true;
-    if (!q.token) q.token = 'T' + Math.random().toString(36).slice(2, 10).toUpperCase();
+    if (!q.token) q.token = (typeof genSecureToken === 'function' ? genSecureToken('COT') : 'T' + Math.random().toString(36).slice(2, 10).toUpperCase());
     adminSaveQuotes(list);
   }
   document.getElementById('formalizeQuoteModal')?.classList.remove('show');
@@ -1444,7 +1430,7 @@ function adminSendFormalQuote(id) {
 
   const storeEmail = (typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email)
     ? STORE_CONTACT.email
-    : 'comercial@absolut-360.com';
+    : 'comercial@absolut360.com';
 
   const subjectClient = 'Cotización ' + q.id + ' — Absolut 360 (PDF)';
   const bodyClient = [
@@ -1545,7 +1531,7 @@ function adminCopyQuoteLink(id) {
   const q = list.find(x => x.id === id);
   if (!q) return;
   if (!q.token) {
-    q.token = 'T' + Math.random().toString(36).slice(2, 10).toUpperCase();
+    q.token = (typeof genSecureToken === 'function' ? genSecureToken('COT') : 'T' + Math.random().toString(36).slice(2, 10).toUpperCase());
     adminSaveQuotes(list);
   }
   const link = (typeof getQuoteAcceptUrl === 'function')
@@ -1588,7 +1574,13 @@ function renderAdminEmails() {
     }
   }
   if (!emails.length) {
-    list.innerHTML = '<div class="empty-admin"><div class="big">📧</div><p>Aún no hay correos del sistema.<br><small>Se generan al aceptar una cotización o confirmar un pedido.</small></p></div>';
+    list.innerHTML = adminEmptyHTML({
+      icon: '📧',
+      title: 'Bandeja vacía',
+      text: 'Los correos se generan al aceptar cotizaciones o confirmar pedidos.',
+      primaryLabel: 'Ver cotizaciones',
+      primaryAction: "switchAdminSection('quotes')"
+    });
     return;
   }
   list.innerHTML = emails.map(e => {
@@ -1662,3 +1654,189 @@ window.adminOpenEmail = adminOpenEmail;
 window.adminMarkEmailRead = adminMarkEmailRead;
 window.adminMarkAllEmailsRead = adminMarkAllEmailsRead;
 window.adminClearEmails = adminClearEmails;
+
+
+/* Día 1–2: EmailJS desde admin */
+function saveEmailJSKeysFromAdmin() {
+  const publicKey = (document.getElementById('ejPublicKey') || {}).value || '';
+  const serviceId = (document.getElementById('ejServiceId') || {}).value || '';
+  const templateId = (document.getElementById('ejTemplateId') || {}).value || '';
+  if (!publicKey || !serviceId || !templateId) {
+    if (typeof showToast === 'function') showToast('Completa Public Key, Service ID y Template ID', 'warning');
+    return;
+  }
+  localStorage.setItem('EMAILJS_KEYS', JSON.stringify({
+    enabled: true,
+    publicKey: publicKey.trim(),
+    serviceId: serviceId.trim(),
+    templateId: templateId.trim()
+  }));
+  try { if (typeof initEmailJSFromConfig === 'function') initEmailJSFromConfig(); } catch (_) {}
+  if (typeof updateEmailJSStatus === 'function') updateEmailJSStatus();
+  if (typeof showToast === 'function') showToast('Claves EmailJS guardadas en este navegador', 'success');
+}
+
+function testEmailJSSend() {
+  if (typeof isEmailJSReady !== 'function' || !isEmailJSReady()) {
+    alert('EmailJS aún no está listo. Guarda las 3 claves y recarga si hace falta.');
+    return;
+  }
+  const to = (typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email) || 'comercial@absolut360.com';
+  sendGenericEmailJS({
+    subject: 'Prueba EmailJS — Absolut 360',
+    message: 'Este es un correo de prueba desde el panel admin.\nFecha: ' + new Date().toLocaleString('es'),
+    client_name: 'Admin',
+    order_id: 'TEST'
+  }).then(ok => {
+    if (typeof showToast === 'function') showToast(ok ? 'Correo de prueba enviado' : 'Falló el envío (revisa template/service)', ok ? 'success' : 'error');
+  });
+}
+
+function loadEmailJSKeysIntoForm() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('EMAILJS_KEYS') || 'null');
+    if (!saved) return;
+    const a = document.getElementById('ejPublicKey');
+    const b = document.getElementById('ejServiceId');
+    const c = document.getElementById('ejTemplateId');
+    if (a && saved.publicKey) a.value = saved.publicKey;
+    if (b && saved.serviceId) b.value = saved.serviceId;
+    if (c && saved.templateId) c.value = saved.templateId;
+  } catch (_) {}
+}
+
+// auto-load when profile/settings section may show
+document.addEventListener('DOMContentLoaded', function () {
+  try { loadEmailJSKeysIntoForm(); } catch (_) {}
+  try { if (typeof updateEmailJSStatus === 'function') updateEmailJSStatus(); } catch (_) {}
+});
+
+window.saveEmailJSKeysFromAdmin = saveEmailJSKeysFromAdmin;
+window.testEmailJSSend = testEmailJSSend;
+window.loadEmailJSKeysIntoForm = loadEmailJSKeysIntoForm;
+
+
+/* ===== Día 7: Reclamaciones en admin ===== */
+function getClaimsList() {
+  try { return JSON.parse(localStorage.getItem('claims') || '[]'); } catch (_) { return []; }
+}
+function saveClaimsList(list) {
+  localStorage.setItem('claims', JSON.stringify(list));
+}
+
+function renderAdminClaims() {
+  const list = document.getElementById('adminClaimsList');
+  const countEl = document.getElementById('adminClaimsCount');
+  if (!list) return;
+  let rows = getClaimsList();
+  const q = (document.getElementById('adminClaimsSearch')?.value || '').toLowerCase().trim();
+  const filter = document.getElementById('adminClaimsFilter')?.value || 'all';
+  if (filter === 'nuevos') rows = rows.filter(c => c.seenByAdmin === false);
+  else if (filter === 'reclamo') rows = rows.filter(c => (c.type || '') === 'reclamo');
+  else if (filter === 'queja') rows = rows.filter(c => (c.type || '') === 'queja');
+  if (q) {
+    rows = rows.filter(c => {
+      const hay = [c.id, c.name, c.email, c.phone, c.doc, c.order, c.detail, c.request, c.type].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+  }
+  const all = getClaimsList();
+  const unseen = all.filter(c => c.seenByAdmin === false).length;
+  if (countEl) {
+    countEl.textContent = rows.length + ' de ' + all.length +
+      (unseen ? ' · ' + unseen + ' nueva' + (unseen > 1 ? 's' : '') : '');
+  }
+  const badge = document.getElementById('badgeClaims');
+  if (badge) {
+    if (unseen > 0) {
+      badge.textContent = unseen;
+      badge.style.display = 'inline-flex';
+      badge.classList.add('badge-alert');
+    } else {
+      badge.textContent = '';
+      badge.style.display = 'none';
+      badge.classList.remove('badge-alert');
+    }
+  }
+
+  if (!rows.length) {
+    list.innerHTML = adminEmptyHTML({
+      icon: all.length ? '🔎' : '📕',
+      title: all.length ? 'Sin resultados' : 'Sin reclamaciones',
+      text: all.length
+        ? 'Ninguna reclamación coincide con el filtro.'
+        : 'Cuando un cliente envíe el libro de reclamaciones, aparecerá aquí.',
+      primaryLabel: all.length ? 'Limpiar filtro' : 'Ver formulario',
+      primaryAction: all.length
+        ? "document.getElementById('adminClaimsSearch').value='';document.getElementById('adminClaimsFilter').value='all';renderAdminClaims();"
+        : "location.href='reclamaciones.html'"
+    });
+    return;
+  }
+
+  const esc = (typeof escapeHtml === 'function') ? escapeHtml : (s) => String(s || '');
+  list.innerHTML = rows.map(c => {
+    const isNew = c.seenByAdmin === false;
+    const typeLabel = c.type === 'queja' ? 'Queja' : 'Reclamo';
+    const phone = String(c.phone || '').replace(/\D/g, '');
+    const wa = phone
+      ? `https://wa.me/${phone}?text=${encodeURIComponent('Hola ' + (c.name || '') + ', sobre tu ' + typeLabel.toLowerCase() + ' ' + (c.id || '') + ': ')}`
+      : '#';
+    const mail = 'mailto:' + encodeURIComponent(c.email || '') +
+      '?subject=' + encodeURIComponent('Respuesta ' + typeLabel + ' ' + (c.id || '')) +
+      '&body=' + encodeURIComponent('Hola ' + (c.name || '') + ',\n\nRespecto a tu ' + typeLabel.toLowerCase() + ' ' + (c.id || '') + ':\n\n');
+    return `
+      <div class="order-row${isNew ? ' order-new' : ''}">
+        <div class="order-row-main">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <strong class="order-id">${esc(c.id)}</strong>
+            ${isNew ? '<span class="badge-new-order">NUEVA</span>' : ''}
+            <span class="status-pill ${c.type === 'queja' ? 'offer' : 'low'}">${typeLabel}</span>
+          </div>
+          <div class="order-meta">${esc(c.name)} · ${esc(c.email)} · ${esc(c.phone)} · ${c.date ? new Date(c.date).toLocaleString('es') : ''}</div>
+          <div class="order-items">
+            ${c.doc ? '<div>Doc: ' + esc(c.doc) + '</div>' : ''}
+            ${c.order ? '<div>Pedido: ' + esc(c.order) + '</div>' : ''}
+            <div style="margin-top:6px"><strong>Detalle:</strong> ${esc((c.detail || '').slice(0, 280))}${(c.detail || '').length > 280 ? '…' : ''}</div>
+            ${c.request ? '<div style="margin-top:4px"><strong>Pedido:</strong> ' + esc(c.request) + '</div>' : ''}
+          </div>
+        </div>
+        <div class="order-row-side">
+          <div class="order-admin-actions">
+            <a class="btn-secondary btn-sm" href="${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WA</a>
+            <a class="btn-ghost btn-sm" href="${mail}" style="text-decoration:none">✉️ Email</a>
+            <button type="button" class="btn-ghost btn-sm" onclick="adminMarkClaimSeen('${esc(c.id)}')">✓ Vista</button>
+            <button type="button" class="btn-ghost btn-sm" onclick="adminDeleteClaim('${esc(c.id)}')">🗑️</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function adminMarkClaimSeen(id) {
+  const list = getClaimsList();
+  const c = list.find(x => x.id === id);
+  if (c) c.seenByAdmin = true;
+  saveClaimsList(list);
+  renderAdminClaims();
+  try { updateAdminNavBadges(); } catch (_) {}
+}
+function adminMarkAllClaimsSeen() {
+  const list = getClaimsList();
+  list.forEach(c => { c.seenByAdmin = true; });
+  saveClaimsList(list);
+  renderAdminClaims();
+  if (typeof showToast === 'function') showToast('Reclamaciones marcadas como vistas', 'success');
+  try { updateAdminNavBadges(); } catch (_) {}
+}
+function adminDeleteClaim(id) {
+  if (!confirm('¿Eliminar esta reclamación?')) return;
+  saveClaimsList(getClaimsList().filter(c => c.id !== id));
+  renderAdminClaims();
+  try { updateAdminNavBadges(); } catch (_) {}
+}
+
+window.renderAdminClaims = renderAdminClaims;
+window.adminMarkClaimSeen = adminMarkClaimSeen;
+window.adminMarkAllClaimsSeen = adminMarkAllClaimsSeen;
+window.adminDeleteClaim = adminDeleteClaim;

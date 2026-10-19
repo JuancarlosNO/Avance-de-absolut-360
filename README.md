@@ -43,3 +43,16 @@ Sirve la carpeta con cualquier servidor estático o abre `app.html` en el navega
 
 ## EmailJS (opcional)
 En `app.js` → `EMAILJS_CONFIG`: `enabled: true` + tus claves de emailjs.com
+
+
+## Arquitectura JS (Día 3–4)
+
+Ver `DIA-3-4.md`. Orden de scripts:
+
+`security.js` → `config.js` → `js/state.js` → `js/quotes-email.js` → `js/auth.js` → `js/cart-checkout.js` → `app.js`
+
+## Seguridad (Día 6)
+
+Ver `DIA-6.md`. Se añadió `js/crypto-demo.js` (tras `security.js`, antes de `config.js`):
+- **Tokens de cotización** seguros de 128 bits (`crypto.getRandomValues`).
+- **Hash de contraseñas demo** (`sha256$salt$hash`): ya no se guardan en texto plano.

@@ -7078,3 +7078,238 @@ body:not(.admin-body) .cv-hero-visual {
 body:not(.admin-body) .cv-trust-bar {
   animation: proFadeUp 0.5s 0.15s ease both;
 }
+
+
+/* Día 1–2: validación de formularios */
+.input-error {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
+}
+.field-error {
+  color: #ef4444;
+  font-size: 12px;
+  margin-top: 4px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+
+/* WA + cotización garantizados */
+.floating-whatsapp {
+  position: fixed !important;
+  left: 20px !important;
+  right: auto !important;
+  bottom: 24px !important;
+  z-index: 9998 !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #25D366 !important;
+  color: #fff !important;
+  border-radius: 999px;
+  text-decoration: none !important;
+  box-shadow: 0 8px 28px rgba(37, 211, 102, 0.45);
+  font-weight: 700;
+  font-size: 14px;
+}
+.floating-whatsapp:hover {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+}
+.btn-wa-card,
+.btn-card-secondary,
+.abs-wa,
+.abs-quote-btn {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  position: relative;
+  z-index: 2;
+}
+#quoteRequestModal.modal-overlay {
+  z-index: 10050 !important;
+}
+#quoteRequestModal.modal-overlay.show {
+  display: flex !important;
+}
+.abs-extra-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.abs-wa {
+  background: #25D366 !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 12px !important;
+  padding: 12px 16px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
+.abs-quote-btn {
+  background: transparent !important;
+  color: #6d28d9 !important;
+  border: 1.5px solid rgba(109, 40, 217, 0.4) !important;
+  border-radius: 12px !important;
+  padding: 11px 16px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
+.abs-quote-btn:hover {
+  background: rgba(109, 40, 217, 0.08) !important;
+}
+
+
+/* Modal cotización siempre visible */
+#quoteRequestModal.modal-overlay.show,
+#quoteRequestModal.show {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  z-index: 10060 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+#quoteRequestModal .quote-modal-box {
+  background: var(--color-bg, #fff);
+  color: var(--color-text, #111);
+  border-radius: 16px;
+  box-shadow: 0 25px 80px rgba(0,0,0,0.35);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+body.dark-mode #quoteRequestModal .quote-modal-box {
+  background: #1e293b;
+  color: #f1f5f9;
+}
+
+
+/* WA-FORCE */
+a#floatingWhatsApp.floating-whatsapp,
+.floating-whatsapp {
+  position: fixed !important;
+  left: 16px !important;
+  right: auto !important;
+  bottom: 24px !important;
+  z-index: 9998 !important;
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  background: #25D366 !important;
+  color: #fff !important;
+  text-decoration: none !important;
+  border: none !important;
+  box-shadow: 0 8px 28px rgba(37, 211, 102, 0.45) !important;
+}
+.btn-wa-card {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  z-index: 5 !important;
+  background: rgba(37, 211, 102, 0.15) !important;
+  border: 1.5px solid #25D366 !important;
+  color: #128C7E !important;
+}
+.btn-wa-card:hover {
+  background: #25D366 !important;
+  color: #fff !important;
+}
+button.abs-wa {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  background: #25D366 !important;
+  color: #fff !important;
+  border: none !important;
+}
+@media (max-width: 640px) {
+  a#floatingWhatsApp.floating-whatsapp {
+    width: 56px !important;
+    height: 56px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    justify-content: center !important;
+  }
+  a#floatingWhatsApp .wa-text { display: none !important; }
+}
+
+
+/* WA-ANCHOR */
+a.btn-wa-card {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 1.5px solid #25D366;
+  background: rgba(37, 211, 102, 0.15);
+  color: #128C7E;
+  font-size: 18px;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  z-index: 5;
+}
+a.btn-wa-card:hover {
+  background: #25D366 !important;
+  color: #fff !important;
+}
+a.abs-wa {
+  display: block !important;
+  background: #25D366 !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 12px !important;
+  padding: 12px 16px !important;
+  font-weight: 700 !important;
+  text-align: center;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+}
+a#floatingWhatsApp {
+  z-index: 99999 !important;
+  pointer-events: auto !important;
+}
+
+
+/* CART-FORCE */
+#cartModal.modal-overlay.show {
+  display: flex !important;
+  z-index: 10050 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+#cartModal .modal-cart {
+  max-width: 480px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.cart-floating,
+#cartFloating {
+  position: fixed !important;
+  right: 20px !important;
+  left: auto !important;
+  bottom: 24px !important;
+  z-index: 9997 !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.cart-floating.has-items {
+  box-shadow: 0 8px 28px rgba(109, 40, 217, 0.55) !important;
+}
+.btn-add-cart:not(:disabled) {
+  cursor: pointer !important;
+  pointer-events: auto !important;
+}

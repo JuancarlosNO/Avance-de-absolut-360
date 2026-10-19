@@ -1,51 +1,11 @@
+/**
+ * Absolut 360 — app.js (core UI + init)
+ * Día 3–4: lógica de catálogo, filtros, dashboard, tema e init.
+ * Cargar DESPUÉS de: config.js → js/state.js → js/quotes-email.js → js/auth.js → js/cart-checkout.js
+ */
 // ============================================
-// Absolut 360 Store v3.1 - Roles + Dashboard Cliente
+// Absolut 360 Store — UI Core
 // ============================================
-
-const DEFAULT_IMAGE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23667eea'/%3E%3Cstop offset='100%25' stop-color='%23764ba2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='400' fill='url(%23g)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui' font-size='18' fill='white' font-weight='bold'%3EProducto%3C/text%3E%3C/svg%3E";
-
-const defaultProducts = [
-  { id: 1, name: "PACK NETWORKING NFC", category: "Productos NFC", price: 109.00, oldPrice: null, stock: 40, rating: 4.8, reviews: 32, image: 'images/products/nfc-pack.jpg', inStock: true, offer: false, isNew: true, description: "Pack completo de networking con tarjetas NFC inteligentes para potenciar tu marca personal y profesional.", features: ["Tarjetas NFC", "Personalización", "App de gestión", "Diseño premium"], sku: "NFC-PACK-001", tag: "PACK" },
-  { id: 2, name: "TARJETA DE PRESENTACIÓN DIGITAL NFC – INTELIGENTE Y PERSONALIZADA (ABSOLUT 360)", category: "Tecnología NFC", price: 90.00, oldPrice: null, stock: 99, rating: 4.9, reviews: 58, image: 'images/products/nfc-card.jpg', inStock: true, offer: false, isNew: true, description: "Conecta, comparte y destaca con la Tarjeta de Presentación Digital NFC de Absolut 360. Una solución innovadora, elegante y personalizada que te permite compartir tus datos de contacto, redes sociales y perfil profesional con solo acercar tu tarjeta a un celular compatible con NFC.\n\nIdeal para emprendedores, profesionales y empresas que buscan proyectar una imagen moderna, fortalecer su networking y generar nuevas oportunidades de negocio.\n\nAlternativa moderna y práctica a las tarjetas de presentación tradicionales. Ideal para reuniones, eventos, ferias y contactos comerciales.\n\nAbsolut 360: tu identidad profesional, siempre a un toque de distancia.", features: ["NFC inteligente", "Personalizable", "Perfil digital", "Redes sociales", "Diseño elegante"], sku: "NFC-TAR-002", tag: null },
-  { id: 3, name: "WOWCARD NFC - TARJETA INTELIGENTE", category: "Productos NFC", price: 49.00, oldPrice: null, stock: 120, rating: 4.7, reviews: 41, image: 'images/products/wowcard.jpg', inStock: true, offer: true, isNew: false, description: "Tarjeta NFC inteligente Wowcard. Comparte tu información de contacto al instante.", features: ["Chip NFC", "Resistente", "Personalizable"], sku: "NFC-WOW-003", tag: null },
-  { id: 4, name: "WOWRING NFC - ANILLO INTELIGENTE", category: "Productos NFC", price: 250.00, oldPrice: null, stock: 25, rating: 4.6, reviews: 18, image: 'images/products/wowring.jpg', inStock: true, offer: false, isNew: true, description: "Anillo inteligente con tecnología NFC. Discreto, moderno y siempre contigo.", features: ["Anillo NFC", "Acero premium", "Impermeable"], sku: "NFC-RING-004", tag: null },
-  { id: 5, name: "CUADERNOS PUBLICITARIOS M1 PERSONALIZADOS X100", category: "Cuadernos", price: 1770.00, oldPrice: null, stock: 15, rating: 4.5, reviews: 12, image: 'images/products/notebook1.jpg', inStock: true, offer: false, isNew: false, description: "Cuadernos corporativos personalizados x100 unidades. Ideal para empresas y merchandising.", features: ["x100 und", "Logo personalizado", "Tapa dura"], sku: "CUA-M1-005", tag: null },
-  { id: 6, name: "CUADERNOS PUBLICITARIOS M2 PERSONALIZADOS X100", category: "Cuadernos", price: 2950.00, oldPrice: null, stock: 10, rating: 4.5, reviews: 9, image: 'images/products/notebook2.jpg', inStock: true, offer: false, isNew: false, description: "Cuadernos publicitarios M2 personalizados x100. Acabado premium para tu marca.", features: ["x100 und", "Acabado premium", "Personalizable"], sku: "CUA-M2-006", tag: null },
-  { id: 7, name: "CUADERNOS PUBLICITARIOS M3 PERSONALIZADOS X100", category: "Cuadernos", price: 3540.00, oldPrice: null, stock: 8, rating: 4.6, reviews: 7, image: 'images/products/notebook3.jpg', inStock: true, offer: false, isNew: false, description: "Línea M3 de cuadernos publicitarios x100. Máxima calidad corporativa.", features: ["x100 und", "Alta calidad", "Branding completo"], sku: "CUA-M3-007", tag: null },
-  { id: 8, name: "CUADERNOS PUBLICITARIOS M4 PERSONALIZADOS X100", category: "Cuadernos", price: 1121.00, oldPrice: null, stock: 20, rating: 4.4, reviews: 14, image: 'images/products/notebook4.jpg', inStock: true, offer: false, isNew: false, description: "Cuadernos publicitarios M4 x100. Opción económica y profesional.", features: ["x100 und", "Económico", "Logo impresa"], sku: "CUA-M4-008", tag: null },
-  { id: 9, name: "LANYARDS CORPORATIVOS PERSONALIZADOS", category: "Lanyards", price: 3.50, oldPrice: null, stock: 500, rating: 4.3, reviews: 22, image: 'images/products/lanyard.jpg', inStock: true, offer: false, isNew: false, description: "Lanyards personalizados con tu logo. Ideales para eventos y credenciales.", features: ["Full color", "Gancho metálico", "Pedido mínimo consultable"], sku: "LAN-001", tag: null },
-  { id: 10, name: "TOMATODO PUBLICITARIO 750ML", category: "Tomatodos", price: 18.90, oldPrice: 22.00, stock: 80, rating: 4.5, reviews: 35, image: 'images/products/bottle.jpg', inStock: true, offer: true, isNew: false, description: "Tomatodo publicitario 750ml personalizable con logo de empresa.", features: ["750ml", "BPA free", "Impresión full color"], sku: "TOM-750", tag: null },
-  { id: 11, name: "TAZA CERÁMICA PUBLICITARIA", category: "Tazas", price: 12.50, oldPrice: null, stock: 150, rating: 4.4, reviews: 28, image: 'images/products/mug.jpg', inStock: true, offer: false, isNew: false, description: "Taza de cerámica blanca para sublimación o impresión de logo.", features: ["Cerámica", "Sublimable", "Caja individual"], sku: "TAZ-001", tag: null },
-  { id: 12, name: "KIT LAPICEROS CORPORATIVOS X50", category: "Lapiceros", price: 89.00, oldPrice: null, stock: 60, rating: 4.2, reviews: 19, image: 'images/products/pens.jpg', inStock: true, offer: false, isNew: false, description: "Kit de 50 lapiceros corporativos con grabado o impresión de marca.", features: ["x50 und", "Tinta azul", "Personalizable"], sku: "LAP-050", tag: null }
-];
-
-const COUPONS = {
-  'BIENVENIDO10': { discount: 0.10, type: 'percent', min: 0 },
-  'AHORRA20': { discount: 0.20, type: 'percent', min: 100 },
-  'ENVIOGRATIS': { discount: 5, type: 'fixed', min: 30 }
-};
-
-// Sistema de fidelidad / lealtad
-const LOYALTY = {
-  pointsPerDollar: 1,
-  redemptionRate: 100,
-  levels: [
-    { name: 'Bronce', min: 0, color: '#cd7f32', icon: '🥉', discount: 0 },
-    { name: 'Plata', min: 500, color: '#c0c0c0', icon: '🥈', discount: 0.05 },
-    { name: 'Oro', min: 2000, color: '#ffd700', icon: '🥇', discount: 0.10 },
-    { name: 'Diamante', min: 5000, color: '#b9f2ff', icon: '💎', discount: 0.15 }
-  ]
-};
-
-// ========== LOYICARD — Nivel A (link + QR de alta) ==========
-// Tarjeta oficial Absolut 360 en LoyiCard
-const LOYICARD = {
-  enabled: true,
-  registerUrl: 'https://app.loyicard.com/es/cm/ryaVAoK7',
-  // QR oficial (archivo local). Si no carga, se genera uno con la URL.
-  qrImage: 'loyicard-qr.png',
-  brandName: 'Absolut 360 Club'
-};
 
 function getLoyiCardRegisterUrl() {
   return LOYICARD.registerUrl;
@@ -164,917 +124,7 @@ function getRecommendations(limit = 6) {
 }
 
 
-// Usuarios por defecto
-const defaultUsers = [
-  { id: 1, name: 'Administrador', email: 'admin@tutienda.com', password: 'admin123', role: 'admin', phone: '', address: '', createdAt: '2026-01-01' },
-  { id: 2, name: 'Cliente Demo', email: 'cliente@demo.com', password: 'cliente123', role: 'client', phone: '555-0100', address: 'Calle Demo 45', createdAt: '2026-02-15', points: 350, level: 'Bronce' }
-];
-
-// ============================================
-// ESTADO GLOBAL
-// ============================================
-let products = (() => {
-  try {
-    const ver = localStorage.getItem('productsVersion');
-    const saved = JSON.parse(localStorage.getItem('products'));
-    if (ver !== 'abs360-v3' || !Array.isArray(saved) || !saved.length) {
-      localStorage.setItem('products', JSON.stringify(defaultProducts));
-      localStorage.setItem('productsVersion', 'abs360-v3');
-      return structuredClone(defaultProducts);
-    }
-    // Migrar si aún son categorías viejas
-    const oldCats = ['Electrónica', 'Ropa', 'Hogar', 'Deportes'];
-    if (saved.some(p => oldCats.includes(p.category))) {
-      localStorage.setItem('products', JSON.stringify(defaultProducts));
-      localStorage.setItem('productsVersion', 'abs360-v3');
-      return structuredClone(defaultProducts);
-    }
-    // Si imagen es el SVG genérico "Producto", refrescar imágenes desde default
-    const needsImg = saved.some(p => !p.image || (typeof p.image === 'string' && p.image.includes('Producto%3C')));
-    if (needsImg) {
-      const byId = Object.fromEntries(defaultProducts.map(d => [d.id, d.image]));
-      saved.forEach(p => { if (byId[p.id]) p.image = byId[p.id]; });
-      localStorage.setItem('products', JSON.stringify(saved));
-    }
-    return saved;
-  } catch (_) {}
-  localStorage.setItem('productsVersion', 'abs360-v3');
-  return structuredClone(defaultProducts);
-})();
-let users = JSON.parse(localStorage.getItem('users')) || structuredClone(defaultUsers);
-let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
-let cart = JSON.parse(localStorage.getItem('cart')) || [];
-let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
-let recentlyViewed = JSON.parse(localStorage.getItem('recentlyViewed')) || [];
-let compareList = JSON.parse(localStorage.getItem('compareList')) || [];
-let orders = JSON.parse(localStorage.getItem('orders')) || [];
-
-// Contacto empresa (avisos pedido / WhatsApp / mailto)
-/* Correo comercial donde llegan cotizaciones PDF y avisos (como en el video Absolut 360).
-   Cambia este email por el real de la empresa. */
-const STORE_CONTACT = {
-  /* Correo comercial (como en el video de Absolut 360). Cámbialo por el real. */
-  email: 'comercial@absolut-360.com',
-  whatsapp: '51999999999', // código país + número real (sin +)
-  name: 'Absolut 360'
-};
-
-
-/* ===== Bandeja de correos del sistema (demo como en el video) ===== */
-function getSystemEmails() {
-  try { return JSON.parse(localStorage.getItem('systemEmails') || '[]'); } catch (_) { return []; }
-}
-function saveSystemEmails(list) {
-  localStorage.setItem('systemEmails', JSON.stringify(list.slice(0, 80)));
-}
-/** Registra un correo en la bandeja interna + intenta EmailJS + abre mailto */
-function dispatchSystemEmail({ subject, body, to, type, meta }) {
-  const entry = {
-    id: 'MAIL-' + Date.now().toString(36).toUpperCase(),
-    subject: subject || '(sin asunto)',
-    body: body || '',
-    to: to || STORE_CONTACT.email,
-    from: 'sistema@absolut-360.com',
-    type: type || 'aviso',
-    meta: meta || {},
-    date: new Date().toISOString(),
-    read: false
-  };
-  const list = getSystemEmails();
-  list.unshift(entry);
-  saveSystemEmails(list);
-
-  // EmailJS si está configurado (envío real sin abrir el cliente)
-  try {
-    if (typeof sendGenericEmailJS === 'function') {
-      sendGenericEmailJS({
-        subject: entry.subject,
-        message: entry.body,
-        client_name: (meta && meta.clientName) || '',
-        order_id: (meta && (meta.orderId || meta.quoteId)) || ''
-      });
-    }
-  } catch (_) {}
-
-  const mailto = 'mailto:' + encodeURIComponent(entry.to) +
-    '?subject=' + encodeURIComponent(entry.subject) +
-    '&body=' + encodeURIComponent(entry.body);
-
-  return { entry, mailto };
-}
-
-function openMailto(url) {
-  try {
-    const a = document.createElement('a');
-    a.href = url;
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => a.remove(), 500);
-  } catch (_) {
-    try { window.location.href = url; } catch (e) {}
-  }
-}
-
-function showEmailSentModal({ subject, body, to, mailto, title }) {
-  let overlay = document.getElementById('systemEmailModal');
-  if (!overlay) {
-    overlay = document.createElement('div');
-    overlay.id = 'systemEmailModal';
-    overlay.className = 'modal-overlay';
-    document.body.appendChild(overlay);
-  }
-  const preview = String(body || '').replace(/</g, '&lt;').replace(/\n/g, '<br>');
-  overlay.innerHTML = `
-    <div class="modal email-system-modal" style="max-width:520px;padding:0;overflow:hidden">
-      <div class="email-sys-header">
-        <div>
-          <div class="email-sys-badge">📧 Correo del sistema</div>
-          <h3 style="margin:6px 0 0;font-size:17px">${title || 'Correo generado'}</h3>
-        </div>
-        <button class="modal-close" type="button" aria-label="Cerrar">&times;</button>
-      </div>
-      <div class="email-sys-meta">
-        <div><span>De</span> sistema@absolut-360.com</div>
-        <div><span>Para</span> ${to || STORE_CONTACT.email}</div>
-        <div><span>Asunto</span> <strong>${subject || ''}</strong></div>
-      </div>
-      <div class="email-sys-body">${preview}</div>
-      <div class="email-sys-actions">
-        <a class="btn-primary" href="${mailto}" style="text-align:center;text-decoration:none">✉️ Abrir en Gmail / Outlook</a>
-        <button type="button" class="btn-secondary" id="emailSysCopy">Copiar contenido</button>
-        <button type="button" class="btn-ghost" data-close-email>Cerrar</button>
-      </div>
-      <p class="email-sys-note">Como en el video: el sistema genera el correo al aceptar. Aquí se guarda en la bandeja del admin y puedes abrirlo con tu app de correo. Con EmailJS se envía solo.</p>
-    </div>`;
-  overlay.classList.add('show');
-  overlay.querySelector('.modal-close').onclick = () => overlay.classList.remove('show');
-  overlay.querySelector('[data-close-email]')?.addEventListener('click', () => overlay.classList.remove('show'));
-  overlay.querySelector('#emailSysCopy')?.addEventListener('click', () => {
-    const text = 'Asunto: ' + subject + '\n\n' + body;
-    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => showToast('Copiado', 'success'));
-    else prompt('Copia:', text);
-  });
-  // Auto-abrir mailto (comportamiento del video: el correo “sale” al aceptar)
-  setTimeout(() => openMailto(mailto), 600);
-}
-
-window.getSystemEmails = getSystemEmails;
-window.dispatchSystemEmail = dispatchSystemEmail;
-window.showEmailSentModal = showEmailSentModal;
-
-
-// Opiniones por producto: { [productId]: [{ id, name, rating, comment, date, userId? }] }
-let productReviews = JSON.parse(localStorage.getItem('productReviews') || '{}');
-function saveReviews() {
-  localStorage.setItem('productReviews', JSON.stringify(productReviews));
-}
-function getProductReviews(productId) {
-  const key = String(productId);
-  return Array.isArray(productReviews[key]) ? productReviews[key] : [];
-}
-function getReviewStats(productId) {
-  const list = getProductReviews(productId);
-  if (!list.length) return { count: 0, avg: 0 };
-  const sum = list.reduce((s, r) => s + (Number(r.rating) || 0), 0);
-  return { count: list.length, avg: Math.round((sum / list.length) * 10) / 10 };
-}
-function syncProductReviewMeta(productId) {
-  const p = typeof getProduct === 'function' ? getProduct(productId) : products.find(x => x.id === productId);
-  if (!p) return;
-  const st = getReviewStats(productId);
-  if (st.count > 0) {
-    p.rating = st.avg;
-    p.reviews = st.count;
-    if (typeof saveProducts === 'function') saveProducts();
-  }
-}
-
-function notifyNewReview(productId, review) {
-  const product = (typeof products !== 'undefined' ? products : []).find(p => p.id === Number(productId));
-  const subject = 'Nueva opinión - ' + (product?.name || productId);
-  const message = 'Producto: ' + (product?.name || productId) + '\nCliente: ' + (review.name || '') + '\nRating: ' + review.rating + '/5\nComentario: ' + (review.comment || '-');
-  try {
-    if (typeof sendGenericEmailJS === 'function') {
-      sendGenericEmailJS({ subject, message, client_name: review.name || 'Cliente', order_id: 'REV-' + productId });
-    } else if (EMAILJS_CONFIG.enabled && typeof emailjs !== 'undefined') {
-      const cfg = getEmailJSConfig();
-      emailjs.send(cfg.serviceId, cfg.templateId, {
-        to_email: (typeof STORE_CONTACT !== 'undefined' ? STORE_CONTACT.email : ''),
-        subject, message, order_id: 'REV-' + productId, client_name: review.name || 'Cliente'
-      }).catch(() => {});
-    }
-  } catch (_) {}
-}
-
-
-function addProductReview(productId, { name, rating, comment }) {
-  const key = String(productId);
-  if (!productReviews[key]) productReviews[key] = [];
-  const entry = {
-    id: 'REV-' + Date.now().toString(36),
-    name: (name || 'Cliente').trim().slice(0, 60),
-    rating: Math.min(5, Math.max(1, Number(rating) || 5)),
-    comment: (comment || '').trim().slice(0, 500),
-    date: new Date().toISOString(),
-    userId: (typeof currentUser !== 'undefined' && currentUser) ? currentUser.id : null
-  };
-  productReviews[key].unshift(entry);
-  saveReviews();
-  syncProductReviewMeta(productId);
-  try { notifyNewReview(productId, entry); } catch (_) {}
-  try { renderHomeTestimonials(); } catch (_) {}
-  return entry;
-}
-
-const ORDER_STATUSES = [
-  { id: 'pendiente', label: 'Pendiente', class: 'low' },
-  { id: 'pagado', label: 'Pagado', class: 'in' },
-  { id: 'preparando', label: 'Preparando', class: 'offer' },
-  { id: 'enviado', label: 'Enviado', class: 'in' },
-  { id: 'entregado', label: 'Entregado', class: 'in' },
-  { id: 'cancelado', label: 'Cancelado', class: 'out' }
-];
-function orderStatusMeta(status) {
-  const s = (status || 'pendiente').toLowerCase();
-  return ORDER_STATUSES.find(x => x.id === s) || ORDER_STATUSES[0];
-}
-
-// Estados de cobro (como en el sistema real de Absolut 360)
-const PAYMENT_STATUSES = [
-  { id: 'pendiente', label: 'Pendiente de pago', class: 'low' },
-  { id: 'prepagado', label: 'Prepagado', class: 'in' },
-  { id: 'parcial', label: 'Pago parcial', class: 'offer' },
-  { id: 'pagado', label: 'Pagado', class: 'in' },
-  { id: 'anulado', label: 'Anulado', class: 'out' }
-];
-function paymentStatusMeta(status) {
-  const s = (status || 'pendiente').toLowerCase();
-  return PAYMENT_STATUSES.find(x => x.id === s) || PAYMENT_STATUSES[0];
-}
-
-// Cotizaciones (versión simple localStorage)
-let quotes = JSON.parse(localStorage.getItem('quotes') || '[]');
-function saveQuotes() { localStorage.setItem('quotes', JSON.stringify(quotes)); }
-
-// EmailJS (opcional). Completa tus IDs en https://www.emailjs.com — plan free ~200 mails/mes
-/* EmailJS: pon enabled:true y tus IDs de https://www.emailjs.com (plan free ~200 mails/mes).
-   Variables típicas del template: to_email, subject, message, order_id, client_name */
-/* EmailJS activo. 
-   1) Crea cuenta en https://www.emailjs.com (plan free ~200 mails/mes)
-   2) Crea un Email Service (Gmail/Outlook)
-   3) Crea un Template con variables: to_email, subject, message, order_id, client_name,
-      customer_name, customer_email, customer_phone, total, items, payment_method
-   4) Pega aquí publicKey, serviceId y templateId
-   También puedes guardarlas en localStorage:
-     localStorage.setItem('EMAILJS_KEYS', JSON.stringify({publicKey:'...', serviceId:'...', templateId:'...'}))
-*/
-const EMAILJS_CONFIG = {
-  enabled: true,
-  publicKey: 'TU_PUBLIC_KEY',
-  serviceId: 'TU_SERVICE_ID',
-  templateId: 'TU_TEMPLATE_ID'
-};
-
-function getEmailJSConfig() {
-  const cfg = { ...EMAILJS_CONFIG };
-  try {
-    const saved = JSON.parse(localStorage.getItem('EMAILJS_KEYS') || 'null');
-    if (saved && typeof saved === 'object') {
-      if (saved.publicKey) cfg.publicKey = saved.publicKey;
-      if (saved.serviceId) cfg.serviceId = saved.serviceId;
-      if (saved.templateId) cfg.templateId = saved.templateId;
-      if (saved.enabled != null) cfg.enabled = !!saved.enabled;
-    }
-  } catch (_) {}
-  cfg.ready = !!(cfg.enabled && cfg.publicKey && cfg.publicKey !== 'TU_PUBLIC_KEY'
-    && cfg.serviceId && cfg.serviceId !== 'TU_SERVICE_ID'
-    && cfg.templateId && cfg.templateId !== 'TU_TEMPLATE_ID');
-  return cfg;
-}
-
-function isEmailJSReady() {
-  return getEmailJSConfig().ready && typeof emailjs !== 'undefined';
-}
-
-function ensureFloatingWhatsApp() {
-  if (document.getElementById('floatingWhatsApp')) return;
-  // No mostrar en panel admin
-  if (document.body.classList.contains('admin-body')) return;
-  const phone = (STORE_CONTACT.whatsapp || '').replace(/\D/g, '');
-  if (!phone) return;
-  const a = document.createElement('a');
-  a.id = 'floatingWhatsApp';
-  a.className = 'floating-whatsapp';
-  a.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent('Hola Absolut 360, quiero consultar sobre productos.');
-  a.target = '_blank';
-  a.rel = 'noopener noreferrer';
-  a.setAttribute('aria-label', 'Consultar por WhatsApp');
-  a.title = 'Escríbenos por WhatsApp';
-  a.innerHTML = `
-    <span class="wa-pulse" aria-hidden="true"></span>
-    <span class="wa-icon" aria-hidden="true">
-      <svg viewBox="0 0 32 32" width="26" height="26" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-        <path d="M16.004 3C9.383 3 4 8.383 4 15.004c0 2.3.66 4.445 1.805 6.268L4 29l7.95-1.78A11.94 11.94 0 0 0 16.004 27C22.625 27 28 21.617 28 15.004 28 8.383 22.625 3 16.004 3zm6.93 16.78c-.29.82-1.69 1.51-2.34 1.61-.6.09-1.36.13-2.2-.14-.51-.16-1.16-.37-2-.72-3.52-1.52-5.81-5.05-5.99-5.28-.18-.24-1.47-1.96-1.47-3.74s.93-2.65 1.26-3.01c.33-.36.72-.45.96-.45h.7c.22 0 .52-.08.81.62.29.72.99 2.49 1.08 2.67.09.18.15.39.03.62-.12.24-.18.39-.36.6-.18.21-.38.47-.54.63-.18.18-.36.37-.15.72.21.36.93 1.53 2 2.48 1.37 1.21 2.53 1.59 2.89 1.77.36.18.57.15.78-.09.21-.24.9-1.05 1.14-1.41.24-.36.48-.3.81-.18.33.12 2.1.99 2.46 1.17.36.18.6.27.69.42.09.15.09.87-.21 1.69z"/>
-      </svg>
-    </span>
-    <span class="wa-text">WhatsApp</span>`;
-  document.body.appendChild(a);
-}
-
-function sendOrderEmailJS(order) {
-  const cfg = getEmailJSConfig();
-  if (!cfg.ready || typeof emailjs === 'undefined') return Promise.resolve(false);
-  const user = (typeof users !== 'undefined' ? users.find(u => u.id === order.userId) : null) || {};
-  const itemsText = (order.items || []).map(it => it.name + ' x' + it.qty).join(', ');
-  const subject = (order.extraSubject) || ('Nuevo pedido ' + order.id + ' — Absolut 360');
-  const message = (order.extraMessage) || (
-    'Pedido: ' + order.id +
-    '\nCliente: ' + (order.userName || user.name || '') +
-    '\nEmail: ' + (order.userEmail || user.email || '') +
-    '\nTel: ' + (order.userPhone || user.phone || '') +
-    '\nTotal: ' + (typeof formatPrice === 'function' ? formatPrice(order.total) : order.total) +
-    '\nItems: ' + itemsText +
-    '\nPago: ' + (order.paymentMethod || '')
-  );
-  return emailjs.send(cfg.serviceId, cfg.templateId, {
-    order_id: order.id,
-    customer_name: order.userName || user.name || order.customerName || '',
-    customer_email: order.userEmail || user.email || order.customerEmail || '',
-    customer_phone: order.userPhone || user.phone || order.customerPhone || '',
-    client_name: order.userName || user.name || order.customerName || '',
-    total: (typeof formatPrice === 'function' ? formatPrice(order.total) : String(order.total)),
-    items: itemsText,
-    payment_method: order.paymentMethod || '',
-    to_email: STORE_CONTACT.email,
-    subject,
-    message
-  }).then(() => true).catch(err => { console.warn('EmailJS', err); return false; });
-}
-
-function sendGenericEmailJS({ subject, message, client_name, order_id }) {
-  const cfg = getEmailJSConfig();
-  if (!cfg.ready || typeof emailjs === 'undefined') return Promise.resolve(false);
-  return emailjs.send(cfg.serviceId, cfg.templateId, {
-    to_email: STORE_CONTACT.email,
-    subject: subject || 'Aviso Absolut 360',
-    message: message || '',
-    client_name: client_name || '',
-    order_id: order_id || '',
-    customer_name: client_name || '',
-    customer_email: '',
-    customer_phone: '',
-    total: '',
-    items: '',
-    payment_method: ''
-  }).then(() => true).catch(err => { console.warn('EmailJS', err); return false; });
-}
-
-function createQuoteRequest(data) {
-  const q = {
-    id: 'COT-' + Date.now().toString(36).toUpperCase(),
-    name: (data.name || '').trim(),
-    email: (data.email || '').trim(),
-    phone: (data.phone || '').trim(),
-    productId: data.productId || null,
-    productName: data.productName || '',
-    qty: Number(data.qty) || 1,
-    message: (data.message || '').trim(),
-    status: 'nueva',
-    seenByAdmin: false,
-    date: new Date().toISOString(),
-    token: 'T' + Math.random().toString(36).slice(2, 10).toUpperCase() + Date.now().toString(36).toUpperCase(),
-    amount: null,
-    unitPrice: null,
-    notes: '',
-    acceptedAt: null,
-    orderId: null
-  };
-  quotes.unshift(q);
-  saveQuotes();
-  return q;
-}
-
-/** Link público para que el cliente acepte la cotización (como en el video) */
-function getQuoteAcceptUrl(q) {
-  const base = (location.origin && location.origin !== 'null')
-    ? location.href.split('?')[0].replace(/admin\.html.*/i, 'app.html')
-    : 'app.html';
-  const clean = base.includes('app.html') ? base : base.replace(/[^/]*$/, 'app.html');
-  return clean + '?acceptQuote=' + encodeURIComponent(q.token || q.id);
-}
-
-/** Formalizar cotización desde admin: monto + enviar link al cliente (email/WA) */
-function formalizeQuote(id, amount, unitPrice, notes) {
-  const q = quotes.find(x => x.id === id);
-  if (!q) return null;
-  q.amount = Number(amount) || 0;
-  q.unitPrice = unitPrice != null ? Number(unitPrice) : (q.qty ? q.amount / q.qty : q.amount);
-  q.notes = notes || q.notes || '';
-  q.status = 'enviada';
-  q.seenByAdmin = true;
-  if (!q.token) q.token = 'T' + Math.random().toString(36).slice(2, 10).toUpperCase();
-  saveQuotes();
-  return q;
-}
-
-function buildQuoteAcceptedEmail(q, order) {
-  const subject = 'Cotización ACEPTADA ' + q.id;
-  const lines = [
-    'Cotización ACEPTADA — Absolut 360',
-    '',
-    'Nº cotización: ' + q.id,
-    'Cliente: ' + q.name,
-    'Email: ' + q.email,
-    'Teléfono: ' + q.phone,
-    'Producto: ' + (q.productName || '-'),
-    'Cantidad: ' + (q.qty || 1),
-    'Monto total: S/ ' + Number(q.amount || 0).toFixed(2),
-    order ? ('Pedido generado: ' + order.id) : '',
-    q.notes ? ('Notas: ' + q.notes) : '',
-    '',
-    'Ver pedido en el panel admin o en el dashboard del cliente.',
-    '',
-    '— Sistema Absolut 360'
-  ].filter(Boolean);
-  return {
-    subject,
-    body: lines.join('\n'),
-    mailto: 'mailto:' + (STORE_CONTACT.email || '') +
-      '?subject=' + encodeURIComponent(subject) +
-      '&body=' + encodeURIComponent(lines.join('\n'))
-  };
-}
-
-function buildQuoteSentEmail(q) {
-  const link = getQuoteAcceptUrl(q);
-  const subject = 'Cotización ' + q.id + ' — Absolut 360';
-  const lines = [
-    'Hola ' + q.name + ',',
-    '',
-    'Te enviamos tu cotización formal de Absolut 360:',
-    '',
-    'Nº: ' + q.id,
-    'Producto: ' + (q.productName || '-'),
-    'Cantidad: ' + (q.qty || 1),
-    'Total: S/ ' + Number(q.amount || 0).toFixed(2),
-    q.notes ? ('Detalle: ' + q.notes) : '',
-    '',
-    'Para ACEPTAR la cotización abre este enlace:',
-    link,
-    '',
-    'También puedes responder a este correo o escribirnos por WhatsApp.',
-    '',
-    '— ' + (STORE_CONTACT.name || 'Absolut 360'),
-    STORE_CONTACT.email || ''
-  ].filter(Boolean);
-  return {
-    subject,
-    body: lines.join('\n'),
-    mailtoClient: 'mailto:' + encodeURIComponent(q.email) +
-      '?subject=' + encodeURIComponent(subject) +
-      '&body=' + encodeURIComponent(lines.join('\n')),
-    mailtoAdmin: 'mailto:' + encodeURIComponent(STORE_CONTACT.email || '') +
-      '?subject=' + encodeURIComponent('Enviada ' + subject) +
-      '&body=' + encodeURIComponent('Se generó link de aceptación para ' + q.name + '\n' + link),
-    waClient: 'https://wa.me/' + String(q.phone || '').replace(/\D/g, '') +
-      '?text=' + encodeURIComponent('Hola ' + q.name + ', tu cotización ' + q.id +
-        ' por S/ ' + Number(q.amount || 0).toFixed(2) + ' está lista. Acéptala aquí: ' + link),
-    link
-  };
-}
-
-function acceptQuoteByToken(token) {
-  if (!token) return { ok: false, msg: 'Token inválido' };
-  const q = quotes.find(x => x.token === token || x.id === token);
-  if (!q) return { ok: false, msg: 'Cotización no encontrada' };
-  if (q.status === 'aceptada' && q.orderId) {
-    return { ok: true, already: true, quote: q, order: (orders || []).find(o => o.id === q.orderId) };
-  }
-  if (q.status === 'cerrada' || q.status === 'rechazada') {
-    return { ok: false, msg: 'Esta cotización ya no está disponible' };
-  }
-  if (q.amount == null || Number(q.amount) <= 0) {
-    return { ok: false, msg: 'La cotización aún no tiene monto formal. Espera la respuesta del equipo.' };
-  }
-
-  const product = q.productId ? getProduct(q.productId) : null;
-  const unit = q.unitPrice != null ? Number(q.unitPrice) : (product ? product.price : Number(q.amount) / (q.qty || 1));
-  const qty = Number(q.qty) || 1;
-  const order = {
-    id: 'ORD-' + Date.now().toString(36).toUpperCase(),
-    userId: currentUser ? currentUser.id : null,
-    customerName: q.name,
-    customerEmail: q.email,
-    customerPhone: q.phone,
-    items: [{
-      id: product ? product.id : ('quote-' + q.id),
-      name: q.productName || (product && product.name) || 'Ítem cotizado',
-      price: unit,
-      qty: qty,
-      image: product ? product.image : ''
-    }],
-    subtotal: Number(q.amount),
-    total: Number(q.amount),
-    discount: 0,
-    status: 'pagado',
-    paymentStatus: 'prepagado',
-    paymentMethod: 'cotizacion',
-    seenByAdmin: false,
-    date: new Date().toISOString(),
-    fromQuoteId: q.id,
-    notes: q.notes || ''
-  };
-  if (typeof orders === 'undefined') window.orders = JSON.parse(localStorage.getItem('orders') || '[]');
-  orders.unshift(order);
-  localStorage.setItem('orders', JSON.stringify(orders));
-
-  q.status = 'aceptada';
-  q.acceptedAt = new Date().toISOString();
-  q.orderId = order.id;
-  q.seenByAdmin = false;
-  saveQuotes();
-
-  // Correo tipo video: "Cotización ACEPTADA ABS-..."
-  const mail = buildQuoteAcceptedEmail(q, order);
-  try {
-    if (typeof sendOrderEmailJS === 'function') {
-      sendOrderEmailJS({
-        id: order.id,
-        customerName: q.name,
-        total: order.total,
-        extraSubject: mail.subject,
-        extraMessage: mail.body
-      });
-    }
-  } catch (_) {}
-
-  return { ok: true, quote: q, order, mail };
-}
-
-function openAcceptQuoteModal(token) {
-  const res = acceptQuoteByToken(token);
-  let overlay = document.getElementById('acceptQuoteModal');
-  if (!overlay) {
-    overlay = document.createElement('div');
-    overlay.id = 'acceptQuoteModal';
-    overlay.className = 'modal-overlay';
-    document.body.appendChild(overlay);
-  }
-  if (!res.ok) {
-    overlay.innerHTML = `
-      <div class="modal" style="max-width:420px;padding:24px">
-        <button class="modal-close" type="button" aria-label="Cerrar">&times;</button>
-        <h3>📋 Cotización</h3>
-        <p style="color:var(--color-danger)">${res.msg}</p>
-        <button type="button" class="btn-secondary" onclick="document.getElementById('acceptQuoteModal').classList.remove('show')">Cerrar</button>
-      </div>`;
-    overlay.querySelector('.modal-close').onclick = () => overlay.classList.remove('show');
-    overlay.classList.add('show');
-    return res;
-  }
-  const q = res.quote;
-  const o = res.order;
-  const mail = res.mail || buildQuoteAcceptedEmail(q, o);
-
-  // Como en el video: correo automático "Cotización ACEPTADA …"
-  if (!res.already && typeof dispatchSystemEmail === 'function') {
-    const dispatched = dispatchSystemEmail({
-      subject: mail.subject,
-      body: mail.body,
-      to: STORE_CONTACT.email,
-      type: 'cotizacion_aceptada',
-      meta: { quoteId: q.id, orderId: o && o.id, clientName: q.name }
-    });
-    // Vista del correo (Gmail-style demo) + abre mailto
-    setTimeout(() => {
-      showEmailSentModal({
-        title: 'Cotización ACEPTADA — correo enviado',
-        subject: mail.subject,
-        body: mail.body,
-        to: STORE_CONTACT.email,
-        mailto: dispatched.mailto || mail.mailto
-      });
-    }, 350);
-  }
-
-  overlay.innerHTML = `
-    <div class="modal" style="max-width:480px;padding:24px">
-      <button class="modal-close" type="button" aria-label="Cerrar">&times;</button>
-      <h3 style="margin:0 0 8px">${res.already ? '✅ Cotización ya aceptada' : '✅ Cotización ACEPTADA'}</h3>
-      <p style="font-size:14px;margin:0 0 12px">Nº <strong>${q.id}</strong> · Pedido <strong>${o ? o.id : q.orderId}</strong></p>
-      <div style="background:var(--color-bg-secondary);border-radius:12px;padding:14px;margin-bottom:14px;font-size:13px;line-height:1.5">
-        <div><strong>Cliente:</strong> ${q.name}</div>
-        <div><strong>Producto:</strong> ${q.productName || '-'}</div>
-        <div><strong>Cantidad:</strong> ${q.qty || 1}</div>
-        <div><strong>Total:</strong> S/ ${Number(q.amount || 0).toFixed(2)}</div>
-      </div>
-      <div class="email-inline-preview">
-        <div class="email-inline-label">📧 Correo generado (como en el video)</div>
-        <div class="email-inline-subject">Asunto: <strong>${mail.subject}</strong></div>
-        <div class="email-inline-to">Para: ${STORE_CONTACT.email}</div>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
-        <a class="btn-primary" href="${mail.mailto}" style="text-decoration:none;text-align:center">✉️ Abrir correo</a>
-        <a class="btn-secondary" target="_blank" rel="noopener"
-          href="https://wa.me/${String(STORE_CONTACT.whatsapp||'').replace(/\D/g,'')}?text=${encodeURIComponent('Cotización ACEPTADA '+q.id+' · Pedido '+(o&&o.id)+' · '+q.name+' · S/ '+Number(q.amount||0).toFixed(2))}"
-          style="text-decoration:none;text-align:center">💬 WhatsApp</a>
-        <button type="button" class="btn-ghost" onclick="document.getElementById('acceptQuoteModal').classList.remove('show')">Cerrar</button>
-      </div>
-    </div>`;
-  overlay.querySelector('.modal-close').onclick = () => overlay.classList.remove('show');
-  overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.remove('show'); };
-  overlay.classList.add('show');
-  if (!res.already) showToast('Cotización aceptada · correo: ' + mail.subject, 'success');
-  // Clean URL
-  try {
-    const u = new URL(location.href);
-    if (u.searchParams.has('acceptQuote')) {
-      u.searchParams.delete('acceptQuote');
-      history.replaceState({}, '', u.pathname + u.search + u.hash);
-    }
-  } catch (_) {}
-  return res;
-}
-
-function checkAcceptQuoteFromUrl() {
-  try {
-    const params = new URLSearchParams(location.search);
-    const token = params.get('acceptQuote');
-    if (token) {
-      setTimeout(() => openAcceptQuoteModal(token), 400);
-    }
-  } catch (_) {}
-}
-
-window.formalizeQuote = formalizeQuote;
-window.acceptQuoteByToken = acceptQuoteByToken;
-window.openAcceptQuoteModal = openAcceptQuoteModal;
-window.getQuoteAcceptUrl = getQuoteAcceptUrl;
-window.buildQuoteSentEmail = buildQuoteSentEmail;
-
-
-
-function consultProductWA(productId) {
-  const p = getProduct(productId);
-  const phone = (typeof STORE_CONTACT !== 'undefined' ? STORE_CONTACT.whatsapp : '').replace(/\D/g, '');
-  if (!phone) { showToast('WhatsApp no configurado', 'error'); return; }
-  const msg = p
-    ? 'Hola Absolut 360, quiero consultar por: ' + p.name + (p.sku ? ' (' + p.sku + ')' : '') + ' — S/ ' + Number(p.price).toFixed(2)
-    : 'Hola Absolut 360, quiero consultar por un producto.';
-  window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank');
-}
-window.consultProductWA = consultProductWA;
-
-function openQuoteModal(productId) {
-  const p = productId ? getProduct(productId) : null;
-  let overlay = document.getElementById('quoteRequestModal');
-  if (!overlay) {
-    overlay = document.createElement('div');
-    overlay.id = 'quoteRequestModal';
-    overlay.className = 'modal-overlay';
-    overlay.innerHTML = `
-      <div class="modal" style="max-width:440px;padding:24px">
-        <button class="modal-close" type="button" aria-label="Cerrar">&times;</button>
-        <h3 style="margin:0 0 6px">📋 Solicitar cotización</h3>
-        <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 14px">Te respondemos por WhatsApp o correo.</p>
-        <form id="quoteRequestForm" class="quote-form">
-          <input type="hidden" id="quoteProductId">
-          <div class="form-group"><label>Producto</label><input type="text" id="quoteProductName" readonly></div>
-          <div class="form-group"><label>Cantidad</label><input type="number" id="quoteQty" min="1" value="1"></div>
-          <div class="form-group"><label>Nombre *</label><input type="text" id="quoteName" required maxlength="80"></div>
-          <div class="form-group"><label>Email *</label><input type="email" id="quoteEmail" required></div>
-          <div class="form-group"><label>Teléfono / WhatsApp *</label><input type="tel" id="quotePhone" required></div>
-          <div class="form-group"><label>Mensaje</label><textarea id="quoteMessage" rows="3" placeholder="Detalles, personalización, plazo..."></textarea></div>
-          <button type="submit" class="btn-primary" style="width:100%">Enviar solicitud</button>
-        </form>
-      </div>`;
-    document.body.appendChild(overlay);
-    overlay.querySelector('.modal-close').onclick = () => overlay.classList.remove('show');
-    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('show'); });
-    document.getElementById('quoteRequestForm').onsubmit = (e) => {
-      e.preventDefault();
-      const q = createQuoteRequest({
-        name: document.getElementById('quoteName').value,
-        email: document.getElementById('quoteEmail').value,
-        phone: document.getElementById('quotePhone').value,
-        productId: document.getElementById('quoteProductId').value || null,
-        productName: document.getElementById('quoteProductName').value,
-        qty: document.getElementById('quoteQty').value,
-        message: document.getElementById('quoteMessage').value
-      });
-      overlay.classList.remove('show');
-      showToast('Cotización ' + q.id + ' enviada', 'success');
-      // Aviso por WA / mail
-      const text = encodeURIComponent(
-        'Nueva cotización ' + q.id + '\\nCliente: ' + q.name +
-        '\\nTel: ' + q.phone + '\\nEmail: ' + q.email +
-        '\\nProducto: ' + q.productName + ' x' + q.qty +
-        '\\n' + (q.message || '')
-      );
-      const phone = (STORE_CONTACT.whatsapp || '').replace(/\D/g, '');
-      window.open('https://wa.me/' + phone + '?text=' + text, '_blank');
-    };
-  }
-  document.getElementById('quoteProductId').value = p ? p.id : '';
-  document.getElementById('quoteProductName').value = p ? p.name : 'Consulta general';
-  document.getElementById('quoteQty').value = 1;
-  if (typeof currentUser !== 'undefined' && currentUser) {
-    document.getElementById('quoteName').value = currentUser.name || '';
-    document.getElementById('quoteEmail').value = currentUser.email || '';
-    document.getElementById('quotePhone').value = currentUser.phone || '';
-  }
-  overlay.classList.add('show');
-}
-
-function exportOrdersCSV() {
-  const rows = [['ID', 'Fecha', 'Cliente', 'Email', 'Teléfono', 'Total', 'Estado envío', 'Estado cobro', 'Pago', 'Items']];
-  (orders || []).forEach(o => {
-    const user = (users || []).find(u => u.id === o.userId) || {};
-    rows.push([
-      o.id,
-      o.date,
-      o.userName || user.name || '',
-      o.userEmail || user.email || '',
-      o.userPhone || user.phone || '',
-      o.total,
-      o.status || '',
-      o.paymentStatus || '',
-      o.paymentMethod || '',
-      (o.items || []).map(it => it.name + ' x' + it.qty).join('; ')
-    ]);
-  });
-  const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'pedidos-absolut360.csv';
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-function exportQuotesCSV() {
-  const rows = [['ID', 'Fecha', 'Nombre', 'Email', 'Teléfono', 'Producto', 'Cantidad', 'Estado', 'Mensaje']];
-  (quotes || []).forEach(q => {
-    rows.push([q.id, q.date, q.name, q.email, q.phone, q.productName, q.qty, q.status, q.message || '']);
-  });
-  const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'cotizaciones-absolut360.csv';
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-
-let currentProduct = null;
-let appliedCoupon = null;
-let clientDashTab = 'overview';
-
-// ============================================
-// PERSISTENCIA
-// ============================================
-function saveProducts() { localStorage.setItem('products', JSON.stringify(products)); }
-function saveUsers() { localStorage.setItem('users', JSON.stringify(users)); }
-function saveCurrentUser() { localStorage.setItem('currentUser', JSON.stringify(currentUser)); }
-function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); updateCartUI(); }
-function saveFavorites() { localStorage.setItem('favorites', JSON.stringify(favorites)); try { updateHeaderFavCount(); } catch (_) {} }
-function saveRecentlyViewed() { localStorage.setItem('recentlyViewed', JSON.stringify(recentlyViewed)); }
-function saveCompare() { localStorage.setItem('compareList', JSON.stringify(compareList)); }
-function saveOrders() { localStorage.setItem('orders', JSON.stringify(orders)); }
-
-// ============================================
-// AUTH / ROLES
-// ============================================
-function isLoggedIn() { return !!currentUser; }
-function isAdmin() { return currentUser && currentUser.role === 'admin'; }
-function isClient() { return currentUser && currentUser.role === 'client'; }
-
-function login(email, password) {
-  const user = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
-  if (!user) return { ok: false, msg: 'Email o contraseña incorrectos' };
-  currentUser = {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    phone: user.phone || '',
-    address: user.address || '',
-    points: user.points || 0,
-    level: user.level || getUserLevel(user.points || 0).name
-  };
-  saveCurrentUser();
-  updateAuthUI();
-  if (typeof logActivity === 'function') logActivity('login', `Inicio de sesión: ${currentUser.name} (${currentUser.role})`);
-  return { ok: true, user: currentUser };
-}
-
-function register(name, email, password, extra = {}) {
-  if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
-    return { ok: false, msg: 'Ese email ya está registrado' };
-  }
-  if (password.length < 6) return { ok: false, msg: 'La contraseña debe tener al menos 6 caracteres' };
-  if (extra.requireTerms && !extra.terms) {
-    return { ok: false, msg: 'Debes aceptar los Términos y la Política de Privacidad' };
-  }
-  let phone = String(extra.phone || '').replace(/\D/g, '');
-  if (phone && !phone.startsWith('51') && phone.length <= 9) phone = '51' + phone;
-  const birth = extra.birth || '';
-  const newUser = {
-    id: Math.max(...users.map(u => u.id), 0) + 1,
-    name: name.trim(),
-    email: email.trim().toLowerCase(),
-    password,
-    role: 'client',
-    phone: phone,
-    address: '',
-    birthDate: birth,
-    newsletter: !!extra.newsletter,
-    createdAt: new Date().toISOString().slice(0, 10),
-    points: 50,
-    level: 'Bronce'
-  };
-  users.push(newUser);
-  saveUsers();
-  currentUser = {
-    id: newUser.id, name: newUser.name, email: newUser.email, role: 'client',
-    phone: newUser.phone, address: '', points: 50, level: 'Bronce'
-  };
-  saveCurrentUser();
-  updateAuthUI();
-  return { ok: true, user: currentUser };
-}
-
-function logout() {
-  currentUser = null;
-  localStorage.removeItem('currentUser');
-  updateAuthUI();
-  closeModal(document.getElementById('clientDashboard'));
-  if (window.location.pathname.includes('admin')) {
-    window.location.href = 'app.html';
-    return;
-  }
-  showToast('Sesión cerrada');
-}
-
-function updateAuthUI() {
-  const authArea = document.getElementById('authArea');
-  if (!authArea) return;
-  // Página admin tiene su propio UI
-  if (document.body.classList.contains('admin-body')) return;
-
-  if (isLoggedIn()) {
-    // Admin en páginas de tienda → ir al panel exclusivo
-    if (isAdmin() && !window.location.pathname.includes('admin')) {
-      window.location.href = 'admin.html';
-      return;
-    }
-    const roleBadge = isAdmin()
-      ? '<span class="role-badge admin">Admin</span>'
-      : '<span class="role-badge client">Cliente</span>';
-    authArea.innerHTML = `
-      <div class="user-menu">
-        <button class="user-btn" id="userMenuBtn">
-          <span class="user-avatar">${(currentUser.name || 'U')[0].toUpperCase()}</span>
-          <span class="user-name">${currentUser.name.split(' ')[0]}</span>
-          ${roleBadge}
-        </button>
-        <div class="user-dropdown" id="userDropdown">
-          ${isAdmin()
-            ? '<button onclick="openAdminPanel()">📊 Panel Admin</button>'
-            : '<button onclick="openClientDashboard()">👤 Mi Dashboard</button>'}
-          <button onclick="logout()">🚪 Cerrar sesión</button>
-        </div>
-      </div>`;
-    const menuBtn = document.getElementById('userMenuBtn');
-    const dropdown = document.getElementById('userDropdown');
-    if (menuBtn && dropdown) {
-      menuBtn.onclick = (e) => {
-        e.stopPropagation();
-        dropdown.classList.toggle('show');
-      };
-      document.addEventListener('click', () => dropdown.classList.remove('show'));
-    }
-  } else {
-    authArea.innerHTML = `
-      <button class="btn-auth" id="openLoginBtn">Iniciar sesión</button>
-      <button class="btn-auth btn-auth-outline" id="openRegisterBtn">Registrarse</button>`;
-    document.getElementById('openLoginBtn')?.addEventListener('click', () => openModal(document.getElementById('authModal')));
-    document.getElementById('openRegisterBtn')?.addEventListener('click', () => {
-      switchAuthTab('register');
-      openModal(document.getElementById('authModal'));
-    });
-  }
-}
-
-function switchAuthTab(tab) {
-  document.querySelectorAll('.auth-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
-  document.getElementById('loginFormBox').style.display = tab === 'login' ? 'block' : 'none';
-  document.getElementById('registerFormBox').style.display = tab === 'register' ? 'block' : 'none';
-}
+// defaultUsers vive en config.js (no duplicar)
 
 // ============================================
 // UTILIDADES
@@ -1092,7 +142,6 @@ function showToast(message, type = 'success') {
   setTimeout(() => toast.classList.remove('show'), 3200);
 }
 
-const USD_RATE = 3.75; // 1 USD ≈ 3.75 PEN
 function formatPrice(n) {
   const pen = Number(n) || 0;
   const usd = pen / USD_RATE;
@@ -1105,39 +154,10 @@ function formatPriceHTML(n) {
   const usd = pen / USD_RATE;
   return `<span class="price-pen">S/ ${pen.toFixed(2)}</span><span class="price-usd">$${usd.toFixed(2)}</span>`;
 }
-const IGV_RATE = 0.18;
 function priceWithIgv(n) { return Number(n) * (1 + IGV_RATE); }
 function igvAmount(n) { return Number(n) * IGV_RATE; }
 
-const STORE_CATEGORIES = [
-  'Todos',
-  'Página Web y Tienda',
-  'Marketing Digital IA',
-  'Branding Corporativo',
-  'Eventos y BTL',
-  'Consultoría Estratégica',
-  'Tecnología NFC',
-  'Productos NFC',
-  'Actualización y Mantenimiento Web',
-  'Antiestrés',
-  'Artículos de Escritorio',
-  'Calendarios',
-  'Cuadernos',
-  'Cuadros Publicitarios',
-  'Lanyards',
-  'Lapiceros',
-  'Libretas Ecológicas',
-  'Módulos Publicitarios',
-  'Pagina web informativa',
-  'Porta Taco',
-  'Productos Publicitarios',
-  'Resaltadores',
-  'Tazas',
-  'Tomatodos'
-];
 
-const SHIPPING = { lima: 15, provincia: 25 };
-const FREE_SHIPPING_MIN = 50; // S/ — como en el ticker del video
 
 function getProduct(id) { return products.find(p => p.id === Number(id)); }
 function getCartTotal() {
@@ -1155,910 +175,6 @@ function closeModal(modal) {
     if (!document.querySelector('.modal-overlay.show')) document.body.style.overflow = '';
   }
 }
-
-// ============================================
-// CARRITO
-// ============================================
-function addToCart(productId, quantity = 1) {
-  const product = getProduct(productId);
-  if (!product || !product.inStock || product.stock <= 0) {
-    showToast('❌ Producto no disponible', 'error');
-    return false;
-  }
-  const existing = cart.find(i => i.id === productId);
-  const currentQty = existing ? existing.qty : 0;
-  const newQty = currentQty + quantity;
-  if (newQty > product.stock) {
-    showToast(`⚠️ Solo hay ${product.stock} unidades disponibles`, 'warning');
-    return false;
-  }
-  if (existing) existing.qty = newQty;
-  else cart.push({ id: productId, qty: quantity });
-  saveCart();
-  showToast(`✅ "${product.name}" agregado (${quantity})`);
-  return true;
-}
-
-function updateCartQty(productId, newQty) {
-  const product = getProduct(productId);
-  if (!product) return;
-  if (newQty <= 0) cart = cart.filter(i => i.id !== productId);
-  else if (newQty > product.stock) {
-    showToast(`⚠️ Solo hay ${product.stock} unidades`, 'warning');
-    return;
-  } else {
-    const item = cart.find(i => i.id === productId);
-    if (item) item.qty = newQty;
-  }
-  saveCart();
-  renderCart();
-}
-
-function removeFromCart(productId) {
-  cart = cart.filter(i => i.id !== productId);
-  saveCart();
-  renderCart();
-  showToast('Producto eliminado del carrito');
-}
-
-function clearCart() {
-  cart = [];
-  appliedCoupon = null;
-  saveCart();
-}
-
-
-function updateCartUI() {
-  const count = getCartCount();
-  document.querySelectorAll('.cart-count, #cartCount, #cartCountFloat').forEach(el => {
-    if (el) el.textContent = count;
-  });
-}
-
-function renderCart() {
-  const cartItems = document.getElementById('cartItems');
-  const cartTotalEl = document.getElementById('cartTotal');
-  if (!cartItems) return;
-
-  const modal = document.getElementById('cartModal');
-  if (modal) modal.querySelector('.modal-cart')?.classList.add('cart-abs');
-
-  if (cart.length === 0) {
-    cartItems.innerHTML = `<div class="empty-cart"><p style="font-size:48px;margin-bottom:12px">🛒</p><p>Tu carrito está vacío</p>
-      <button type="button" class="btn-secondary" onclick="closeModal(document.getElementById('cartModal'))">Seguir comprando</button></div>`;
-    if (cartTotalEl) cartTotalEl.textContent = '0.00';
-    const extra = document.getElementById('cartAbsExtra');
-    if (extra) extra.innerHTML = '';
-    return;
-  }
-
-  let subtotal = 0;
-  const itemsHtml = cart.map(item => {
-    const p = getProduct(item.id);
-    if (!p) return '';
-    const lineTotal = p.price * item.qty;
-    subtotal += lineTotal;
-    return `
-      <div class="cart-item cart-abs-item">
-        <div class="cart-abs-item-main">
-          <div>
-            <h4>${p.name}</h4>
-            <p class="cart-abs-unit">${formatPrice(p.price)} c/u</p>
-          </div>
-          <div class="cart-abs-item-actions">
-            <input type="number" min="1" max="${p.stock}" value="${item.qty}" class="cart-abs-qty"
-              onchange="updateCartQty(${p.id}, parseInt(this.value)||1)">
-            <span class="cart-abs-line">${formatPrice(lineTotal)}</span>
-            <button type="button" class="cart-abs-remove" onclick="removeFromCart(${p.id})">QUITAR</button>
-          </div>
-        </div>
-      </div>`;
-  }).join('');
-
-  cartItems.innerHTML = `
-    <div class="cart-abs-head"><span class="cart-abs-kicker">VOL. 360 — TIENDA</span><h2>TU CARRITO</h2></div>
-    ${itemsHtml}
-    <button type="button" class="cart-abs-clear" onclick="clearCart();renderCart();">VACIAR CARRITO</button>
-  `;
-
-  let discount = 0;
-  if (appliedCoupon === 'POINTS_REDEEM') {
-    discount = Math.min(window._pointsRedeemDiscount || 0, subtotal);
-  } else if (appliedCoupon && COUPONS[appliedCoupon]) {
-    const c = COUPONS[appliedCoupon];
-    discount = c.type === 'percent' ? subtotal * c.discount : c.discount;
-  }
-  let levelExtra = 0;
-  if (isClient()) {
-    const lvl = getUserLevel(getUserPoints());
-    if (lvl.discount > 0) levelExtra = (subtotal - discount) * lvl.discount;
-  }
-  const productsTotal = Math.max(0, subtotal - discount - levelExtra);
-
-  let extra = document.getElementById('cartAbsExtra');
-  if (!extra && modal) {
-    extra = document.createElement('div');
-    extra.id = 'cartAbsExtra';
-    const totalDiv = modal.querySelector('.cart-total');
-    if (totalDiv) {
-      totalDiv.style.display = 'none';
-      totalDiv.parentNode.insertBefore(extra, totalDiv);
-    } else {
-      modal.querySelector('.modal-cart')?.appendChild(extra);
-    }
-  }
-  const checkoutBtn = document.getElementById('checkoutBtn');
-  if (checkoutBtn) checkoutBtn.style.display = 'none';
-
-  if (extra) {
-    const leftShip = Math.max(0, FREE_SHIPPING_MIN - productsTotal);
-    const pctShip = Math.min(100, Math.round((productsTotal / FREE_SHIPPING_MIN) * 100));
-    const shipHtml = leftShip <= 0
-      ? `<div class="free-ship ok">🚚 ¡Envío gratis desbloqueado!</div>`
-      : `<div class="free-ship"><div class="free-ship-text">Te faltan <strong>S/ ${leftShip.toFixed(2)}</strong> para envío gratis</div>
-          <div class="free-ship-track"><div class="free-ship-fill" style="width:${pctShip}%"></div></div></div>`;
-    const pts = (typeof getUserPoints === 'function' && isClient()) ? getUserPoints() : 0;
-    const canRedeem = isClient() && pts >= 100;
-    const pointsHtml = isClient() ? `
-      <div class="cart-points-box ${canRedeem ? 'can-redeem' : ''}">
-        <div class="cart-points-head">
-          <span>⭐ Tus puntos LoyiCard</span>
-          <strong>${pts} pts</strong>
-        </div>
-        <p class="cart-points-hint">100 pts = S/ 10 de descuento · ${canRedeem ? 'Listo para canjear' : 'Sigue comprando para canjear'}</p>
-        <button type="button" class="btn-block cart-points-btn" ${canRedeem && appliedCoupon !== 'POINTS_REDEEM' ? '' : 'disabled'}
-          onclick="redeemPoints();renderCart();">${appliedCoupon === 'POINTS_REDEEM' ? '✓ Puntos aplicados' : 'Canjear puntos en carrito'}</button>
-        ${appliedCoupon === 'POINTS_REDEEM' ? '<button type="button" class="btn-ghost btn-sm" onclick="cancelPointsRedeem();renderCart();">Quitar canje</button>' : ''}
-      </div>` : `<div class="cart-points-box guest"><p>Inicia sesión para acumular y canjear puntos LoyiCard</p></div>`;
-
-    extra.innerHTML = `
-      <div class="cart-abs-layout">
-        <div class="cart-abs-summary">
-          <h3>RESUMEN</h3>
-          <div class="cart-sum-row"><span>Subtotal</span><span>${formatPrice(subtotal)}</span></div>
-          ${discount > 0 ? `<div class="cart-sum-row discount"><span>Descuento</span><span>−${formatPrice(discount)}</span></div>` : ''}
-          <div class="cart-sum-row"><span>Envío Lima</span><span>${formatPrice(SHIPPING.lima)}</span></div>
-          <div class="cart-sum-row"><span>Envío Provincia</span><span>${formatPrice(SHIPPING.provincia)}</span></div>
-          <div class="cart-sum-row total"><span>Total productos</span><span id="cartTotal">${formatPrice(productsTotal)}</span></div>
-          <div class="free-ship-box">${shipHtml}</div>
-          <p class="cart-ship-note">🚚 Envío gratis desde <strong>S/ ${FREE_SHIPPING_MIN}</strong>. En checkout eliges Lima o Provincia.</p>
-          ${pointsHtml}
-          <button type="button" class="btn-block cart-abs-pay" onclick="checkout()">IR A PAGAR →</button>
-          <button type="button" class="btn-block cart-abs-continue" onclick="closeModal(document.getElementById('cartModal'))">SEGUIR COMPRANDO</button>
-          <p class="cart-pay-foot">Pago con Yape, Plin o transferencia · Confirmación por WhatsApp</p>
-        </div>
-      </div>
-      <div class="coupon-box cart-coupon-v2" style="margin-top:12px">
-        <input type="text" id="couponInput" placeholder="Cupón (ej. BIENVENIDO10)">
-        <button type="button" class="btn-secondary" onclick="applyCoupon()">Aplicar</button>
-        <div id="couponMsg" class="coupon-msg"></div>
-      </div>
-    `;
-  }
-  if (cartTotalEl) cartTotalEl.textContent = productsTotal.toFixed(2);
-}
-
-function applyCoupon() {
-  const input = document.getElementById('couponInput');
-  const msg = document.getElementById('couponMsg');
-  if (!input) return;
-  const code = input.value.trim().toUpperCase();
-  const coupon = COUPONS[code];
-  const subtotal = getCartTotal();
-  if (!coupon) {
-    if (msg) msg.textContent = 'Cupón inválido';
-    appliedCoupon = null;
-    renderCart();
-    return;
-  }
-  if (subtotal < coupon.min) {
-    if (msg) msg.textContent = `Mínimo de compra: ${formatPrice(coupon.min)}`;
-    return;
-  }
-  appliedCoupon = code;
-  if (msg) msg.textContent = `✓ Cupón aplicado: ${code}`;
-  showToast(`🎉 Cupón ${code} aplicado`);
-  renderCart();
-}
-
-// ============================================
-// PAGO: YAPE / PLIN (QR) + TARJETA DE CRÉDITO
-// + LOG DE ACTIVIDAD + IA IMÁGENES
-// ============================================
-const PAYMENT_CONFIG = {
-  yape: { name: 'Yape', phone: '999 888 777', holder: 'Absolut 360 SAC', icon: '💜' },
-  plin: { name: 'Plin', phone: '999 888 777', holder: 'Absolut 360 SAC', icon: '💙' },
-  card: { name: 'Tarjeta', icon: '💳' }
-};
-
-let pendingPayment = null;
-let activityLog = JSON.parse(localStorage.getItem('activityLog') || '[]');
-let productImages = []; // imágenes organizadas del producto en edición
-
-function saveActivityLog() {
-  localStorage.setItem('activityLog', JSON.stringify(activityLog.slice(0, 100)));
-}
-
-function logActivity(type, msg, meta) {
-  activityLog.unshift({
-    id: Date.now(),
-    type: type || 'info',
-    text: msg,
-    meta: meta || {},
-    user: currentUser ? (currentUser.name || currentUser.email) : 'Sistema',
-    role: currentUser ? currentUser.role : 'system',
-    date: new Date().toISOString()
-  });
-  saveActivityLog();
-}
-
-function ensurePaymentModal() {
-  if (document.getElementById('paymentModal')) return;
-  const overlay = document.createElement('div');
-  overlay.className = 'modal-overlay';
-  overlay.id = 'paymentModal';
-  overlay.innerHTML = `
-    <div class="modal modal-payment">
-      <button class="modal-close" data-close>&times;</button>
-      <div class="payment-header">
-        <h2>💳 Método de pago</h2>
-        <p>Yape, Plin (QR) o Tarjeta de crédito</p>
-      </div>
-      <div class="payment-amount" id="paymentAmount">$0.00</div>
-      <div class="payment-methods">
-        <button type="button" class="payment-method-btn" data-method="yape" onclick="selectPaymentMethod('yape')">
-          <span class="pm-icon">💜</span>
-          <span class="pm-name">Yape</span>
-          <span class="pm-sub">QR desde el celular</span>
-        </button>
-        <button type="button" class="payment-method-btn" data-method="plin" onclick="selectPaymentMethod('plin')">
-          <span class="pm-icon">💙</span>
-          <span class="pm-name">Plin</span>
-          <span class="pm-sub">QR desde el celular</span>
-        </button>
-        <button type="button" class="payment-method-btn" data-method="card" onclick="selectPaymentMethod('card')">
-          <span class="pm-icon">💳</span>
-          <span class="pm-name">Tarjeta</span>
-          <span class="pm-sub">Crédito / Débito</span>
-        </button>
-      </div>
-      <div class="payment-qr-panel" id="paymentQrPanel">
-        <img class="qr-code" id="paymentQrImg" src="" alt="Código QR">
-        <div class="qr-brand" id="paymentQrBrand">Yape</div>
-        <div class="qr-phone" id="paymentQrPhone">999 888 777</div>
-        <p class="qr-hint" id="paymentQrHint">Abre la app y escanea el QR</p>
-        <ul class="payment-steps">
-          <li data-step="1">Abre Yape o Plin en tu celular</li>
-          <li data-step="2">Toca escanear QR</li>
-          <li data-step="3">Confirma el monto exacto</li>
-          <li data-step="4">Pulsa «Ya pagué»</li>
-        </ul>
-      </div>
-      <div class="payment-card-panel" id="paymentCardPanel">
-        <div class="card-visual" id="cardVisual">
-          <div class="card-chip"></div>
-          <div class="card-number-display" id="cardNumberDisplay">•••• •••• •••• ••••</div>
-          <div class="card-meta-row">
-            <span id="cardNameDisplay">NOMBRE DEL TITULAR</span>
-            <span id="cardExpDisplay">MM/AA</span>
-          </div>
-        </div>
-        <div class="card-form">
-          <div class="form-group">
-            <label>Número de tarjeta</label>
-            <input type="text" id="cardNumber" maxlength="19" placeholder="ACCT-000015" autocomplete="cc-number">
-          </div>
-          <div class="form-group">
-            <label>Nombre en la tarjeta</label>
-            <input type="text" id="cardName" placeholder="Como aparece en la tarjeta" autocomplete="cc-name">
-          </div>
-          <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:12px">
-            <div class="form-group">
-              <label>Vencimiento</label>
-              <input type="text" id="cardExp" maxlength="5" placeholder="MM/AA" autocomplete="cc-exp">
-            </div>
-            <div class="form-group">
-              <label>CVV</label>
-              <input type="password" id="cardCvv" maxlength="4" placeholder="***" autocomplete="cc-csc">
-            </div>
-          </div>
-        </div>
-        <p class="payment-note">🔒 Modo demo: no se procesa cobro real. Los datos no se envían a ningún servidor.</p>
-      </div>
-      <div class="payment-actions">
-        <button type="button" class="btn-primary" id="confirmPaymentBtn" onclick="confirmPayment()" disabled>
-          ✅ Confirmar pago
-        </button>
-        <button type="button" class="btn-secondary" onclick="closeModal(document.getElementById('paymentModal'))">
-          Cancelar
-        </button>
-      </div>
-    </div>`;
-  document.body.appendChild(overlay);
-  overlay.querySelector('[data-close]')?.addEventListener('click', () => closeModal(overlay));
-  overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(overlay); });
-
-  // Live card preview
-  const num = document.getElementById('cardNumber');
-  const name = document.getElementById('cardName');
-  const exp = document.getElementById('cardExp');
-  if (num) {
-    num.addEventListener('input', () => {
-      let v = num.value.replace(/\D/g, '').slice(0, 16);
-      num.value = v.replace(/(\d{4})(?=\d)/g, '$1 ').trim();
-      const d = document.getElementById('cardNumberDisplay');
-      if (d) d.textContent = num.value || '•••• •••• •••• ••••';
-    });
-  }
-  if (name) {
-    name.addEventListener('input', () => {
-      const d = document.getElementById('cardNameDisplay');
-      if (d) d.textContent = (name.value || 'NOMBRE DEL TITULAR').toUpperCase();
-    });
-  }
-  if (exp) {
-    exp.addEventListener('input', () => {
-      let v = exp.value.replace(/\D/g, '').slice(0, 4);
-      if (v.length >= 3) v = v.slice(0, 2) + '/' + v.slice(2);
-      exp.value = v;
-      const d = document.getElementById('cardExpDisplay');
-      if (d) d.textContent = v || 'MM/AA';
-    });
-  }
-}
-
-function buildPaymentQrData(method, amount) {
-  const cfg = PAYMENT_CONFIG[method];
-  return `Pago Absolut360|${cfg.name}|${cfg.phone}|Monto:${Number(amount).toFixed(2)}|Titular:${cfg.holder}`;
-}
-
-function selectPaymentMethod(method) {
-  if (!PAYMENT_CONFIG[method] || !pendingPayment) return;
-  document.querySelectorAll('.payment-method-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.method === method);
-  });
-  const qrPanel = document.getElementById('paymentQrPanel');
-  const cardPanel = document.getElementById('paymentCardPanel');
-  const confirmBtn = document.getElementById('confirmPaymentBtn');
-
-  if (method === 'card') {
-    if (qrPanel) qrPanel.classList.remove('show');
-    if (cardPanel) cardPanel.classList.add('show');
-    if (confirmBtn) {
-      confirmBtn.disabled = false;
-      confirmBtn.dataset.method = 'card';
-      confirmBtn.textContent = '✅ Pagar con tarjeta';
-    }
-    return;
-  }
-
-  if (cardPanel) cardPanel.classList.remove('show');
-  const cfg = PAYMENT_CONFIG[method];
-  const img = document.getElementById('paymentQrImg');
-  const brand = document.getElementById('paymentQrBrand');
-  const phone = document.getElementById('paymentQrPhone');
-  const hint = document.getElementById('paymentQrHint');
-  const data = encodeURIComponent(buildPaymentQrData(method, pendingPayment.total));
-  if (img) {
-    img.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${data}`;
-    img.alt = `QR ${cfg.name}`;
-  }
-  if (brand) brand.textContent = cfg.name;
-  if (phone) phone.textContent = cfg.phone + ' · ' + cfg.holder;
-  if (hint) {
-    hint.textContent = method === 'yape'
-      ? 'Abre Yape → Escanear QR y confirma el monto'
-      : 'Abre Plin → Escanear QR y confirma el monto';
-  }
-  if (qrPanel) qrPanel.classList.add('show');
-  if (confirmBtn) {
-    confirmBtn.disabled = false;
-    confirmBtn.dataset.method = method;
-    confirmBtn.textContent = '✅ Ya pagué · Confirmar pedido';
-  }
-}
-
-function openPaymentModal(totals) {
-  ensurePaymentModal();
-  pendingPayment = totals;
-  const amountEl = document.getElementById('paymentAmount');
-  if (amountEl) amountEl.textContent = formatPrice(totals.total);
-  document.querySelectorAll('.payment-method-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('paymentQrPanel')?.classList.remove('show');
-  document.getElementById('paymentCardPanel')?.classList.remove('show');
-  const confirmBtn = document.getElementById('confirmPaymentBtn');
-  if (confirmBtn) {
-    confirmBtn.disabled = true;
-    delete confirmBtn.dataset.method;
-  }
-  closeModal(document.getElementById('cartModal'));
-  openModal(document.getElementById('paymentModal'));
-  selectPaymentMethod('yape');
-}
-
-function validateCardDemo() {
-  const num = (document.getElementById('cardNumber')?.value || '').replace(/\s/g, '');
-  const name = (document.getElementById('cardName')?.value || '').trim();
-  const exp = (document.getElementById('cardExp')?.value || '').trim();
-  const cvv = (document.getElementById('cardCvv')?.value || '').trim();
-  if (num.length < 13 || num.length > 16) return 'Número de tarjeta inválido';
-  if (name.length < 3) return 'Ingresa el nombre del titular';
-  if (!/^\d{2}\/\d{2}$/.test(exp)) return 'Vencimiento inválido (MM/AA)';
-  if (cvv.length < 3) return 'CVV inválido';
-  return null;
-}
-
-function confirmPayment() {
-  if (!pendingPayment || !isLoggedIn()) {
-    showToast('No hay un pago pendiente', 'warning');
-    return;
-  }
-  const method = document.getElementById('confirmPaymentBtn')?.dataset.method || 'yape';
-  if (method === 'card') {
-    const err = validateCardDemo();
-    if (err) { showToast(err, 'error'); return; }
-  }
-
-  const { subtotal, discount, total, pointsUsed, orderItems } = pendingPayment;
-  const order = {
-    id: 'ORD-' + Date.now().toString(36).toUpperCase(),
-    userId: currentUser.id,
-    userName: currentUser.name || '',
-    userEmail: currentUser.email || '',
-    userPhone: currentUser.phone || '',
-    items: orderItems,
-    subtotal,
-    discount,
-    total,
-    coupon: appliedCoupon,
-    paymentMethod: method,
-    status: 'pagado',
-    paymentStatus: 'pagado',
-    seenByAdmin: false,
-    date: new Date().toISOString()
-  };
-  orders.unshift(order);
-  saveOrders();
-  try { notifyNewOrder(order); } catch (e) { console.warn(e); }
-
-  cart.forEach(item => {
-    const p = getProduct(item.id);
-    if (p) {
-      p.stock = Math.max(0, p.stock - item.qty);
-      if (p.stock === 0) p.inStock = false;
-    }
-  });
-  saveProducts();
-
-  if (pointsUsed > 0 && isClient()) {
-    currentUser.points = Math.max(0, (currentUser.points || 0) - pointsUsed);
-    currentUser.level = getUserLevel(currentUser.points).name;
-    syncUserPoints();
-  }
-  window._pointsRedeemDiscount = 0;
-  window._pointsRedeemCost = 0;
-
-  const label = PAYMENT_CONFIG[method]?.name || method;
-  logActivity('order', `Pedido ${order.id} pagado con ${label} · ${formatPrice(total)}`, { orderId: order.id, method, total });
-
-  clearCart();
-  pendingPayment = null;
-  closeModal(document.getElementById('paymentModal'));
-  showToast(`🎉 ¡Pago con ${label} confirmado! #${order.id}`);
-  if (document.getElementById('productsGrid')) renderProducts(getFilteredProducts());
-  if (typeof renderClientDashboard === 'function' && isClient()) {
-    try { renderClientDashboard(); } catch (_) {}
-  }
-
-  // Nivel C: fidelización vía backend/LoyiCard; si no hay API, puntos locales
-  if (isClient() && total > 0) {
-    if (window.LoyiCardClient) {
-      LoyiCardClient.getStatus().then(st => {
-        if (st && st.ok && (st.mode === 'mock' || st.mode === 'live')) {
-          return LoyiCardClient.onOrderCompleted(order);
-        }
-        awardPoints(total);
-        return null;
-      }).then(() => {
-        try { if (typeof renderClientDashboard === 'function') renderClientDashboard(); } catch (_) {}
-      }).catch(() => {
-        awardPoints(total);
-      });
-    } else {
-      awardPoints(total);
-    }
-  }
-}
-
-
-function buildOrderSummaryText(order) {
-  const user = users.find(u => u.id === order.userId) || {};
-  const lines = [
-    'Pedido ' + order.id,
-    'Cliente: ' + (order.userName || user.name || '—'),
-    'Email: ' + (order.userEmail || user.email || '—'),
-    'Tel: ' + (order.userPhone || user.phone || '—'),
-    'Fecha: ' + new Date(order.date).toLocaleString('es'),
-    'Pago: ' + String(order.paymentMethod || '').toUpperCase(),
-    'Estado: ' + (orderStatusMeta(order.status).label),
-    '',
-    'Productos:'
-  ];
-  (order.items || []).forEach(it => {
-    lines.push('- ' + it.name + ' x' + it.qty + ' = ' + formatPrice(it.price * it.qty));
-  });
-  if (order.discount > 0) lines.push('Descuento: -' + formatPrice(order.discount));
-  lines.push('TOTAL: ' + formatPrice(order.total));
-  return lines.join('\\n');
-}
-
-function getWhatsAppOrderUrl(order) {
-  const text = encodeURIComponent(buildOrderSummaryText(order));
-  const phone = (STORE_CONTACT.whatsapp || '').replace(/\D/g, '');
-  return 'https://wa.me/' + phone + '?text=' + text;
-}
-
-function getMailtoOrderUrl(order) {
-  const subject = encodeURIComponent('Nuevo pedido confirmado ' + order.id + ' — ' + STORE_CONTACT.name);
-  const body = encodeURIComponent(buildOrderSummaryText(order));
-  return 'mailto:' + STORE_CONTACT.email + '?subject=' + subject + '&body=' + body;
-}
-
-function notifyNewOrder(order) {
-  showToast('✅ Pedido ' + order.id + ' registrado', 'success');
-  try { sendOrderEmailJS(order); } catch (_) {}
-  // Correo del sistema (bandeja + mailto), estilo video
-  try {
-    const subject = 'Nuevo pedido confirmado ' + order.id;
-    const body = buildOrderSummaryText(order);
-    const d = dispatchSystemEmail({
-      subject,
-      body,
-      to: STORE_CONTACT.email,
-      type: 'nuevo_pedido',
-      meta: { orderId: order.id, clientName: order.userName || order.customerName }
-    });
-    setTimeout(() => {
-      if (typeof showEmailSentModal === 'function') {
-        showEmailSentModal({
-          title: 'Nuevo pedido — correo al área comercial',
-          subject,
-          body,
-          to: STORE_CONTACT.email,
-          mailto: d.mailto
-        });
-      }
-    }, 400);
-  } catch (e) { console.warn(e); }
-  // Modal rápido de aviso (WhatsApp + correo)
-  let overlay = document.getElementById('orderNotifyModal');
-  if (!overlay) {
-    overlay = document.createElement('div');
-    overlay.id = 'orderNotifyModal';
-    overlay.className = 'modal-overlay show';
-    overlay.innerHTML = `
-      <div class="modal" style="max-width:420px;padding:24px">
-        <button class="modal-close" type="button" aria-label="Cerrar">&times;</button>
-        <h3 style="margin:0 0 8px">📦 Pedido confirmado</h3>
-        <p id="orderNotifyId" style="color:var(--color-text-secondary);font-size:14px;margin:0 0 16px"></p>
-        <p style="font-size:13px;margin:0 0 14px">Avisa a la empresa por WhatsApp o correo (se abre tu app):</p>
-        <div style="display:flex;flex-direction:column;gap:10px">
-          <a id="orderNotifyWa" class="btn-primary" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">💬 Enviar por WhatsApp</a>
-          <a id="orderNotifyMail" class="btn-secondary" style="text-align:center;text-decoration:none">✉️ Abrir correo (mailto)</a>
-          <button type="button" class="btn-ghost" id="orderNotifyClose">Seguir comprando</button>
-        </div>
-      </div>`;
-    document.body.appendChild(overlay);
-    overlay.querySelector('.modal-close').onclick = () => overlay.classList.remove('show');
-    overlay.querySelector('#orderNotifyClose').onclick = () => overlay.classList.remove('show');
-    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('show'); });
-  }
-  overlay.classList.add('show');
-  const idEl = document.getElementById('orderNotifyId');
-  if (idEl) idEl.textContent = order.id + ' · ' + formatPrice(order.total);
-  const wa = document.getElementById('orderNotifyWa');
-  const mail = document.getElementById('orderNotifyMail');
-  if (wa) wa.href = getWhatsAppOrderUrl(order);
-  if (mail) mail.href = getMailtoOrderUrl(order);
-}
-
-function renderStarsInput(name, selected) {
-  selected = selected || 5;
-  return '<div class="review-stars-input" data-name="' + name + '">' +
-    [1,2,3,4,5].map(n =>
-      '<button type="button" class="star-btn' + (n <= selected ? ' on' : '') + '" data-v="' + n + '" aria-label="' + n + ' estrellas">★</button>'
-    ).join('') +
-    '<input type="hidden" name="' + name + '" value="' + selected + '">' +
-    '</div>';
-}
-
-function renderProductReviews(productId) {
-  const modal = document.getElementById('productDetailModal');
-  if (!modal) return;
-  let box = modal.querySelector('#productReviewsBox');
-  if (!box) {
-    const info = modal.querySelector('.product-detail-info') || modal.querySelector('.product-detail-content');
-    if (!info) return;
-    box = document.createElement('div');
-    box.id = 'productReviewsBox';
-    box.className = 'product-reviews-box';
-    const tabs = info.querySelector('.product-tabs') || info.querySelector('.tabs-content');
-    if (tabs) tabs.insertAdjacentElement('afterend', box);
-    else info.appendChild(box);
-  }
-  const list = getProductReviews(productId);
-  const st = getReviewStats(productId);
-  const defaultName = (typeof currentUser !== 'undefined' && currentUser && currentUser.name) ? currentUser.name : '';
-
-  box.innerHTML = `
-    <div class="reviews-header">
-      <h4>⭐ Opiniones de clientes</h4>
-      <span class="reviews-summary">${st.count ? (st.avg + ' / 5 · ' + st.count + ' opiniones') : 'Sé el primero en opinar'}</span>
-    </div>
-    <form id="reviewForm" class="review-form">
-      <div class="form-row-reviews">
-        <input type="text" id="reviewName" placeholder="Tu nombre" value="${defaultName.replace(/"/g, '&quot;')}" required maxlength="60">
-        ${renderStarsInput('reviewRating', 5)}
-      </div>
-      <textarea id="reviewComment" placeholder="¿Qué te pareció el producto?" rows="2" maxlength="500" required></textarea>
-      <button type="submit" class="btn-primary btn-sm">Publicar opinión</button>
-    </form>
-    <div class="reviews-list">
-      ${list.length === 0
-        ? '<p class="reviews-empty">Aún no hay opiniones. ¡Comparte la tuya!</p>'
-        : list.slice(0, 12).map(r => `
-          <div class="review-item">
-            <div class="review-item-top">
-              <strong>${r.name}</strong>
-              <span class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
-            </div>
-            <p>${(r.comment || '').replace(/</g, '&lt;')}</p>
-            <small>${new Date(r.date).toLocaleDateString('es')}</small>
-          </div>`).join('')}
-    </div>`;
-
-  // stars interaction
-  box.querySelectorAll('.review-stars-input').forEach(wrap => {
-    wrap.querySelectorAll('.star-btn').forEach(btn => {
-      btn.onclick = () => {
-        const v = Number(btn.dataset.v);
-        wrap.querySelector('input').value = v;
-        wrap.querySelectorAll('.star-btn').forEach(b => b.classList.toggle('on', Number(b.dataset.v) <= v));
-      };
-    });
-  });
-
-  const form = box.querySelector('#reviewForm');
-  if (form) {
-    form.onsubmit = (e) => {
-      e.preventDefault();
-      const name = document.getElementById('reviewName').value.trim();
-      const rating = Number(box.querySelector('.review-stars-input input')?.value || 5);
-      const comment = document.getElementById('reviewComment').value.trim();
-      if (!name || !comment) {
-        showToast('Completa nombre y comentario', 'warning');
-        return;
-      }
-      addProductReview(productId, { name, rating, comment });
-      showToast('¡Gracias por tu opinión!', 'success');
-      renderProductReviews(productId);
-      // refresh rating labels
-      const p = getProduct(productId);
-      if (p) {
-        const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-        set('detailStars', '★ ' + (Number(p.rating) || 0).toFixed(1));
-        set('detailReviews', '(' + (p.reviews || 0) + ' reseñas)');
-        if (typeof updateProducts === 'function') updateProducts();
-        else if (typeof renderProducts === 'function') renderProducts();
-      }
-    };
-  }
-}
-
-
-function checkout() {
-  if (cart.length === 0) { showToast('El carrito está vacío', 'error'); return; }
-  if (!isLoggedIn()) {
-    showToast('Inicia sesión para completar la compra', 'warning');
-    openModal(document.getElementById('authModal'));
-    return;
-  }
-
-  let subtotal = getCartTotal();
-  let discount = 0;
-  let pointsUsed = 0;
-  if (appliedCoupon === 'POINTS_REDEEM') {
-    discount = Math.min(window._pointsRedeemDiscount || 0, subtotal);
-    pointsUsed = window._pointsRedeemCost || (discount * LOYALTY.redemptionRate);
-  } else if (appliedCoupon && COUPONS[appliedCoupon]) {
-    const c = COUPONS[appliedCoupon];
-    discount = c.type === 'percent' ? subtotal * c.discount : c.discount;
-  }
-  if (isClient()) {
-    const lvl = getUserLevel(getUserPoints());
-    if (lvl.discount > 0) discount += (subtotal - discount) * lvl.discount;
-  }
-  let shipping = (typeof SHIPPING !== 'undefined' ? SHIPPING.lima : 15);
-  if (typeof FREE_SHIPPING_MIN !== 'undefined' && subtotal >= FREE_SHIPPING_MIN) shipping = 0;
-  const total = Math.max(0, subtotal - discount + shipping);
-  const orderItems = cart.map(item => {
-    const p = getProduct(item.id);
-    return { id: item.id, name: p?.name || 'Producto', price: p?.price || 0, qty: item.qty, image: p?.image };
-  });
-  openPaymentModal({ subtotal, discount, total, pointsUsed, orderItems, shipping });
-}
-
-// --- IA: reconocimiento / organización de imágenes ---
-function analyzeImageColors(dataUrl) {
-  return new Promise(resolve => {
-    const img = new Image();
-    img.onload = () => {
-      try {
-        const canvas = document.createElement('canvas');
-        const size = 40;
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, size, size);
-        const data = ctx.getImageData(0, 0, size, size).data;
-        let r = 0, g = 0, b = 0, n = 0;
-        for (let i = 0; i < data.length; i += 16) {
-          r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
-        }
-        r = Math.round(r / n); g = Math.round(g / n); b = Math.round(b / n);
-        const brightness = (r + g + b) / 3;
-        let tone = 'neutro';
-        if (r > g + 30 && r > b + 20) tone = 'cálido/rojo';
-        else if (g > r + 20 && g > b + 20) tone = 'verde/natural';
-        else if (b > r + 20 && b > g + 10) tone = 'frío/azul';
-        else if (brightness > 200) tone = 'claro';
-        else if (brightness < 60) tone = 'oscuro';
-
-        // Heurística simple de categoría por color/tono
-        let suggestedCat = 'Productos NFC';
-        if (tone.includes('verde') || tone.includes('natural')) suggestedCat = 'Productos Publicitarios';
-        if (tone.includes('rojo') || tone.includes('cálido')) suggestedCat = 'Cuadernos';
-        if (tone.includes('azul') || tone.includes('frío')) suggestedCat = 'Tecnología NFC';
-
-        resolve({
-          avgColor: `rgb(${r},${g},${b})`,
-          tone,
-          suggestedCategory: suggestedCat,
-          width: img.naturalWidth,
-          height: img.naturalHeight,
-          aspect: (img.naturalWidth / img.naturalHeight).toFixed(2)
-        });
-      } catch (e) {
-        resolve(null);
-      }
-    };
-    img.onerror = () => resolve(null);
-    img.src = dataUrl;
-  });
-}
-
-function renderImageGallery() {
-  const grid = document.getElementById('imageGalleryGrid');
-  const aiBox = document.getElementById('imageAiInsights');
-  if (!grid) return;
-  if (!productImages.length) {
-    grid.innerHTML = '<div class="img-gallery-empty">📷 Aún no hay imágenes. Sube una o varias para organizarlas.</div>';
-    if (aiBox) aiBox.innerHTML = '';
-    return;
-  }
-  grid.innerHTML = productImages.map((img, idx) => `
-    <div class="img-gallery-item ${idx === 0 ? 'is-main' : ''}" data-idx="${idx}">
-      <img src="${img.dataUrl}" alt="Imagen ${idx + 1}">
-      <div class="img-gallery-badges">
-        ${idx === 0 ? '<span class="badge-main">Principal</span>' : ''}
-        ${img.analysis ? `<span class="badge-tone">${img.analysis.tone}</span>` : ''}
-      </div>
-      <div class="img-gallery-actions">
-        ${idx !== 0 ? `<button type="button" title="Hacer principal" onclick="setMainProductImage(${idx})">⭐</button>` : ''}
-        <button type="button" title="Eliminar" onclick="removeProductImage(${idx})">🗑️</button>
-      </div>
-    </div>
-  `).join('');
-
-  if (aiBox) {
-    const main = productImages[0];
-    if (main?.analysis) {
-      aiBox.innerHTML = `
-        <div class="ai-insight-card">
-          <div class="ai-insight-title">✨ Análisis de imagen (IA local)</div>
-          <div class="ai-insight-row"><span>Tono</span><strong>${main.analysis.tone}</strong></div>
-          <div class="ai-insight-row"><span>Color medio</span>
-            <span class="color-swatch" style="background:${main.analysis.avgColor}"></span>
-          </div>
-          <div class="ai-insight-row"><span>Tamaño</span><strong>${main.analysis.width}×${main.analysis.height}</strong></div>
-          <div class="ai-insight-row"><span>Categoría sugerida</span>
-            <button type="button" class="btn-ghost" style="padding:4px 10px;font-size:12px"
-              onclick="applySuggestedCategory('${main.analysis.suggestedCategory}')">
-              ${main.analysis.suggestedCategory}
-            </button>
-          </div>
-        </div>`;
-    } else {
-      aiBox.innerHTML = '';
-    }
-  }
-}
-
-function setMainProductImage(idx) {
-  if (idx <= 0 || idx >= productImages.length) return;
-  const [item] = productImages.splice(idx, 1);
-  productImages.unshift(item);
-  syncMainPreview();
-  renderImageGallery();
-}
-
-function removeProductImage(idx) {
-  productImages.splice(idx, 1);
-  syncMainPreview();
-  renderImageGallery();
-}
-
-function applySuggestedCategory(cat) {
-  const sel = document.getElementById('pCategory');
-  if (sel && cat) {
-    sel.value = cat;
-    showToast(`Categoría aplicada: ${cat}`);
-  }
-}
-
-function syncMainPreview() {
-  const preview = document.getElementById('imagePreview');
-  const placeholder = document.getElementById('previewPlaceholder');
-  if (!preview) return;
-  if (productImages[0]) {
-    preview.src = productImages[0].dataUrl;
-    preview.style.display = 'block';
-    if (placeholder) placeholder.style.display = 'none';
-  } else {
-    preview.src = '';
-    preview.style.display = 'none';
-    if (placeholder) placeholder.style.display = 'block';
-  }
-}
-
-async function handleProductImagesSelected(fileList) {
-  const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
-  if (!files.length) return;
-  for (const file of files.slice(0, 6)) {
-    if (file.size > 2 * 1024 * 1024) {
-      showToast(`"${file.name}" supera 2MB`, 'warning');
-      continue;
-    }
-    const dataUrl = await new Promise((res, rej) => {
-      const reader = new FileReader();
-      reader.onload = e => res(e.target.result);
-      reader.onerror = rej;
-      reader.readAsDataURL(file);
-    });
-    const analysis = await analyzeImageColors(dataUrl);
-    productImages.push({
-      name: file.name,
-      dataUrl,
-      analysis,
-      size: file.size
-    });
-  }
-  // Orden: principal primero, luego por resolución
-  productImages.sort((a, b) => {
-    const ra = (a.analysis?.width || 0) * (a.analysis?.height || 0);
-    const rb = (b.analysis?.width || 0) * (b.analysis?.height || 0);
-    return rb - ra;
-  });
-  syncMainPreview();
-  renderImageGallery();
-  showToast(`📷 ${files.length} imagen(es) analizadas y organizadas`);
-}
-
-window.setMainProductImage = setMainProductImage;
-window.removeProductImage = removeProductImage;
-window.applySuggestedCategory = applySuggestedCategory;
-window.selectPaymentMethod = selectPaymentMethod;
-window.confirmPayment = confirmPayment;
 
 
 // ============================================
@@ -2223,12 +339,13 @@ function renderProducts(list, containerId = 'productsGrid') {
           ${p.oldPrice ? `<span class="old-price">${formatPricePen(p.oldPrice)}</span>` : ''}
         </div>
         <div class="product-cta-row">
-          <button class="btn-add-cart abs-add" ${!p.inStock || p.stock <= 0 ? 'disabled' : ''} onclick="addToCart(${p.id})">
-            ${p.inStock && p.stock > 0 ? 'Comprar ahora' : 'AGOTADO'}
+          <button type="button" class="btn-add-cart abs-add" ${!p.inStock || p.stock <= 0 ? 'disabled' : ''} onclick="event.stopPropagation();if(typeof addToCart==='function'&&addToCart(${p.id})!==false){if(typeof renderCart==='function')renderCart();if(typeof openCartModal==='function')openCartModal();else{const m=document.getElementById('cartModal');if(m){m.classList.add('show');m.style.display='flex';}}}"
+>
+            ${p.inStock && p.stock > 0 ? 'Agregar al carrito' : 'AGOTADO'}
           </button>
-          <button type="button" class="btn-wa-card" onclick="event.stopPropagation();consultProductWA(${p.id})" title="Consultar WhatsApp">💬</button>
+          <a class="btn-wa-card" href="https://wa.me/51901345791?text=${encodeURIComponent('Hola Absolut 360, quiero consultar por: ' + (p.name||'') + ' — S/ ' + Number(p.price||0).toFixed(2))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Consultar WhatsApp" aria-label="WhatsApp">💬</a>
         </div>
-        <button type="button" class="btn-card-secondary" onclick="event.stopPropagation();openQuoteModal(${p.id})">Solicitar cotización</button>
+        <button type="button" class="btn-card-secondary" data-quote-product="${p.id}" onclick="event.preventDefault();event.stopPropagation();if(typeof openQuoteModal==='function')openQuoteModal(${p.id});else alert('Cargando...');">Solicitar cotización</button>
       </div>
     </article>`;
   }).join('');
@@ -2478,8 +595,8 @@ function openQuickView(productId) {
       <button type="button" class="btn-block abs-buy-now" ${product.stock <= 0 ? 'disabled' : ''} onclick="(function(){const q=+document.getElementById('qtyInput')?.value||1;if(addToCart(${product.id},q)!==false){closeModal(document.getElementById('productDetailModal'));renderCart();openModal(document.getElementById('cartModal'));}})()">COMPRAR AHORA</button>
       <p class="abs-buy-hint">Comprar ahora · te lleva al carrito para pagar con Yape / Plin / tarjeta.</p>
       <div class="abs-extra-btns">
-        <button type="button" class="abs-wa" onclick="consultProductWA(${product.id})">CONSULTAR POR WHATSAPP</button>
-        <button type="button" class="abs-quote-btn" onclick="openQuoteModal(${product.id})">SOLICITAR COTIZACIÓN</button>
+        <a class="abs-wa" href="https://wa.me/51901345791?text=${encodeURIComponent('Hola Absolut 360, quiero consultar por: ' + (product.name||'') + ' — S/ ' + Number(product.price||0).toFixed(2))}" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none">CONSULTAR POR WHATSAPP</a>
+        <button type="button" class="abs-quote-btn" onclick="event.preventDefault();if(typeof openQuoteModal==='function')openQuoteModal(${product.id});">SOLICITAR COTIZACIÓN</button>
         <button type="button" class="abs-continue" onclick="closeModal(document.getElementById('productDetailModal'))">SEGUIR COMPRANDO</button>
       </div>
     `;
@@ -3014,7 +1131,7 @@ function renderClientDashboard() {
       users[idx].name = name;
       users[idx].phone = phone;
       users[idx].address = address;
-      if (newPass && newPass.length >= 6) users[idx].password = newPass;
+      if (newPass && newPass.length >= 6) users[idx].password = (typeof hashPassword === 'function' ? hashPassword(newPass) : newPass);
       saveUsers();
       currentUser.name = name;
       currentUser.phone = phone;
@@ -3139,7 +1256,20 @@ function renderAdminTable() {
   if (countEl) countEl.textContent = filtered.length + ' de ' + products.length + ' productos';
 
   tbody.innerHTML = filtered.length === 0
-    ? '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--color-text-secondary)">No hay productos con estos filtros</td></tr>'
+    ? `<tr><td colspan="7" style="padding:0;border:none">
+        <div class="empty-admin" style="margin:12px">
+          <div class="big">${products.length ? '🔎' : '📦'}</div>
+          <h3>${products.length ? 'Sin resultados' : 'Sin productos'}</h3>
+          <p>${products.length
+            ? 'Ningún producto coincide con búsqueda o filtros.'
+            : 'Agrega el primer producto al catálogo.'}</p>
+          <div class="empty-actions">
+            ${products.length
+              ? `<button type="button" class="btn-secondary btn-sm" onclick="document.getElementById('adminSearch').value='';document.getElementById('adminFilterCategory').value='';document.getElementById('adminFilterStock').value='';renderAdminTable();">Limpiar filtros</button>`
+              : `<button type="button" class="btn-primary btn-sm" onclick="document.getElementById('productModal')?.classList.add('show')">+ Nuevo producto</button>`}
+          </div>
+        </div>
+      </td></tr>`
     : filtered.map(p => `
       <tr>
         <td><div class="product-cell"><img src="${p.image || DEFAULT_IMAGE}" onerror="this.src='${DEFAULT_IMAGE}'"><div><strong>${p.name}</strong><small>${p.sku || 'SKU-' + p.id}</small></div></div></td>
@@ -3384,7 +1514,7 @@ function getChatReply(text) {
   }
   if (/envío|envio|entrega|shipping/.test(q)) return '📦 Envío gratis en compras mayores a $50. Tiempo estimado: 3-5 días hábiles.';
   if (/devolución|devolver|garantía|garantia/.test(q)) return '🔄 Devoluciones gratuitas en 30 días. Garantía de 1 año en la mayoría de productos.';
-  if (/login|sesión|cuenta|registr/.test(q)) return 'Puedes iniciar sesión o registrarte con el botón de arriba a la derecha. Demo cliente: cliente@demo.com / cliente123';
+  if (/login|sesión|cuenta|registr/.test(q)) return 'Puedes iniciar sesión o registrarte con el botón de arriba a la derecha.';
 
   // —— IA de imágenes: calidad, relación con producto, consejos ——
   if (/mejorar.*(imagen|foto|calidad)|calidad.*(imagen|foto)|upscale|nitidez|resoluci[oó]n|mejorar foto/.test(q)) {
@@ -3495,7 +1625,49 @@ function initContactPage() {
   if (form) {
     form.onsubmit = e => {
       e.preventDefault();
-      showToast('📤 ¡Mensaje enviado! Te responderemos pronto.');
+      if (typeof clearFormErrors === 'function') clearFormErrors(form);
+      const fields = form.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"], input:not([type]), textarea');
+      const nameEl = form.querySelector('input[type="text"]') || fields[0];
+      const emailEl = form.querySelector('input[type="email"]') || fields[1];
+      const phoneEl = form.querySelector('input[type="tel"]');
+      const msgEl = form.querySelector('textarea');
+      let name = nameEl ? nameEl.value : '';
+      let email = emailEl ? emailEl.value : '';
+      let phone = phoneEl ? phoneEl.value : '';
+      let message = msgEl ? msgEl.value : '';
+      if (typeof Validators !== 'undefined') {
+        const vn = Validators.name(name);
+        const ve = Validators.email(email);
+        const vm = Validators.text(message, { required: true, min: 10, max: 1500, label: 'Mensaje' });
+        let bad = false;
+        if (!vn.ok) { showFieldError(nameEl, vn.msg); bad = true; }
+        if (!ve.ok) { showFieldError(emailEl, ve.msg); bad = true; }
+        if (phone) {
+          const vt = Validators.phonePE(phone);
+          if (!vt.ok) { showFieldError(phoneEl, vt.msg); bad = true; }
+          else phone = vt.value;
+        }
+        if (!vm.ok) { showFieldError(msgEl, vm.msg); bad = true; }
+        if (bad) { showToast('Revisa los campos marcados', 'warning'); return; }
+        name = vn.value; email = ve.value; message = vm.value;
+      }
+      const subject = 'Contacto web — ' + name;
+      const body = 'Nombre: ' + name + '\nEmail: ' + email + '\nTel: ' + (phone || '—') + '\n\n' + message;
+      let sent = false;
+      try {
+        if (typeof isEmailJSReady === 'function' && isEmailJSReady() && typeof sendGenericEmailJS === 'function') {
+          sendGenericEmailJS({ subject: subject, message: body, client_name: name, order_id: 'CONTACT' });
+          sent = true;
+        }
+      } catch (err) {}
+      if (!sent) {
+        const mail = 'mailto:' + ((typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email) || '') +
+          '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        window.location.href = mail;
+      }
+      const wa = (typeof STORE_CONTACT !== 'undefined' ? STORE_CONTACT.whatsapp : '').replace(/\D/g, '');
+      if (wa) window.open('https://wa.me/' + wa + '?text=' + encodeURIComponent(body), '_blank');
+      showToast(sent ? '📤 Mensaje enviado por EmailJS' : '📤 Se abrió correo/WhatsApp', 'success');
       form.reset();
     };
   }
@@ -3708,13 +1880,31 @@ function setupGlobalEvents() {
     overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(overlay); });
   });
 
-  const cartBtn = document.getElementById('cartFloating') || document.getElementById('cartBtn');
-  if (cartBtn) {
-    cartBtn.addEventListener('click', () => {
-      renderCart();
-      openModal(document.getElementById('cartModal'));
-    });
+  function openCartModal() {
+    try {
+      if (typeof renderCart === 'function') renderCart();
+      const m = document.getElementById('cartModal');
+      if (m) {
+        if (typeof openModal === 'function') openModal(m);
+        else {
+          m.classList.add('show');
+          m.style.display = 'flex';
+          document.body.style.overflow = 'hidden';
+        }
+      }
+    } catch (e) { console.error('openCart', e); }
   }
+  window.openCartModal = openCartModal;
+
+  document.querySelectorAll('#cartFloating, #cartBtn, .cart-btn, .cart-floating').forEach(btn => {
+    if (!btn || btn.dataset.cartBound) return;
+    btn.dataset.cartBound = '1';
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      openCartModal();
+    });
+  });
 
   const checkoutBtn = document.getElementById('checkoutBtn');
   if (checkoutBtn) checkoutBtn.addEventListener('click', checkout);
@@ -3747,7 +1937,8 @@ function setupGlobalEvents() {
         showToast(`✅ Bienvenido, ${res.user.name}`);
         loginForm.reset();
         if (isAdmin()) {
-          window.location.href = 'admin.html';
+          // Día 5: admin se queda en la tienda; puede abrir panel cuando quiera
+          showToast('Eres admin · usa el menú para ir al Panel o seguir en la tienda', 'success');
         } else {
           if (window.LoyiCardClient) {
             LoyiCardClient.ensureMemberForCurrentUser().finally(() => openClientDashboard());
@@ -3959,43 +2150,63 @@ function setupGlobalEvents() {
 // ARRANQUE
 // ============================================
 document.addEventListener('DOMContentLoaded', () => {
-  // Garantizar solo 1 admin en la lista de usuarios
-  ensureSingleAdmin();
+  try { if (typeof restoreSession === 'function') restoreSession(); } catch (_) {}
+  try { ensureSingleAdmin(); } catch (_) {}
 
   // Página admin se inicializa en admin.js
-  if (document.body.classList.contains('admin-body') || window.location.pathname.includes('admin.html')) {
+  if (document.body.classList.contains('admin-body') || /admin\.html/i.test(location.pathname + location.href)) {
     return;
   }
 
-  // Admin no debe ver la tienda: redirigir al panel exclusivo
-  if (isAdmin()) {
-    window.location.href = 'admin.html';
-    return;
+  try { updateCartUI(); } catch (_) {}
+  try { initTheme(); } catch (_) {}
+  try { initHeaderNav(); } catch (_) {}
+  try { updateAuthUI(); } catch (_) {}
+  try { setupGlobalEvents(); } catch (e) { console.warn('setupGlobalEvents', e); }
+  try { updateCompareBar(); } catch (_) {}
+  try { initChat(); } catch (_) {}
+  try { initStoreSurprise(); } catch (_) {}
+  try { if (typeof ensureFloatingWhatsApp === 'function') ensureFloatingWhatsApp(); } catch (_) {}
+
+  const path = (window.location.pathname.split('/').pop() || 'app.html') + '';
+  const href = (window.location.href || '').toLowerCase();
+
+  try {
+    if (path.includes('ofertas') || href.includes('ofertas.html')) {
+      initOffersPage();
+    } else if (path.includes('catalogo') || href.includes('catalogo.html')) {
+      initCatalogPage();
+    } else if (path.includes('contacto') || href.includes('contacto.html')) {
+      initContactPage();
+    } else if (path.includes('reclamaciones') || href.includes('reclamaciones.html')) {
+      /* página estática de reclamaciones */
+    } else {
+      // app.html u home
+      try { initAbsCategoryChips(); } catch (_) {}
+      try { initAbsToolbar(); } catch (_) {}
+      if (document.getElementById('productsGrid') && typeof renderProducts === 'function') {
+        renderProducts(typeof getFilteredProducts === 'function' ? getFilteredProducts() : products);
+      }
+    }
+  } catch (e) {
+    console.error('page init', e);
   }
 
-  updateCartUI();
-  initTheme();
-  initHeaderNav();
-  updateAuthUI();
-  setupGlobalEvents();
-  updateCompareBar();
-  initChat();
-  initStoreSurprise();
-
-  const path = window.location.pathname.split('/').pop() || 'app.html';
-
-  if (path.includes('app.html') || path === '' || path === '/') {
-    initAbsCategoryChips();
-    initAbsToolbar();
-    renderProducts(getFilteredProducts());
-  } else if (path.includes('ofertas')) {
-    initOffersPage();
-  } else if (path.includes('catalogo')) {
-    initCatalogPage();
-  } else if (path.includes('contacto')) {
-    initContactPage();
-  }
+  // Si hay grid de productos en cualquier página, renderizar
+  try {
+    if (document.getElementById('productsGrid') && !document.querySelector('#productsGrid .product-card')) {
+      renderProducts(typeof getFilteredProducts === 'function' ? getFilteredProducts() : products);
+    }
+    if (document.getElementById('offersGrid') && !document.querySelector('#offersGrid .product-card')) {
+      if (typeof initOffersPage === 'function') initOffersPage();
+    }
+  } catch (_) {}
 });
+
+// Recuperación ante errores no críticos
+window.addEventListener('error', function (ev) {
+  console.warn('Error en página:', ev.message);
+}, true);
 
 
 // ============================================
@@ -4235,7 +2446,8 @@ function initEmailJS() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  try { ensureFloatingWhatsApp(); } catch (_) {}
+  try { if (typeof ensureFloatingWhatsApp === 'function') { ensureFloatingWhatsApp(); setTimeout(ensureFloatingWhatsApp, 800); }
+  try { if (typeof initEmailJSFromConfig === 'function') initEmailJSFromConfig(); } catch (_) {} } catch (_) {}
   try { checkAcceptQuoteFromUrl(); } catch (_) {}
   try { initEmailJS(); } catch (_) {}
 });
@@ -4294,3 +2506,16 @@ function openFavoritesFromHeader() {
   setTimeout(() => { try { switchClientTab('favorites'); } catch (_) {} }, 200);
 }
 window.openFavoritesFromHeader = openFavoritesFromHeader;
+
+
+/* WA-INIT */
+document.addEventListener('DOMContentLoaded', function () {
+  try {
+    if (typeof ensureFloatingWhatsApp === 'function') ensureFloatingWhatsApp();
+  } catch (e) { console.warn('WA float', e); }
+});
+window.addEventListener('load', function () {
+  try {
+    if (typeof ensureFloatingWhatsApp === 'function') ensureFloatingWhatsApp();
+  } catch (e) {}
+});
