@@ -10,16 +10,16 @@ let products = (() => {
   try {
     const ver = localStorage.getItem('productsVersion');
     const saved = JSON.parse(localStorage.getItem('products'));
-    if (ver !== 'abs360-v3' || !Array.isArray(saved) || !saved.length) {
+    if (ver !== 'abs360-v4' || !Array.isArray(saved) || !saved.length) {
       localStorage.setItem('products', JSON.stringify(defaultProducts));
-      localStorage.setItem('productsVersion', 'abs360-v3');
+      localStorage.setItem('productsVersion', 'abs360-v4');
       return structuredClone(defaultProducts);
     }
     // Migrar si aún son categorías viejas
     const oldCats = ['Electrónica', 'Ropa', 'Hogar', 'Deportes'];
     if (saved.some(p => oldCats.includes(p.category))) {
       localStorage.setItem('products', JSON.stringify(defaultProducts));
-      localStorage.setItem('productsVersion', 'abs360-v3');
+      localStorage.setItem('productsVersion', 'abs360-v4');
       return structuredClone(defaultProducts);
     }
     // Si imagen es el SVG genérico "Producto", refrescar imágenes desde default
@@ -31,7 +31,7 @@ let products = (() => {
     }
     return saved;
   } catch (_) {}
-  localStorage.setItem('productsVersion', 'abs360-v3');
+  localStorage.setItem('productsVersion', 'abs360-v4');
   return structuredClone(defaultProducts);
 })();
 let users = JSON.parse(localStorage.getItem('users')) || structuredClone(defaultUsers);

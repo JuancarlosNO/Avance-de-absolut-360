@@ -1,58 +1,71 @@
-# Absolut 360 — Tienda demo (estática)
+# Absolut 360 — Tienda + Admin (estática)
 
-Tienda + panel admin en HTML/CSS/JS con `localStorage` (sin backend).
+Demo completa en HTML/CSS/JS con `localStorage` (sin backend).
+
+## Contacto comercial
+- **WhatsApp:** +51 901 345 791
+- **Email:** comercial@absolut360.com
 
 ## Cuentas demo
-- **Admin:** `admin@tutienda.com` / `admin123` (también `admin@tienda.com` si está en datos)
-- **Cliente:** `cliente@demo.com` / `cliente123`
-
-## Incluye (alineado a la demo del video)
-- Ticker promocional, trust badges, precios S/ y USD
-- Catálogo con chips de servicios + filtros (SKU, precio, destacados)
-- Carrito, cupones (`BIENVENIDO10`), favoritos, comparar
-- Registro con teléfono PE, fecha, términos y newsletter
-- LoyiCard: puntos, niveles, sellos, QR, enlace Wallet
-- Opiniones de productos
-- Cotizaciones: solicitud → formalizar en admin → **link de aceptación** → pedido + correo `Cotización ACEPTADA …`
-- Pedidos con estados de envío y cobro + badge de nuevos
-- WhatsApp flotante (izquierda) y carrito flotante (derecha)
-- Admin: productos, pedidos, cotizaciones, clientes, finanzas, comprobantes, equipo, respaldo, insights
-- Libro de reclamaciones
-- Notificaciones por **mailto + WhatsApp** (EmailJS opcional en `EMAILJS_CONFIG`)
-
-## Cómo probar cotización
-1. Cliente solicita cotización desde un producto.
-2. Admin → Cotizaciones → **Enviar cotización** (monto).
-3. Abrir el link `app.html?acceptQuote=TOKEN` → se crea el pedido.
+| Rol | Email | Contraseña |
+|-----|--------|------------|
+| Admin | admin@tutienda.com | admin123 |
+| Cliente | cliente@demo.com | cliente123 |
 
 ## Abrir
-Sirve la carpeta con cualquier servidor estático o abre `app.html` en el navegador.
+Abre `app.html` en el navegador o sirve la carpeta:
+```bash
+npx serve .
+```
+Usa **Ctrl+F5** tras actualizar archivos.
 
-## Demo — flujo cotización (video Absolut 360)
-1. Cliente solicita cotización desde un producto.
-2. Admin → Cotizaciones → **Enviar cotización** (monto + notas).
-3. Se abre correo/WhatsApp al cliente con link `app.html?acceptQuote=TOKEN`.
-4. Al aceptar se crea el pedido y el aviso **Cotización ACEPTADA …**.
+## Flujos principales
+1. **Compra:** producto → carrito → cupón `BIENVENIDO10` → pagar (Yape/Plin/tarjeta demo)
+2. **Cotización:** solicitar → admin formaliza → link `?acceptQuote=TOKEN` → pedido
+3. **LoyiCard:** puntos y niveles en el panel del cliente
+4. **Reclamaciones:** `reclamaciones.html` → badge en admin
+5. **WhatsApp:** botón flotante + 💬 por producto
 
-## Cuentas demo
-- Admin: `admin@tutienda.com` / `admin123`
-- Cliente: `cliente@demo.com` / `cliente123`
+## Arquitectura JS
+```
+security.js → js/crypto-demo.js → config.js → js/state.js
+→ js/quotes-email.js → js/auth.js → js/cart-checkout.js → app.js
+```
+Admin: mismos scripts + `admin.js`
 
-## Cupón
-`BIENVENIDO10` → 10% descuento
+## Plan por días
+| Días | Entrega |
+|------|---------|
+| 1–2 | Escape HTML + validaciones + WhatsApp/EmailJS |
+| 3–4 | Módulos JS + config.js |
+| 5 | Admin responsive + empty states |
+| 6 | Tokens cotización + hash contraseñas |
+| 7 | Reclamaciones admin + scripts |
+| **8–10** | **UI premium (grid 3 col), imágenes, footer, trust chips, pruebas** |
+
+Ver `DIA-1-2.md` … `DIA-8-10.md`.
+
+**Plan ampliado:** `PLAN-MEJORADO.md` + imagen `plan-mejorado.png` (fases, entregables, roadmap post-MVP).
 
 ## EmailJS (opcional)
-En `app.js` → `EMAILJS_CONFIG`: `enabled: true` + tus claves de emailjs.com
+En `config.js` → `EMAILJS_CONFIG`: `enabled: true` + claves de emailjs.com.
 
+## Base de datos SQLite
 
-## Arquitectura JS (Día 3–4)
+La tienda puede usar **SQLite** con un servidor local endurecido:
 
-Ver `DIA-3-4.md`. Orden de scripts:
+```bash
+npm install
+npm run init-db
+export A360_ADMIN_TOKEN="$(openssl rand -hex 32)"
+PORT=8787 npm start
+```
 
-`security.js` → `config.js` → `js/state.js` → `js/quotes-email.js` → `js/auth.js` → `js/cart-checkout.js` → `app.js`
+Abre http://127.0.0.1:8787/app.html
 
-## Seguridad (Día 6)
+- Archivo DB: `data/absolut360.db` (no se sirve por HTTP → 403)
+- Token admin: rutas de listado/escritura requieren `X-Admin-Token` o `Authorization: Bearer …`
+- En el navegador del admin: `localStorage.setItem('A360_ADMIN_TOKEN', 'tu-token')` o `setA360AdminToken('tu-token')`
+- Documentación: `server/README-SQLITE.md` · mejoras: `SECURITY-MEJORAS.md`
+- Si el servidor no está activo, la página sigue funcionando con `localStorage`.
 
-Ver `DIA-6.md`. Se añadió `js/crypto-demo.js` (tras `security.js`, antes de `config.js`):
-- **Tokens de cotización** seguros de 128 bits (`crypto.getRandomValues`).
-- **Hash de contraseñas demo** (`sha256$salt$hash`): ya no se guardan en texto plano.

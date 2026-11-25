@@ -362,6 +362,11 @@ function createQuoteRequest(data) {
   };
   quotes.unshift(q);
   saveQuotes();
+  try {
+    if (window.A360DbSync && typeof A360DbSync.pushQuote === 'function') {
+      A360DbSync.pushQuote(q);
+    }
+  } catch (_) {}
   return q;
 }
 
@@ -374,7 +379,7 @@ function getQuoteAcceptUrl(q) {
   return clean + '?acceptQuote=' + encodeURIComponent(q.token || q.id);
 }
 
-/** Formalizar cotización desde admin: monto + enviar link al cliente (email/WA) */
+/** Formalizar cotización desde panel: monto + enviar link al cliente */
 function formalizeQuote(id, amount, unitPrice, notes) {
   const q = quotes.find(x => x.id === id);
   if (!q) return null;

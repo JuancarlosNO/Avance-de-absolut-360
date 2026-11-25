@@ -3,14 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+  <meta name="description" content="Absolut 360 — Agencia de publicidad y merchandising. Tarjetas NFC, packs networking, regalos corporativos y LoyiCard. Cotiza online.">
+  <meta name="theme-color" content="#6d28d9">
+  <meta name="author" content="Absolut 360">
+  <meta property="og:title" content="Absolut 360 | Productos & Merchandising">
+  <meta property="og:description" content="Tarjetas NFC, packs networking y merchandising premium. Cotiza y compra online.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="images/logo-absolut360.png">
+  <link rel="icon" href="images/logo-absolut360.png" type="image/png">
+
   <meta name="theme-color" content="#667eea">
   <title>Panel Admin | Absolut 360</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="redesign.css">
+  <link rel="stylesheet" href="site-wide-polish.css">
+  <link rel="stylesheet" href="admin-redesign.css">
+  <link rel="stylesheet" href="inline-extract.css">
 </head>
 <body class="admin-body">
   <div class="admin-layout">
-    <!-- Sidebar -->
+    
     <aside class="admin-sidebar" id="adminSidebar">
       <div class="sidebar-brand">
         <div class="brand-logo-wrap">
@@ -24,40 +38,40 @@
 
       <nav class="sidebar-nav">
         <div class="nav-group-label">Principal</div>
-        <button class="nav-item active" data-section="dashboard" onclick="switchAdminSection('dashboard')">
+        <button class="nav-item active" data-section="dashboard" data-action="switchAdminSection" data-arg="dashboard">
           <span class="nav-icon">📊</span> <span class="nav-label">Dashboard</span>
         </button>
         <div class="nav-group-label">Tienda</div>
-        <button class="nav-item" data-section="products" onclick="switchAdminSection('products')">
+        <button class="nav-item" data-section="products" data-action="switchAdminSection" data-arg="products">
           <span class="nav-icon">📦</span> <span class="nav-label">Productos</span> <span class="nav-badge" id="badgeProducts"></span>
         </button>
-        <button class="nav-item" data-section="orders" onclick="switchAdminSection('orders')">
+        <button class="nav-item" data-section="orders" data-action="switchAdminSection" data-arg="orders">
           <span class="nav-icon">🧾</span> <span class="nav-label">Pedidos</span> <span class="nav-badge" id="badgeOrders"></span>
         </button>
-        <button class="nav-item" data-section="quotes" onclick="switchAdminSection('quotes')">
+        <button class="nav-item" data-section="quotes" data-action="switchAdminSection" data-arg="quotes">
           <span class="nav-icon">📋</span> <span class="nav-label">Cotizaciones</span> <span class="nav-badge" id="badgeQuotes"></span>
         </button>
-        <button class="nav-item" data-section="clients" onclick="switchAdminSection('clients')">
+        <button class="nav-item" data-section="clients" data-action="switchAdminSection" data-arg="clients">
           <span class="nav-icon">👥</span> <span class="nav-label">Clientes</span> <span class="nav-badge" id="badgeClients"></span>
         </button>
         <div class="nav-group-label">Gestión</div>
-        <button class="nav-item" data-section="finance" onclick="switchAdminSection('finance')">
+        <button class="nav-item" data-section="finance" data-action="switchAdminSection" data-arg="finance">
           <span class="nav-icon">💰</span> <span class="nav-label">Finanzas</span>
         </button>
-        <button class="nav-item" data-section="receipts" onclick="switchAdminSection('receipts')">
+        <button class="nav-item" data-section="receipts" data-action="switchAdminSection" data-arg="receipts">
           <span class="nav-icon">🧾</span> <span class="nav-label">Comprobantes</span>
         </button>
-        <button class="nav-item" data-section="team" onclick="switchAdminSection('team')">
+        <button class="nav-item" data-section="team" data-action="switchAdminSection" data-arg="team">
           <span class="nav-icon">👔</span> <span class="nav-label">Equipo</span>
         </button>
-        <button class="nav-item" data-section="emails" onclick="switchAdminSection('emails')">
+        <button class="nav-item" data-section="emails" data-action="switchAdminSection" data-arg="emails">
           <span class="nav-icon">📧</span> <span class="nav-label">Correos</span> <span class="nav-badge" id="badgeEmails"></span>
         </button>
-        <button class="nav-item" data-section="claims" onclick="switchAdminSection('claims')">
+        <button class="nav-item" data-section="claims" data-action="switchAdminSection" data-arg="claims">
           <span class="nav-icon">📕</span> <span class="nav-label">Reclamaciones</span> <span class="nav-badge" id="badgeClaims"></span>
         </button>
 <div class="nav-group-label">Cuenta</div>
-        <button class="nav-item" data-section="profile" onclick="switchAdminSection('profile')">
+        <button class="nav-item" data-section="profile" data-action="switchAdminSection" data-arg="profile">
           <span class="nav-icon">👤</span> <span class="nav-label">Mi Perfil</span>
         </button>
       </nav>
@@ -66,13 +80,13 @@
         <a class="nav-item nav-link-store" href="app.html" title="Abrir tienda">
           <span class="nav-icon">🛍️</span> <span class="nav-label">Ver tienda</span>
         </a>
-        <button class="nav-item logout" onclick="adminLogout()">
+        <button class="nav-item logout" data-action="adminLogout">
           <span class="nav-icon">🚪</span> <span class="nav-label">Cerrar sesión</span>
         </button>
       </div>
     </aside>
 
-    <!-- Main -->
+    
     <div class="admin-main">
       <header class="admin-topbar">
         <div class="topbar-left">
@@ -95,19 +109,25 @@
       </header>
 
       <div class="admin-content">
-        <!-- DASHBOARD -->
+        
         <section class="admin-section active" id="section-dashboard">
           <div id="adminAlerts" class="admin-alerts"></div>
 
           
-          <div class="admin-page-head">
+          <div class="admin-page-head dashboard-page-head">
             <div>
-              <p class="admin-eyebrow">Resumen</p>
-              <h2 class="admin-page-title">Vista general</h2>
+              <p class="admin-eyebrow">CONTROL DEL NEGOCIO</p>
+              <h2 class="admin-page-title">Resumen del negocio</h2>
+              <p class="admin-page-sub">Ventas, pedidos e inventario de la operación en un solo lugar.</p>
+            </div>
+            <div class="dashboard-quick-actions">
+              <button type="button" class="btn-secondary" data-action="openManualSaleModal">+ Registrar venta</button>
+              <button type="button" class="btn-secondary" data-action="switchAdminSection" data-arg="quotes">Cotizaciones</button>
+              <button type="button" class="btn-primary" data-action="switchAdminSection" data-arg="orders">Pedidos</button>
             </div>
           </div>
 
-          <p class="admin-group-label">Indicadores clave</p>
+          <p class="admin-group-label" id="primaryMetricsLabel">Indicadores clave</p>
           <div class="stats-grid admin-stats stats-primary">
             <div class="stat-card glass stat-info">
               <div class="stat-icon">🧾</div>
@@ -120,7 +140,28 @@
               <div class="stat-icon">💵</div>
               <div class="stat-info">
                 <div class="stat-value" id="statRevenue">$0</div>
-                <div class="stat-label">Ingresos</div>
+                <div class="stat-label">Ingresos cobrados</div>
+              </div>
+            </div>
+            <div class="stat-card glass stat-warning">
+              <div class="stat-icon">📅</div>
+              <div class="stat-info">
+                <div class="stat-value" id="statTodayRevenue">S/ 0</div>
+                <div class="stat-label">Ventas de hoy</div>
+              </div>
+            </div>
+            <div class="stat-card glass">
+              <div class="stat-icon">🔥</div>
+              <div class="stat-info">
+                <div class="stat-value" id="statTopProduct">—</div>
+                <div class="stat-label">Más vendido (periodo)</div>
+              </div>
+            </div>
+            <div class="stat-card glass">
+              <div class="stat-icon">📋</div>
+              <div class="stat-info">
+                <div class="stat-value" id="statPendingQuotes">0</div>
+                <div class="stat-label">Cotizaciones pendientes</div>
               </div>
             </div>
             <div class="stat-card glass">
@@ -139,7 +180,7 @@
             </div>
           </div>
 
-          <p class="admin-group-label">Inventario</p>
+          <p class="admin-group-label" id="inventoryLabel">Inventario</p>
           <div class="stats-grid admin-stats stats-secondary">
             <div class="stat-card glass stat-success">
               <div class="stat-icon">✅</div>
@@ -194,7 +235,7 @@
 
           <div class="dashboard-grid">
             <div class="panel glass">
-              <h3>📈 Productos por Categoría</h3>
+              <h3>Catálogo por categoría</h3>
               <div class="chart-container" id="categoryChart"></div>
             </div>
             <div class="panel glass">
@@ -202,9 +243,67 @@
               <div class="activity-feed" id="activityFeed"></div>
             </div>
           </div>
+
+          <section class="sales-analytics-panel panel glass" aria-labelledby="salesAnalyticsTitle">
+            <div class="sales-analytics-heading">
+              <div>
+                <p class="admin-eyebrow">Rendimiento comercial</p>
+                <h3 id="salesAnalyticsTitle">Ventas y rotación de productos</h3>
+                <p class="sales-channel-note" id="salesChannelNote"></p>
+              </div>
+              <div class="sales-analytics-filters">
+                <label>Desde <input type="date" id="salesDateFrom"></label>
+                <label>Hasta <input type="date" id="salesDateTo"></label>
+                <label>Canal
+                  <select id="salesChannelFilter" class="admin-select">
+                    <option value="all">Todos</option>
+                    <option value="web">Web / tienda</option>
+                    <option value="whatsapp">WhatsApp</option>
+                    <option value="admin">Manual (admin)</option>
+                    <option value="tienda">Tienda física</option>
+                    <option value="feria">Feria / evento</option>
+                    <option value="otro">Otro</option>
+                  </select>
+                </label>
+                <button type="button" class="btn-secondary btn-sm" id="salesApplyFilter">Actualizar</button>
+                <button type="button" class="btn-primary btn-sm" id="salesExportCsv" title="Exportar reporte del periodo en CSV">📥 CSV diario</button>
+                <button type="button" class="btn-secondary btn-sm" id="salesExportToday" title="Reporte solo de hoy">📥 Hoy</button>
+                <button type="button" class="btn-secondary btn-sm" id="salesExportPrint" title="Abrir versión imprimible / PDF">🖨️ Imprimir</button>
+              </div>
+            </div>
+            <div class="sales-kpis" id="salesKpis" aria-live="polite"></div>
+            <div class="sales-report-grid">
+              <section class="sales-report-card">
+                <h4>Ventas cobradas por día</h4>
+                <div class="sales-table-wrap">
+                  <table class="sales-table">
+                    <thead><tr><th>Fecha</th><th>Pedidos</th><th>Ingresos</th></tr></thead>
+                    <tbody id="salesDailyRows"><tr><td colspan="3" class="sales-empty">Cargando ventas…</td></tr></tbody>
+                  </table>
+                </div>
+              </section>
+              <section class="sales-report-card">
+                <h4>📡 Ventas por canal</h4>
+                <div class="sales-table-wrap">
+                  <table class="sales-table">
+                    <thead><tr><th>Canal</th><th>Pedidos</th><th>Ingresos</th></tr></thead>
+                    <tbody id="salesChannelRows"><tr><td colspan="3" class="sales-empty">Cargando canales…</td></tr></tbody>
+                  </table>
+                </div>
+              </section>
+              <section class="sales-report-card">
+                <h4>🔥 Más vendidos (unidades)</h4>
+                <ol class="sales-ranking" id="salesTopProducts"><li class="sales-empty">Cargando…</li></ol>
+              </section>
+              <section class="sales-report-card">
+                <h4>🐢 Menos vendidos (incluye sin ventas)</h4>
+                <ol class="sales-ranking" id="salesSlowProducts"><li class="sales-empty">Cargando…</li></ol>
+              </section>
+            </div>
+          </section>
         </section>
 
-        <!-- PRODUCTS -->
+        
         <section class="admin-section" id="section-products">
           <div class="admin-page-head">
             <div>
@@ -238,9 +337,9 @@
             </div>
             <div class="toolbar-right">
               <button class="btn-primary" id="addProductBtn">➕ Nuevo</button>
-              <button class="btn-secondary" onclick="exportProducts()">📥 Exportar</button>
-              <button class="btn-secondary" onclick="importProducts()">📤 Importar</button>
-              <button class="btn-ghost" onclick="resetProducts()">🔄 Reset</button>
+              <button class="btn-secondary" data-action="exportProducts">📥 Exportar</button>
+              <button class="btn-secondary" data-action="importProducts">📤 Importar</button>
+              <button class="btn-ghost" data-action="resetProducts">🔄 Reset</button>
             </div>
           </div>
 
@@ -265,7 +364,7 @@
           </div>
         </section>
 
-        <!-- ORDERS -->
+        
         <section class="admin-section" id="section-orders">
           <div class="admin-page-head">
             <div>
@@ -297,7 +396,7 @@
             </div>
             <div class="toolbar-right">
               <button type="button" class="btn-secondary btn-sm" id="adminMarkAllSeen">✓ Marcar todos vistos</button>
-              <button type="button" class="btn-secondary btn-sm" onclick="exportOrdersCSV()">📥 Exportar CSV</button>
+              <button type="button" class="btn-secondary btn-sm" data-action="exportOrdersCSV">📥 Exportar CSV</button>
               <span class="admin-table-meta" id="adminOrdersCount">0 pedidos</span>
             </div>
           </div>
@@ -306,7 +405,7 @@
           </div>
         </section>
 
-        <!-- QUOTES -->
+        
         <section class="admin-section" id="section-quotes">
           <div class="admin-page-head">
             <div>
@@ -321,8 +420,8 @@
               <span class="admin-table-meta">Solicitudes de cotización de la tienda</span>
             </div>
             <div class="toolbar-right">
-              <button type="button" class="btn-secondary btn-sm" onclick="adminMarkAllQuotesSeen()">✓ Marcar vistas</button>
-              <button type="button" class="btn-secondary btn-sm" onclick="exportQuotesCSV()">📥 Exportar CSV</button>
+              <button type="button" class="btn-secondary btn-sm" data-action="adminMarkAllQuotesSeen">✓ Marcar vistas</button>
+              <button type="button" class="btn-secondary btn-sm" data-action="exportQuotesCSV">📥 Exportar CSV</button>
               <span class="admin-table-meta" id="adminQuotesCount">0 cotizaciones</span>
             </div>
           </div>
@@ -331,7 +430,7 @@
           </div>
         </section>
 
-        <!-- CLIENTS -->
+        
         <section class="admin-section" id="section-clients">
           <div class="admin-page-head">
             <div>
@@ -354,8 +453,7 @@
           </div>
         </section>
 
-
-        <!-- EMAILS (bandeja del sistema, como en el video) -->
+        
         <section class="admin-section" id="section-emails">
           <div class="admin-page-head">
             <div>
@@ -369,8 +467,8 @@
               <span class="admin-table-meta" id="adminEmailsCount">0 correos</span>
             </div>
             <div class="toolbar-right">
-              <button type="button" class="btn-secondary btn-sm" onclick="adminMarkAllEmailsRead()">✓ Marcar leídos</button>
-              <button type="button" class="btn-ghost btn-sm" onclick="adminClearEmails()">Limpiar bandeja</button>
+              <button type="button" class="btn-secondary btn-sm" data-action="adminMarkAllEmailsRead">✓ Marcar leídos</button>
+              <button type="button" class="btn-ghost btn-sm" data-action="adminClearEmails">Limpiar bandeja</button>
             </div>
           </div>
           <div class="panel glass">
@@ -378,10 +476,9 @@
           </div>
         </section>
 
+        
 
-        <!-- PROFILE -->
-
-        <!-- FINANZAS -->
+        
         <section class="admin-section" id="section-finance">
           <div class="admin-page-head">
             <div>
@@ -393,12 +490,12 @@
 
           <div class="section-toolbar">
             <div class="toolbar-left">
-              <h2 style="margin:0;font-size:18px">💰 Finanzas</h2>
+              <h2 class="u-45f8aba1">💰 Finanzas</h2>
               <span class="admin-table-meta" id="financeMeta">Ingresos y gastos (local)</span>
             </div>
             <div class="toolbar-right">
-              <button type="button" class="btn-primary btn-sm" onclick="openFinanceModal('ingreso')">➕ Ingreso</button>
-              <button type="button" class="btn-secondary btn-sm" onclick="openFinanceModal('gasto')">➖ Gasto</button>
+              <button type="button" class="btn-primary btn-sm" data-action="openFinanceModal" data-arg="ingreso">➕ Ingreso</button>
+              <button type="button" class="btn-secondary btn-sm" data-action="openFinanceModal" data-arg="gasto">➖ Gasto</button>
             </div>
           </div>
           <div class="admin-stats" id="financeStats"></div>
@@ -407,7 +504,7 @@
           </div>
         </section>
 
-        <!-- COMPROBANTES (demo sin IA) -->
+        
         <section class="admin-section" id="section-receipts">
           <div class="admin-page-head">
             <div>
@@ -419,16 +516,16 @@
 
           <div class="section-toolbar">
             <div class="toolbar-left">
-              <h2 style="margin:0;font-size:18px">🧾 Comprobantes</h2>
+              <h2 class="u-45f8aba1">🧾 Comprobantes</h2>
               <span class="admin-table-meta">Sube facturas / boletas (demo local · sin IA de pago)</span>
             </div>
           </div>
-          <div class="panel glass" style="padding:18px">
+          <div class="panel glass u-9128d964">
             <div class="form-group">
               <label>Subir imagen o PDF (se guarda en este navegador)</label>
               <input type="file" id="receiptFileInput" accept="image/*,.pdf" class="admin-search">
             </div>
-            <div class="form-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+            <div class="form-grid u-fa51d031">
               <div class="form-group">
                 <label>Proveedor / emisor</label>
                 <input type="text" id="receiptVendor" placeholder="Ej: Distribuidora XYZ">
@@ -446,15 +543,15 @@
                 <input type="text" id="receiptNote" placeholder="Opcional">
               </div>
             </div>
-            <button type="button" class="btn-primary" style="margin-top:12px" onclick="saveReceipt()">💾 Guardar comprobante</button>
-            <p style="font-size:12px;color:#94a3b8;margin-top:10px">En el sistema real de William, Gemini extrae RUC, monto y fecha automáticamente. Aquí es registro manual demo.</p>
+            <button type="button" class="btn-primary u-002535c2" data-action="saveReceipt">💾 Guardar comprobante</button>
+            <p class="u-ab966ca7">En el sistema real de William, Gemini extrae RUC, monto y fecha automáticamente. Aquí es registro manual demo.</p>
           </div>
-          <div class="panel glass" style="margin-top:14px">
+          <div class="panel glass u-553a645f">
             <div class="orders-list" id="receiptsList"></div>
           </div>
         </section>
 
-        <!-- EQUIPO / ROLES -->
+        
         <section class="admin-section" id="section-team">
           <div class="admin-page-head">
             <div>
@@ -466,11 +563,11 @@
 
           <div class="section-toolbar">
             <div class="toolbar-left">
-              <h2 style="margin:0;font-size:18px">👔 Equipo y roles</h2>
+              <h2 class="u-45f8aba1">👔 Equipo y roles</h2>
               <span class="admin-table-meta">Admin · Vendedor (demo localStorage)</span>
             </div>
             <div class="toolbar-right">
-              <button type="button" class="btn-primary btn-sm" onclick="openTeamModal()">➕ Usuario staff</button>
+              <button type="button" class="btn-primary btn-sm" data-action="openTeamModal">➕ Usuario staff</button>
             </div>
           </div>
           <div class="panel glass">
@@ -478,8 +575,7 @@
           </div>
         </section>
 
-
-        <!-- RECLAMACIONES (Día 7) -->
+        
         <section class="admin-section" id="section-claims">
           <div class="admin-page-head">
             <div>
@@ -499,7 +595,7 @@
               </select>
             </div>
             <div class="toolbar-right">
-              <button type="button" class="btn-secondary btn-sm" onclick="adminMarkAllClaimsSeen()">✓ Marcar vistas</button>
+              <button type="button" class="btn-secondary btn-sm" data-action="adminMarkAllClaimsSeen">✓ Marcar vistas</button>
               <span class="admin-table-meta" id="adminClaimsCount">0 reclamaciones</span>
             </div>
           </div>
@@ -546,31 +642,30 @@
             </div>
           </div>
         
-            <div class="panel glass" style="padding:20px">
-              <h3 style="margin:0 0 8px">EmailJS (correo real)</h3>
-              <p style="font-size:13px;color:#94a3b8;margin:0 0 10px">Cuenta gratis en <a href="https://www.emailjs.com" target="_blank" rel="noopener" style="color:#c9a227">emailjs.com</a>. Pega tus IDs aquí (se guardan en este navegador).</p>
-              <div id="emailjsStatus" style="font-size:13px;margin-bottom:10px"></div>
-              <div class="form-grid" style="gap:8px">
-                <div class="form-group"><label style="font-size:12px">Public Key</label><input type="text" id="ejPublicKey" placeholder="xxxxxxxx" style="width:100%"></div>
-                <div class="form-group"><label style="font-size:12px">Service ID</label><input type="text" id="ejServiceId" placeholder="service_xxx" style="width:100%"></div>
-                <div class="form-group"><label style="font-size:12px">Template ID</label><input type="text" id="ejTemplateId" placeholder="template_xxx" style="width:100%"></div>
+            <div class="panel glass u-7fa56380">
+              <h3 class="u-4c7b292d">EmailJS (correo real)</h3>
+              <p class="u-adc56e16">Cuenta gratis en <a href="https://www.emailjs.com" target="_blank" rel="noopener" class="u-b83a41df">emailjs.com</a>. Pega tus IDs aquí (se guardan en este navegador).</p>
+              <div id="emailjsStatus" class="u-40ce17d8"></div>
+              <div class="form-grid u-304cd5c4">
+                <div class="form-group"><label class="u-6b9c179a">Public Key</label><input type="text" id="ejPublicKey" placeholder="xxxxxxxx" class="u-6d567387"></div>
+                <div class="form-group"><label class="u-6b9c179a">Service ID</label><input type="text" id="ejServiceId" placeholder="service_xxx" class="u-6d567387"></div>
+                <div class="form-group"><label class="u-6b9c179a">Template ID</label><input type="text" id="ejTemplateId" placeholder="template_xxx" class="u-6d567387"></div>
               </div>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
-                <button type="button" class="btn-primary btn-sm" onclick="saveEmailJSKeysFromAdmin()">💾 Guardar claves</button>
-                <button type="button" class="btn-secondary btn-sm" onclick="testEmailJSSend()">✉️ Probar envío</button>
-                <button type="button" class="btn-ghost btn-sm" onclick="testEmailJSHint()">ℹ️ Guía</button>
+              <div class="u-c15bcec8">
+                <button type="button" class="btn-primary btn-sm" data-action="saveEmailJSKeysFromAdmin">💾 Guardar claves</button>
+                <button type="button" class="btn-secondary btn-sm" data-action="testEmailJSSend">✉️ Probar envío</button>
+                <button type="button" class="btn-ghost btn-sm" data-action="testEmailJSHint">ℹ️ Guía</button>
               </div>
           </section>
       </div>
     </div>
   </div>
 
-
-  <!-- Modal registro de cobro -->
+  
   <div class="modal-overlay" id="paymentLogModal">
-    <div class="modal modal-form" style="max-width:420px">
+    <div class="modal modal-form u-ae18a06a">
       <button class="modal-close" data-close>&times;</button>
-      <h2 style="margin-bottom:16px">💵 Registrar cobro</h2>
+      <h2 class="u-8e86974b">💵 Registrar cobro</h2>
       <input type="hidden" id="payLogOrderId">
       <div class="form-group">
         <label>Monto cobrado (S/)</label>
@@ -578,7 +673,7 @@
       </div>
       <div class="form-group">
         <label>Método</label>
-        <select id="payLogMethod" class="admin-select" style="width:100%">
+        <select id="payLogMethod" class="admin-select u-6d567387">
           <option value="yape">Yape</option>
           <option value="plin">Plin</option>
           <option value="transferencia">Transferencia</option>
@@ -591,15 +686,15 @@
         <label>Nota</label>
         <input type="text" id="payLogNote" placeholder="Ej: operación 12345">
       </div>
-      <button type="button" class="btn-primary" onclick="savePaymentLog()">Guardar cobro</button>
+      <button type="button" class="btn-primary" data-action="savePaymentLog">Guardar cobro</button>
     </div>
   </div>
 
-  <!-- Modal finanzas -->
+  
   <div class="modal-overlay" id="financeModal">
-    <div class="modal modal-form" style="max-width:420px">
+    <div class="modal modal-form u-ae18a06a">
       <button class="modal-close" data-close>&times;</button>
-      <h2 id="financeModalTitle" style="margin-bottom:16px">Movimiento</h2>
+      <h2 id="financeModalTitle" class="u-8e86974b">Movimiento</h2>
       <input type="hidden" id="financeType">
       <div class="form-group">
         <label>Concepto</label>
@@ -617,15 +712,15 @@
         <label>Nota</label>
         <input type="text" id="financeNote">
       </div>
-      <button type="button" class="btn-primary" onclick="saveFinanceEntry()">Guardar</button>
+      <button type="button" class="btn-primary" data-action="saveFinanceEntry">Guardar</button>
     </div>
   </div>
 
-  <!-- Modal equipo -->
+  
   <div class="modal-overlay" id="teamModal">
-    <div class="modal modal-form" style="max-width:420px">
+    <div class="modal modal-form u-ae18a06a">
       <button class="modal-close" data-close>&times;</button>
-      <h2 style="margin-bottom:16px">Usuario del equipo</h2>
+      <h2 class="u-8e86974b">Usuario del equipo</h2>
       <div class="form-group">
         <label>Nombre</label>
         <input type="text" id="teamName" required>
@@ -636,36 +731,36 @@
       </div>
       <div class="form-group">
         <label>Rol</label>
-        <select id="teamRole" class="admin-select" style="width:100%">
+        <select id="teamRole" class="admin-select u-6d567387">
           <option value="admin">Administrador</option>
           <option value="vendedor">Vendedor</option>
         </select>
       </div>
       <div class="form-group">
         <label>Contraseña</label>
-        <input type="password" id="teamPassword" minlength="6" value="vendedor123">
+        <input type="password" id="teamPassword" minlength="6" value="" autocomplete="new-password">
       </div>
-      <button type="button" class="btn-primary" onclick="saveTeamMember()">Guardar</button>
+      <button type="button" class="btn-primary" data-action="saveTeamMember">Guardar</button>
     </div>
   </div>
 
-  <!-- Modal Producto -->
+  
   <div class="modal-overlay" id="productModal">
     <div class="modal modal-form">
       <button class="modal-close" data-close>&times;</button>
-      <h2 id="productModalTitle" style="margin-bottom: 20px;">Agregar Producto</h2>
+      <h2 id="productModalTitle" class="u-7002f9ca">Agregar Producto</h2>
       <form id="productForm">
         <input type="hidden" id="productId">
         <div class="form-group full-width">
           <label>📷 Imágenes del producto (IA organiza)</label>
           <div class="upload-preview" id="uploadPreview">
-            <img id="imagePreview" src="" alt="Vista previa" style="display: none;">
-            <span id="previewPlaceholder" style="color: var(--color-text-secondary);">Imagen principal · sube una o varias</span>
+            <img id="imagePreview" src="" alt="Vista previa" class="u-224b51a7">
+            <span id="previewPlaceholder" class="u-a0e91507">Imagen principal · sube una o varias</span>
           </div>
-          <label for="imageInput" class="btn-secondary btn-block" style="display: block; text-align: center; cursor: pointer; margin-top: 8px;">
+          <label for="imageInput" class="btn-secondary btn-block u-7b91dbc3">
             📤 Subir imágenes (máx 2MB c/u · hasta 6)
           </label>
-          <input type="file" id="imageInput" accept="image/*" multiple style="display: none;">
+          <input type="file" id="imageInput" accept="image/*" multiple class="u-224b51a7">
           <div class="image-gallery-grid" id="imageGalleryGrid"></div>
 </div>
         <div class="form-grid">
@@ -696,7 +791,7 @@
           </div>
         </div>
 
-        <!-- Gestión de precio: costo + rentabilidad → sugerido -->
+        
         <div class="pricing-panel full-width">
           <div class="pricing-panel-head">
             <strong>💰 Precio y rentabilidad</strong>
@@ -795,16 +890,64 @@
     <span class="orb orb-2"></span>
     <span class="orb orb-3"></span>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="js/vendor/email.min.js"></script>
   <script src="security.js"></script>
+  <script src="js/ui-actions.js"></script>
   <script src="js/crypto-demo.js"></script>
   <script src="config.js"></script>
+  <script src="js/db-api.js"></script>
+  <script src="js/db-sync.js"></script>
   <script src="js/state.js"></script>
   <script src="js/quotes-email.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/cart-checkout.js"></script>
   <script src="loyicard-client.js"></script>
+  <script src="js/sales-analytics.js"></script>
   <script src="app.js"></script>
   <script src="admin.js"></script>
+
+  <div class="modal-overlay" id="manualSaleModal">
+    <div class="modal" class="modal modal-md">
+      <button class="modal-close" type="button" data-action="closeManualSaleModal" aria-label="Cerrar">&times;</button>
+      <h2>Registrar venta / servicio</h2>
+      <p class="admin-page-sub">Para concentrar WhatsApp, tienda física, ferias y web en el mismo control.</p>
+      <div class="form-group"><label>Canal</label>
+        <select id="manualSaleChannel" class="admin-select">
+          <option value="whatsapp">WhatsApp</option>
+          <option value="tienda">Tienda física</option>
+          <option value="feria">Feria / evento</option>
+          <option value="admin">Manual (admin)</option>
+          <option value="web">Web / tienda online</option>
+          <option value="otro">Otro</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Cliente (nombre)</label>
+        <input type="text" id="manualSaleClient" placeholder="Nombre del cliente">
+      </div>
+      <div class="form-group"><label>Producto o servicio</label>
+        <select id="manualSaleProduct" class="admin-select"></select>
+      </div>
+      <div class="form-group"><label>Cantidad</label>
+        <input type="number" id="manualSaleQty" min="1" value="1">
+      </div>
+      <div class="form-group"><label>Total (S/) — dejar vacío para calcular por precio del catálogo</label>
+        <input type="number" id="manualSaleTotal" step="0.01" min="0" placeholder="Auto">
+      </div>
+      <div class="form-group"><label>Estado de pago</label>
+        <select id="manualSalePayment" class="admin-select">
+          <option value="pagado">Pagado</option>
+          <option value="pendiente">Pendiente</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Nota</label>
+        <input type="text" id="manualSaleNote" placeholder="Ej: cotización aceptada por WA">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" data-action="closeManualSaleModal">Cancelar</button>
+        <button type="button" class="btn-primary" data-action="saveManualSale">Guardar venta</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>

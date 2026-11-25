@@ -3,12 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+  <meta name="description" content="Absolut 360 — Agencia de publicidad y merchandising. Tarjetas NFC, packs networking, regalos corporativos y LoyiCard. Cotiza online.">
+  <meta name="theme-color" content="#6d28d9">
+  <meta name="author" content="Absolut 360">
+  <meta property="og:title" content="Absolut 360 | Productos & Merchandising">
+  <meta property="og:description" content="Tarjetas NFC, packs networking y merchandising premium. Cotiza y compra online.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="images/logo-absolut360.png">
+  <link rel="icon" href="images/logo-absolut360.png" type="image/png">
+
   <meta name="theme-color" content="#c9a227">
   <title>Categorías | Absolut 360</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="redesign.css">
+  <link rel="stylesheet" href="site-wide-polish.css">
+  <link rel="stylesheet" href="inline-extract.css">
 </head>
 <body>
   <div class="live-ticker" id="promoTicker" role="marquee" aria-label="Promociones">
@@ -141,7 +151,7 @@
     </div>
   </main>
 
-  <!-- Modal Detalle -->
+  
   <div class="modal-overlay" id="productDetailModal">
     <div class="modal modal-product-detail">
       <button class="modal-close" data-close>&times;</button>
@@ -166,9 +176,9 @@
           <div id="detailStock" class="stock-status-badge"></div>
           <div class="product-tabs">
             <div class="tabs-header">
-              <button class="tab-button active" data-tab="description" onclick="switchTab('description')"><span class="tab-icon">📝</span> Descripción</button>
-              <button class="tab-button" data-tab="features" onclick="switchTab('features')"><span class="tab-icon">✨</span> Características</button>
-              <button class="tab-button" data-tab="related" onclick="switchTab('related')"><span class="tab-icon">🔗</span> Relacionados</button>
+              <button class="tab-button active" data-tab="description" data-action="switchTab" data-arg="description"><span class="tab-icon">📝</span> Descripción</button>
+              <button class="tab-button" data-tab="features" data-action="switchTab" data-arg="features"><span class="tab-icon">✨</span> Características</button>
+              <button class="tab-button" data-tab="related" data-action="switchTab" data-arg="related"><span class="tab-icon">🔗</span> Relacionados</button>
             </div>
             <div class="tabs-content">
               <div class="tab-content active" id="tab-description"><p id="detailDescription"></p></div>
@@ -198,7 +208,7 @@
   </div>
 
   
-  <!-- Modal Auth -->
+  
   <div class="modal-overlay" id="authModal">
     <div class="modal modal-auth login-card">
       <button class="modal-close" data-close>&times;</button>
@@ -219,7 +229,7 @@
         </form>
         
       </div>
-      <div id="registerFormBox" style="display:none">
+      <div id="registerFormBox" class="u-cb458930">
         <form id="registerForm">
           <div class="form-group"><label>Nombre</label><input type="text" id="regName" required></div>
           <div class="form-group"><label>Email</label><input type="email" id="regEmail" required></div>
@@ -230,7 +240,7 @@
     </div>
   </div>
 
-  <!-- Dashboard Cliente -->
+  
   <div class="modal-overlay" id="clientDashboard">
     <div class="modal modal-client-dash">
       <div class="cd-header">
@@ -241,17 +251,17 @@
         <button class="modal-close" data-close>&times;</button>
       </div>
       <div class="cd-tabs">
-        <button class="cd-tab active" data-tab="overview" onclick="switchClientTab('overview')">Resumen</button>
-        <button class="cd-tab" data-tab="loyalty" onclick="switchClientTab('loyalty')">📱 Tarjeta</button>
-        <button class="cd-tab" data-tab="orders" onclick="switchClientTab('orders')">Pedidos</button>
-        <button class="cd-tab" data-tab="favorites" onclick="switchClientTab('favorites')">Favoritos</button>
-        <button class="cd-tab" data-tab="profile" onclick="switchClientTab('profile')">Perfil</button>
+        <button class="cd-tab active" data-tab="overview" data-action="switchClientTab" data-arg="overview">Resumen</button>
+        <button class="cd-tab" data-tab="loyalty" data-action="switchClientTab" data-arg="loyalty">📱 Tarjeta</button>
+        <button class="cd-tab" data-tab="orders" data-action="switchClientTab" data-arg="orders">Pedidos</button>
+        <button class="cd-tab" data-tab="favorites" data-action="switchClientTab" data-arg="favorites">Favoritos</button>
+        <button class="cd-tab" data-tab="profile" data-action="switchClientTab" data-arg="profile">Perfil</button>
       </div>
       <div id="clientDashBody" class="cd-body"></div>
     </div>
   </div>
 
-  <!-- Modal Carrito -->
+  
   <div class="modal-overlay" id="cartModal">
     <div class="modal modal-cart">
       <button class="modal-close" data-close>&times;</button>
@@ -264,7 +274,7 @@
 
   <button class="cart-floating" id="cartFloating">🛒<span class="cart-count" id="cartCountFloat">0</span></button>
 
-  <!-- Chat Widget -->
+  
   <div class="chat-widget">
     <button class="chat-toggle" id="chatToggle">💬</button>
     <div class="chat-box" id="chatBox">
@@ -285,10 +295,13 @@
   <footer class="site-footer">
     <p>© 2026 Absolut 360. Todos los derechos reservados.</p>
   </footer>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="js/vendor/email.min.js"></script>
   <script src="security.js"></script>
+  <script src="js/ui-actions.js"></script>
   <script src="js/crypto-demo.js"></script>
   <script src="config.js"></script>
+  <script src="js/db-api.js"></script>
+  <script src="js/db-sync.js"></script>
   <script src="js/state.js"></script>
   <script src="js/quotes-email.js"></script>
   <script src="js/auth.js"></script>
@@ -296,7 +309,7 @@
   <script src="loyicard-client.js"></script>
   <script src="app.js"></script>
 
-  <!-- WhatsApp flotante (enlace directo, no depende de JS) -->
+  
   <a id="floatingWhatsApp" class="floating-whatsapp" href="https://wa.me/51901345791?text=Hola%20Absolut%20360%2C%20quiero%20consultar%20sobre%20productos." target="_blank" rel="noopener noreferrer" aria-label="Consultar por WhatsApp" title="WhatsApp · +51 901 345 791">
     <span class="wa-pulse" aria-hidden="true"></span>
     <span class="wa-icon" aria-hidden="true">

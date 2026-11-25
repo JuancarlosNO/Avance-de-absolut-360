@@ -1,6 +1,6 @@
 // ===================== CONFIG =====================
 const LOW_STOCK_THRESHOLD = 5;
-const ADMIN_CREDENTIALS = { user: 'admin', pass: 'admin123' };
+const ADMIN_CREDENTIALS = { user: 'admin', pass: '' }; // legacy demo; use auth.js
 
 // ===================== DATOS =====================
 let products = loadFromStorage('admin_products', [
@@ -105,10 +105,10 @@ function switchTab(tab, element) {
   if (tab !== 'inventory') {
     document.getElementById('productsTable').innerHTML = `
       <tr>
-        <td colspan="6" style="text-align:center;padding:80px 20px;color:var(--color-text-secondary)">
-          <div style="font-size:40px;margin-bottom:16px">🚧</div>
-          <p style="font-size:18px;font-weight:600">Módulo en desarrollo</p>
-          <p style="font-size:14px;margin-top:8px">Esta sección estará disponible próximamente</p>
+        <td colspan="6" class="u-01ee4d52">
+          <div class="u-947fc58d">🚧</div>
+          <p class="u-1449f347">Módulo en desarrollo</p>
+          <p class="u-2c7bd650">Esta sección estará disponible próximamente</p>
         </td>
       </tr>`;
   } else {
@@ -245,7 +245,7 @@ function updateCartUI() {
 
   const container = document.getElementById('cartItems');
   if (cart.length === 0) {
-    container.innerHTML = `<p style="text-align:center;color:#94a3b8;padding:40px 0;">Tu carrito está vacío</p>`;
+    container.innerHTML = `<p class="u-ecb6ce1a">Tu carrito está vacío</p>`;
   } else {
     container.innerHTML = cart.map(item => `
       <div class="cart-item">
@@ -315,9 +315,9 @@ function renderAdminTable() {
   if (filtered.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="6" style="text-align:center;padding:60px 20px;color:var(--color-text-secondary)">
-          <div style="font-size:32px;margin-bottom:12px">📭</div>
-          <p style="font-size:16px;font-weight:600;margin-bottom:4px">No se encontraron productos</p>
+        <td colspan="6" class="u-be407db9">
+          <div class="u-ff03dd63">📭</div>
+          <p class="u-06111662">No se encontraron productos</p>
         </td>
       </tr>`;
   } else {
@@ -325,7 +325,7 @@ function renderAdminTable() {
       const status = getStatus(p.stock);
       const stockClass = getStockClass(p.stock);
       const imgDisplay = p.image
-        ? `<img src="${p.image}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;border-radius:8px" onerror="this.style.display='none';this.parentElement.textContent='${p.emoji}'">`
+        ? `<img src="${p.image}" alt="${p.name}" class="u-e6d26e86" onerror="this.style.display='none';this.parentElement.textContent='${p.emoji}'">`
         : p.emoji;
 
       return `
@@ -567,7 +567,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderProducts();
   });
 
-  // Filtros admin
+  // Filtros del panel
   document.getElementById('searchInput')?.addEventListener('input', renderAdminTable);
   document.getElementById('filterStatus')?.addEventListener('change', renderAdminTable);
   document.getElementById('filterCategory')?.addEventListener('change', renderAdminTable);
