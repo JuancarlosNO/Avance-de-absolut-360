@@ -1,5 +1,5 @@
 // ============================================
-// ADMIN PAGE — Exclusive for admin role
+// Panel de gestión — rol operador
 // ============================================
 
 const ADMIN_SECTION_META = {
@@ -23,11 +23,24 @@ function adminEmptyHTML({ icon, title, text, primaryLabel, primaryAction, second
   let actions = '';
   if (primaryLabel || secondaryLabel) {
     actions = '<div class="empty-actions">';
+    function actionAttrs(expr) {
+      const s = String(expr || '').trim();
+      let m = s.match(/^([a-zA-Z_$][\w$]*)\(\)$/);
+      if (m) return `data-action="${m[1]}"`;
+      m = s.match(/^([a-zA-Z_$][\w$]*)\('([^']*)'\)$/);
+      if (m) return `data-action="${m[1]}" data-arg="${m[2]}"`;
+      m = s.match(/^([a-zA-Z_$][\w$]*)\("([^"]*)"\)$/);
+      if (m) return `data-action="${m[1]}" data-arg="${m[2]}"`;
+      // fallback: show element by id .classList.add('show')
+      m = s.match(/^document\.getElementById\('([^']+)'\)\?\.classList\.add\('show'\)$/);
+      if (m) return `data-action="showEl" data-arg="${m[1]}"`;
+      return `data-action="noop"`;
+    }
     if (primaryLabel && primaryAction) {
-      actions += `<button type="button" class="btn-primary btn-sm" onclick="${primaryAction}">${esc(primaryLabel)}</button>`;
+      actions += `<button type="button" class="btn-primary btn-sm" ${actionAttrs(primaryAction)}>${esc(primaryLabel)}</button>`;
     }
     if (secondaryLabel && secondaryAction) {
-      actions += `<button type="button" class="btn-secondary btn-sm" onclick="${secondaryAction}">${esc(secondaryLabel)}</button>`;
+      actions += `<button type="button" class="btn-secondary btn-sm" ${actionAttrs(secondaryAction)}>${esc(secondaryLabel)}</button>`;
     }
     actions += '</div>';
   }
@@ -266,7 +279,7 @@ function renderAdminOrders() {
     return `
       <div class="order-row${isNew ? ' order-new' : ''}" data-order-id="${o.id}">
         <div class="order-row-main">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div class="u-747a392f">
             <strong class="order-id">${o.id}</strong>
             ${isNew ? '<span class="badge-new-order">NUEVO</span>' : ''}
           </div>
@@ -296,14 +309,14 @@ function renderAdminOrders() {
             </select>
           </label>
           <div class="order-admin-actions">
-            <button type="button" class="btn-ghost btn-sm" onclick="adminMarkOrderSeen('${o.id}')">✓ Visto</button>
-            <button type="button" class="btn-ghost btn-sm" onclick="printOrder('${o.id}')">🖨️ Imprimir</button>
-            <button type="button" class="btn-secondary btn-sm" onclick="openPaymentLogModal('${o.id}', ${Number(o.total)||0})">💵 Cobro</button>
+            <button type="button" class="btn-ghost btn-sm" data-action="adminMarkOrderSeen" data-arg="${o.id}">✓ Visto</button>
+            <button type="button" class="btn-ghost btn-sm" data-action="printOrder" data-arg="${o.id}">🖨️ Imprimir</button>
+            <button type="button" class="btn-secondary btn-sm" data-action="openPaymentLogModal" data-arg="${o.id}" data-arg2="${Number(o.total)||0}">💵 Cobro</button>
             <a class="btn-secondary btn-sm" target="_blank" rel="noopener"
               href="${typeof getWhatsAppOrderUrl === 'function' ? getWhatsAppOrderUrl(o) : '#'}"
-              style="text-decoration:none">💬 WA</a>
+              class="u-116e33d4">💬 WA</a>
           </div>
-          ${(o.paymentLogs && o.paymentLogs.length) ? `<div style="margin-top:8px;font-size:11px;color:#94a3b8;text-align:right">${o.paymentLogs.map(pl => `${pl.method}: S/ ${Number(pl.amount).toFixed(2)}`).join(' · ')}</div>` : ''}
+          ${(o.paymentLogs && o.paymentLogs.length) ? `<div class="u-736dfc49">${o.paymentLogs.map(pl => `${pl.method}: S/ ${Number(pl.amount).toFixed(2)}`).join(' · ')}</div>` : ''}
         </div>
       </div>`;
   }).join('');
@@ -371,7 +384,7 @@ function renderAdminQuotes() {
     return `
       <div class="order-row${isNew ? ' order-new' : ''}">
         <div class="order-row-main">
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <div class="u-36eedc12">
             <strong class="order-id">${q.id}</strong>
             ${isNew ? '<span class="badge-new-order">NUEVA</span>' : ''}
             <span class="status-pill ${q.status === 'atendida' ? 'in' : q.status === 'cerrada' ? 'out' : 'low'}">${q.status || 'nueva'}</span>
@@ -391,14 +404,14 @@ function renderAdminQuotes() {
             </select>
           </label>
           <div class="order-admin-actions">
-            <button type="button" class="btn-primary btn-sm" onclick="adminOpenFormalizeQuote('${q.id}')">📤 Enviar cotización</button>
-            <button type="button" class="btn-ghost btn-sm" onclick="adminCopyQuoteLink('${q.id}')">🔗 Link</button>
-            <button type="button" class="btn-ghost btn-sm" onclick="downloadQuotePDF('${q.id}')">⬇️ Descargar PDF</button>
-            <button type="button" class="btn-ghost btn-sm" onclick="printQuote('${q.id}', { autoPrint: true })">🖨️ Imprimir</button>
+            <button type="button" class="btn-primary btn-sm" data-action="adminOpenFormalizeQuote" data-arg="${q.id}">📤 Enviar cotización</button>
+            <button type="button" class="btn-ghost btn-sm" data-action="adminCopyQuoteLink" data-arg="${q.id}">🔗 Link</button>
+            <button type="button" class="btn-ghost btn-sm" data-action="downloadQuotePDF" data-arg="${q.id}">⬇️ Descargar PDF</button>
+            <button type="button" class="btn-ghost btn-sm" data-action="printQuote" data-arg="${q.id}" data-arg2="{ autoPrint: true }">🖨️ Imprimir</button>
             <a class="btn-secondary btn-sm" target="_blank" rel="noopener"
               href="https://wa.me/${String(q.phone||'').replace(/\D/g,'')}?text=${encodeURIComponent('Hola '+q.name+', sobre tu cotización '+q.id+' de '+q.productName)}"
-              style="text-decoration:none">💬 WA cliente</a>
-            <button type="button" class="btn-ghost btn-sm" onclick="adminMarkQuoteSeen('${q.id}')">✓ Vista</button>
+              class="u-116e33d4">💬 WA cliente</a>
+            <button type="button" class="btn-ghost btn-sm" data-action="adminMarkQuoteSeen" data-arg="${q.id}">✓ Vista</button>
           </div>
         </div>
       </div>`;
@@ -572,7 +585,7 @@ function initAdminPage() {
 
   // Theme
   initTheme();
-  // Force dark-ish admin look but still respect toggle
+  // Tema oscuro del panel; respeta el toggle
   if (localStorage.getItem('theme') !== 'light') {
     document.body.classList.add('dark-mode');
     const t = document.getElementById('themeToggle');
@@ -682,6 +695,13 @@ function updateAdminBadges() {
 document.addEventListener('DOMContentLoaded', () => {
   if (window.location.pathname.includes('admin') || document.body.classList.contains('admin-body')) {
     initAdminPage();
+    try { updateAdminNavBadges(); } catch (_) {}
+    /* CLAIMS-INIT */
+    try {
+      if (document.getElementById('section-claims')?.classList.contains('active')) {
+        renderAdminClaims();
+      }
+    } catch (_) {}
   }
 });
 
@@ -763,7 +783,7 @@ function printOrder(orderId) {
     <tbody>${items}</tbody></table>
     <p class="total">Total: S/ ${Number(o.total||0).toFixed(2)}</p>
     ${(o.paymentLogs||[]).length ? '<p class="muted">Cobros: '+o.paymentLogs.map(p=>p.method+' S/ '+Number(p.amount).toFixed(2)).join(', ')+'</p>' : ''}
-    <button onclick="window.print()">Imprimir / Guardar PDF</button>
+    <button data-action="windowPrint">Imprimir / Guardar PDF</button>
     </body></html>`);
   w.document.close();
 }
@@ -775,7 +795,7 @@ function printQuote(quoteId, opts) {
   if (!q) return alert('Cotización no encontrada');
   const storeEmail = (typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email)
     ? STORE_CONTACT.email
-    : 'comercial@absolut360.com';
+    : 'comercial@absolut-360.com';
   const qty = Number(q.qty) || 1;
   const total = Number(q.amount != null ? q.amount : (q.total || 0));
   const unit = q.unitPrice != null ? Number(q.unitPrice) : (qty ? total / qty : total);
@@ -844,7 +864,7 @@ function printQuote(quoteId, opts) {
       <thead><tr><th>Descripción</th><th class="num">Cant.</th><th class="num">P. unit. (S/)</th><th class="num">Subtotal (S/)</th></tr></thead>
       <tbody>
         <tr>
-          <td>${lineName}${q.message ? '<br><span style="color:#64748b;font-size:12px">'+String(q.message).replace(/</g,'&lt;')+'</span>' : ''}</td>
+          <td>${lineName}${q.message ? '<br><span class="u-8ba16d70">'+String(q.message).replace(/</g,'&lt;')+'</span>' : ''}</td>
           <td class="num">${qty}</td>
           <td class="num">${unit.toFixed(2)}</td>
           <td class="num">${(unit*qty).toFixed(2)}</td>
@@ -856,14 +876,14 @@ function printQuote(quoteId, opts) {
       <div class="row grand"><span>Total</span><span>S/ ${total.toFixed(2)}</span></div>
     </div>
     ${q.notes ? '<div class="notes"><strong>Notas:</strong> '+String(q.notes).replace(/</g,'&lt;')+'</div>' : ''}
-    ${acceptUrl ? '<p style="font-size:12px;color:#64748b">Link de aceptación: <a href="'+acceptUrl+'">'+acceptUrl+'</a></p>' : ''}
+    ${acceptUrl ? '<p class="u-44b98a59">Link de aceptación: <a href="'+acceptUrl+'">'+acceptUrl+'</a></p>' : ''}
     <div class="footer">
       Documento generado por Absolut 360 · Copia comercial: ${storeEmail}<br>
       Para guardar como PDF: usa el botón o Ctrl+P → “Guardar como PDF”.
     </div>
     <div class="actions">
-      <button class="btn-print" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
-      <button class="btn-close" onclick="window.close()">Cerrar</button>
+      <button class="btn-print" data-action="windowPrint">🖨️ Imprimir / Guardar PDF</button>
+      <button class="btn-close" data-action="windowClose">Cerrar</button>
     </div>
     <script>
       ${opts.autoPrint ? 'setTimeout(function(){ window.print(); }, 400);' : ''}
@@ -887,7 +907,7 @@ function loadJsPDF() {
       return;
     }
     const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';
+    s.src = 'js/vendor/jspdf.umd.min.js';
     s.async = true;
     s.dataset.jspdf = '1';
     s.onload = () => resolve((window.jspdf && window.jspdf.jsPDF) || window.jsPDF);
@@ -911,7 +931,7 @@ async function downloadQuotePDF(quoteId) {
   }
   const storeEmail = (typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email)
     ? STORE_CONTACT.email
-    : 'comercial@absolut360.com';
+    : 'comercial@absolut-360.com';
   const qty = Number(q.qty) || 1;
   const total = Number(q.amount != null ? q.amount : (q.total || 0));
   const unit = q.unitPrice != null ? Number(q.unitPrice) : (qty ? total / qty : total);
@@ -1111,7 +1131,7 @@ function renderFinance() {
       </div>
       <div class="order-row-side">
         <div class="order-total" style="color:${f.type==='ingreso'?'#34d399':'#f87171'}">${f.type==='ingreso'?'+':'-'} S/ ${Number(f.amount).toFixed(2)}</div>
-        <button type="button" class="btn-ghost btn-sm" onclick="deleteFinanceEntry('${f.id}')">Eliminar</button>
+        <button type="button" class="btn-ghost btn-sm" data-action="deleteFinanceEntry" data-arg="${f.id}">Eliminar</button>
       </div>
     </div>`).join('');
 }
@@ -1178,8 +1198,8 @@ function renderReceipts() {
   }
   el.innerHTML = list.map(r => `
     <div class="order-row">
-      <div class="order-row-main" style="display:flex;gap:12px;align-items:center">
-        ${r.preview ? `<img src="${r.preview}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:8px">` : '<div style="width:48px;height:48px;background:#1e293b;border-radius:8px;display:flex;align-items:center;justify-content:center">📄</div>'}
+      <div class="order-row-main" class="u-1188506b">
+        ${r.preview ? `<img src="${r.preview}" alt="" class="u-d0be6094">` : '<div class="u-67e4d346">📄</div>'}
         <div>
           <strong>${r.vendor || r.fileName || r.id}</strong>
           <div class="order-meta">${r.date}${r.note ? ' · ' + r.note : ''}</div>
@@ -1187,7 +1207,7 @@ function renderReceipts() {
       </div>
       <div class="order-row-side">
         <div class="order-total">S/ ${Number(r.amount||0).toFixed(2)}</div>
-        <button type="button" class="btn-ghost btn-sm" onclick="deleteReceipt('${r.id}')">Eliminar</button>
+        <button type="button" class="btn-ghost btn-sm" data-action="deleteReceipt" data-arg="${r.id}">Eliminar</button>
       </div>
     </div>`).join('');
 }
@@ -1202,8 +1222,8 @@ function getStaff() {
   let staff = JSON.parse(localStorage.getItem('staffUsers') || '[]');
   if (!staff.length) {
     staff = [
-      { id: 'staff-admin', name: 'Administrador', email: 'admin@tienda.com', role: 'admin', password: 'admin123' },
-      { id: 'staff-vend', name: 'Vendedor Demo', email: 'vendedor@tienda.com', role: 'vendedor', password: 'vendedor123' }
+      { id: 'staff-admin', name: 'Administrador', email: 'admin@tienda.com', role: 'admin', password: 'sha256$a1b2c3d4e5f60708$8dd87bc4093c288812c2cfd94d10e264d88e1f8c0659071a29668ba536690fa1' },
+      { id: 'staff-vend', name: 'Vendedor Demo', email: 'vendedor@tienda.com', role: 'vendedor', password: 'sha256$c3d4e5f60708192a$77d2030606297f7edafab08a4a99ab420ad48193be9683685940c2b79aa6dfc3' }
     ];
     localStorage.setItem('staffUsers', JSON.stringify(staff));
   }
@@ -1231,10 +1251,10 @@ function renderTeam() {
       </div>
       <div class="order-row-side">
         <span class="status-pill ${s.role==='admin'?'in':'offer'}">${s.role === 'admin' ? 'Administrador' : 'Vendedor'}</span>
-        ${s.id !== 'staff-admin' ? `<button type="button" class="btn-ghost btn-sm" onclick="deleteStaff('${s.id}')">Eliminar</button>` : ''}
+        ${s.id !== 'staff-admin' ? `<button type="button" class="btn-ghost btn-sm" data-action="deleteStaff" data-arg="${s.id}">Eliminar</button>` : ''}
       </div>
     </div>`).join('') +
-    `<p style="padding:12px 16px;font-size:12px;color:#94a3b8">Demo: el rol “vendedor” puede limitarse a Pedidos y Cotizaciones. Login staff: vendedor@tienda.com / vendedor123</p>`;
+    `<p class="u-3770cf32">Demo: el rol “vendedor” puede limitarse a Pedidos y Cotizaciones. Login staff: vendedor@tienda.com / vendedor123</p>`;
 }
 function openTeamModal() {
   document.getElementById('teamName').value = '';
@@ -1247,7 +1267,7 @@ function saveTeamMember() {
   const name = document.getElementById('teamName').value.trim();
   const email = document.getElementById('teamEmail').value.trim().toLowerCase();
   const role = document.getElementById('teamRole').value;
-  const password = document.getElementById('teamPassword').value || 'vendedor123';
+  const password = document.getElementById('teamPassword').value || '';
   if (!name || !email) return alert('Nombre y email requeridos');
   const staff = getStaff();
   if (staff.some(s => s.email === email)) return alert('Ese email ya existe');
@@ -1336,11 +1356,11 @@ function renderBackupStatus() {
   if (!el) return;
   const cfg = (typeof getEmailJSConfig === 'function') ? getEmailJSConfig() : (typeof EMAILJS_CONFIG !== 'undefined' ? EMAILJS_CONFIG : { enabled: false });
   if (cfg.ready) {
-    el.innerHTML = '<span style="color:#34d399">● EmailJS listo (claves OK)</span>';
+    el.innerHTML = '<span class="u-5e253c52">● EmailJS listo (claves OK)</span>';
   } else if (cfg.enabled) {
-    el.innerHTML = '<span style="color:#fbbf24">● EmailJS activado — falta pegar publicKey / serviceId / templateId en app.js o localStorage EMAILJS_KEYS</span>';
+    el.innerHTML = '<span class="u-38288887">● EmailJS activado — falta pegar publicKey / serviceId / templateId en app.js o localStorage EMAILJS_KEYS</span>';
   } else {
-    el.innerHTML = '<span style="color:#fbbf24">○ EmailJS desactivado (mailto + WhatsApp activos)</span>';
+    el.innerHTML = '<span class="u-38288887">○ EmailJS desactivado (mailto + WhatsApp activos)</span>';
   }
 }
 function testEmailJSHint() {
@@ -1370,25 +1390,25 @@ function adminOpenFormalizeQuote(id) {
   }
   const suggested = q.amount != null ? Number(q.amount) : '';
   overlay.innerHTML = `
-    <div class="modal" style="max-width:460px;padding:22px;background:#0f172a;color:#e2e8f0;border:1px solid rgba(148,163,184,0.2);border-radius:16px">
-      <button class="modal-close" type="button" style="color:#e2e8f0" aria-label="Cerrar">&times;</button>
-      <h3 style="margin:0 0 6px">📤 Enviar cotización formal (PDF)</h3>
-      <p style="font-size:13px;color:#94a3b8;margin:0 0 10px">${q.id} · ${q.name} · ${q.productName || ''}</p>
-      <div style="background:rgba(201,162,39,0.12);border:1px solid rgba(201,162,39,0.35);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:12px;line-height:1.45">
-        <strong style="color:#e8c547">📧 Correo comercial (como en el video)</strong><br>
+    <div class="modal" class="u-3658bb8f">
+      <button class="modal-close" type="button" class="u-325f7162" aria-label="Cerrar">&times;</button>
+      <h3 class="u-1f06255c">📤 Enviar cotización formal (PDF)</h3>
+      <p class="u-adc56e16">${q.id} · ${q.name} · ${q.productName || ''}</p>
+      <div class="u-01c9fbb7">
+        <strong class="u-f0a08b5f">📧 Correo comercial (como en el video)</strong><br>
         La copia del PDF se envía a:<br>
-        <code style="color:#f1f5f9;font-size:13px">${(typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email) ? STORE_CONTACT.email : 'comercial@absolut360.com'}</code>
-        <div style="margin-top:6px;color:#94a3b8">Cliente recibe: <strong style="color:#cbd5e1">${q.email || 'sin email'}</strong></div>
+        <code class="u-73f03650">${(typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email) ? STORE_CONTACT.email : 'comercial@absolut-360.com'}</code>
+        <div class="u-6be6b76b">Cliente recibe: <strong class="u-15f0c2e8">${q.email || 'sin email'}</strong></div>
       </div>
-      <div class="form-group" style="margin-bottom:10px"><label style="display:block;font-size:12px;margin-bottom:4px">Monto total (S/)</label>
-        <input type="number" id="fqAmount" min="0" step="0.01" value="${suggested}" style="width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff"></div>
-      <div class="form-group" style="margin-bottom:10px"><label style="display:block;font-size:12px;margin-bottom:4px">Precio unitario (opcional)</label>
-        <input type="number" id="fqUnit" min="0" step="0.01" value="${q.unitPrice != null ? q.unitPrice : ''}" style="width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff"></div>
-      <div class="form-group" style="margin-bottom:10px"><label style="display:block;font-size:12px;margin-bottom:4px">Notas / detalle</label>
-        <textarea id="fqNotes" rows="3" style="width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff">${(q.notes || '').replace(/</g,'&lt;')}</textarea></div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
-        <button type="button" class="btn-primary" onclick="adminSendFormalQuote('${q.id}')">PDF + enviar correos</button>
-        <button type="button" class="btn-ghost" onclick="document.getElementById('formalizeQuoteModal').classList.remove('show')">Cancelar</button>
+      <div class="form-group" class="u-a7409f75"><label class="u-525124ee">Monto total (S/)</label>
+        <input type="number" id="fqAmount" min="0" step="0.01" value="${suggested}" class="u-23ff736e"></div>
+      <div class="form-group" class="u-a7409f75"><label class="u-525124ee">Precio unitario (opcional)</label>
+        <input type="number" id="fqUnit" min="0" step="0.01" value="${q.unitPrice != null ? q.unitPrice : ''}" class="u-23ff736e"></div>
+      <div class="form-group" class="u-a7409f75"><label class="u-525124ee">Notas / detalle</label>
+        <textarea id="fqNotes" rows="3" class="u-23ff736e">${(q.notes || '').replace(/</g,'&lt;')}</textarea></div>
+      <div class="u-d5ca0e16">
+        <button type="button" class="btn-primary" data-action="adminSendFormalQuote" data-arg="${q.id}">PDF + enviar correos</button>
+        <button type="button" class="btn-ghost" data-action="closeFormalizeModal">Cancelar</button>
       </div>
     </div>`;
   overlay.querySelector('.modal-close').onclick = () => overlay.classList.remove('show');
@@ -1430,7 +1450,7 @@ function adminSendFormalQuote(id) {
 
   const storeEmail = (typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email)
     ? STORE_CONTACT.email
-    : 'comercial@absolut360.com';
+    : 'comercial@absolut-360.com';
 
   const subjectClient = 'Cotización ' + q.id + ' — Absolut 360 (PDF)';
   const bodyClient = [
@@ -1594,8 +1614,8 @@ function renderAdminEmails() {
       </div>
       <div class="order-row-side">
         <div class="order-admin-actions">
-          <button type="button" class="btn-primary btn-sm" onclick="adminOpenEmail('${e.id}')">Ver / Reenviar</button>
-          <button type="button" class="btn-ghost btn-sm" onclick="adminMarkEmailRead('${e.id}')">Leído</button>
+          <button type="button" class="btn-primary btn-sm" data-action="adminOpenEmail" data-arg="${e.id}">Ver / Reenviar</button>
+          <button type="button" class="btn-ghost btn-sm" data-action="adminMarkEmailRead" data-arg="${e.id}">Leído</button>
         </div>
       </div>
     </div>`;
@@ -1656,7 +1676,7 @@ window.adminMarkAllEmailsRead = adminMarkAllEmailsRead;
 window.adminClearEmails = adminClearEmails;
 
 
-/* Día 1–2: EmailJS desde admin */
+/* Día 1–2: EmailJS desde panel */
 function saveEmailJSKeysFromAdmin() {
   const publicKey = (document.getElementById('ejPublicKey') || {}).value || '';
   const serviceId = (document.getElementById('ejServiceId') || {}).value || '';
@@ -1681,7 +1701,7 @@ function testEmailJSSend() {
     alert('EmailJS aún no está listo. Guarda las 3 claves y recarga si hace falta.');
     return;
   }
-  const to = (typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email) || 'comercial@absolut360.com';
+  const to = (typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email) || 'comercial@absolut-360.com';
   sendGenericEmailJS({
     subject: 'Prueba EmailJS — Absolut 360',
     message: 'Este es un correo de prueba desde el panel admin.\nFecha: ' + new Date().toLocaleString('es'),
@@ -1716,7 +1736,7 @@ window.testEmailJSSend = testEmailJSSend;
 window.loadEmailJSKeysIntoForm = loadEmailJSKeysIntoForm;
 
 
-/* ===== Día 7: Reclamaciones en admin ===== */
+/* ===== Día 7: Reclamaciones en panel ===== */
 function getClaimsList() {
   try { return JSON.parse(localStorage.getItem('claims') || '[]'); } catch (_) { return []; }
 }
@@ -1788,7 +1808,7 @@ function renderAdminClaims() {
     return `
       <div class="order-row${isNew ? ' order-new' : ''}">
         <div class="order-row-main">
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <div class="u-36eedc12">
             <strong class="order-id">${esc(c.id)}</strong>
             ${isNew ? '<span class="badge-new-order">NUEVA</span>' : ''}
             <span class="status-pill ${c.type === 'queja' ? 'offer' : 'low'}">${typeLabel}</span>
@@ -1797,16 +1817,16 @@ function renderAdminClaims() {
           <div class="order-items">
             ${c.doc ? '<div>Doc: ' + esc(c.doc) + '</div>' : ''}
             ${c.order ? '<div>Pedido: ' + esc(c.order) + '</div>' : ''}
-            <div style="margin-top:6px"><strong>Detalle:</strong> ${esc((c.detail || '').slice(0, 280))}${(c.detail || '').length > 280 ? '…' : ''}</div>
-            ${c.request ? '<div style="margin-top:4px"><strong>Pedido:</strong> ' + esc(c.request) + '</div>' : ''}
+            <div class="u-9e3c4ccb"><strong>Detalle:</strong> ${esc((c.detail || '').slice(0, 280))}${(c.detail || '').length > 280 ? '…' : ''}</div>
+            ${c.request ? '<div class="u-a18ac805"><strong>Pedido:</strong> ' + esc(c.request) + '</div>' : ''}
           </div>
         </div>
         <div class="order-row-side">
           <div class="order-admin-actions">
-            <a class="btn-secondary btn-sm" href="${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WA</a>
-            <a class="btn-ghost btn-sm" href="${mail}" style="text-decoration:none">✉️ Email</a>
-            <button type="button" class="btn-ghost btn-sm" onclick="adminMarkClaimSeen('${esc(c.id)}')">✓ Vista</button>
-            <button type="button" class="btn-ghost btn-sm" onclick="adminDeleteClaim('${esc(c.id)}')">🗑️</button>
+            <a class="btn-secondary btn-sm" href="${wa}" target="_blank" rel="noopener" class="u-116e33d4">💬 WA</a>
+            <a class="btn-ghost btn-sm" href="${mail}" class="u-116e33d4">✉️ Email</a>
+            <button type="button" class="btn-ghost btn-sm" data-action="adminMarkClaimSeen" data-arg="${esc(c.id)}">✓ Vista</button>
+            <button type="button" class="btn-ghost btn-sm" data-action="adminDeleteClaim" data-arg="${esc(c.id)}">🗑️</button>
           </div>
         </div>
       </div>`;
@@ -1840,3 +1860,104 @@ window.renderAdminClaims = renderAdminClaims;
 window.adminMarkClaimSeen = adminMarkClaimSeen;
 window.adminMarkAllClaimsSeen = adminMarkAllClaimsSeen;
 window.adminDeleteClaim = adminDeleteClaim;
+
+
+/* CLAIMS-ADMIN-BIND */
+document.addEventListener('DOMContentLoaded', function () {
+  const f = document.getElementById('adminClaimsFilter');
+  const s = document.getElementById('adminClaimsSearch');
+  if (f) f.addEventListener('change', function () { try { renderAdminClaims(); } catch (_) {} });
+  if (s) s.addEventListener('input', function () { try { renderAdminClaims(); } catch (_) {} });
+});
+
+window.switchAdminSection = switchAdminSection;
+window.updateAdminNavBadges = updateAdminNavBadges;
+
+
+/* ===== Control de negocio: venta multi-canal ===== */
+function openManualSaleModal() {
+  const modal = document.getElementById('manualSaleModal');
+  const sel = document.getElementById('manualSaleProduct');
+  if (sel) {
+    const list = (typeof products !== 'undefined' && products.length) ? products : [];
+    sel.innerHTML = list.length
+      ? list.map(p => `<option value="${p.id}">${p.name} — S/ ${Number(p.price || 0).toFixed(2)}</option>`).join('')
+      : '<option value="">Sin productos en catálogo</option>';
+  }
+  if (modal) modal.classList.add('show');
+}
+function closeManualSaleModal() {
+  document.getElementById('manualSaleModal')?.classList.remove('show');
+}
+function saveManualSale() {
+  const channel = document.getElementById('manualSaleChannel')?.value || 'admin';
+  const client = (document.getElementById('manualSaleClient')?.value || 'Cliente canal').trim();
+  const productId = document.getElementById('manualSaleProduct')?.value;
+  const qty = Math.max(1, parseInt(document.getElementById('manualSaleQty')?.value, 10) || 1);
+  const pay = document.getElementById('manualSalePayment')?.value || 'pagado';
+  const note = (document.getElementById('manualSaleNote')?.value || '').trim();
+  const p = (typeof products !== 'undefined' ? products : []).find(x => String(x.id) === String(productId));
+  if (!p) {
+    if (typeof showToast === 'function') showToast('Selecciona un producto del catálogo', 'error');
+    return;
+  }
+  let total = parseFloat(document.getElementById('manualSaleTotal')?.value);
+  if (!Number.isFinite(total) || total < 0) total = qty * (Number(p.price) || 0);
+  const id = 'ORD-' + Date.now().toString(36).toUpperCase();
+  const order = {
+    id,
+    userId: null,
+    userName: client,
+    userEmail: '',
+    client_name: client,
+    client_email: '',
+    items: [{ id: p.id, name: p.name, qty, price: Number(p.price) || 0, quantity: qty }],
+    total,
+    status: pay === 'pagado' ? 'completado' : 'pendiente',
+    paymentStatus: pay,
+    payment_status: pay,
+    paymentMethod: channel,
+    channel,
+    sales_channel: channel,
+    note,
+    date: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    seenByAdmin: true
+  };
+  if (typeof orders === 'undefined') window.orders = [];
+  orders.unshift(order);
+  try {
+    if (typeof saveOrders === 'function') saveOrders();
+    else localStorage.setItem('orders', JSON.stringify(orders));
+  } catch (_) {}
+  // Descontar stock si hay
+  if (p.stock != null) {
+    p.stock = Math.max(0, (p.stock || 0) - qty);
+    p.inStock = p.stock > 0;
+    try { if (typeof saveProducts === 'function') saveProducts(); } catch (_) {}
+  }
+  // Sync API si existe
+  try {
+    if (typeof DbApi !== 'undefined' && DbApi.createOrder) {
+      DbApi.createOrder({
+        id: order.id,
+        client_name: client,
+        client_email: '',
+        items: order.items,
+        total,
+        status: order.status,
+        payment_status: pay,
+        channel
+      }).catch(function () {});
+    }
+  } catch (_) {}
+  closeManualSaleModal();
+  try { renderAdminDashboard(); } catch (_) {}
+  try { renderAdminOrders(); } catch (_) {}
+  try { if (window.A360SalesAnalytics) A360SalesAnalytics.renderSalesAnalytics(); } catch (_) {}
+  if (typeof showToast === 'function') showToast('Venta ' + id + ' registrada (' + channel + ')', 'success');
+  if (typeof logActivity === 'function') logActivity('venta', 'Venta manual ' + id + ' canal ' + channel + ' S/ ' + total);
+}
+window.openManualSaleModal = openManualSaleModal;
+window.closeManualSaleModal = closeManualSaleModal;
+window.saveManualSale = saveManualSale;

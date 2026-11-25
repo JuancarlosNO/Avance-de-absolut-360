@@ -1,0 +1,532 @@
+/* Absolut 360: sistema visual compartido para toda la tienda y el panel. */
+:root {
+  --site-ink: #241a2d;
+  --site-ink-soft: #514858;
+  --site-muted: #716977;
+  --site-bg: #fbfaf8;
+  --site-paper: #f5f1e9;
+  --site-surface: #ffffff;
+  --site-line: #e7e1e8;
+  --site-brand: #6d28d9;
+  --site-brand-deep: #51218f;
+  --site-brand-soft: #f2ebf8;
+  --site-radius: 14px;
+  --site-shadow: 0 8px 26px rgba(36, 26, 45, .06);
+  --site-serif: "Instrument Serif", Georgia, serif;
+  --site-sans: "DM Sans", "Segoe UI", sans-serif;
+}
+
+/* Shared public shell */
+body:not(.admin-body) {
+  color: var(--site-ink) !important;
+  background: var(--site-bg) !important;
+  font-family: var(--site-sans) !important;
+  line-height: 1.55;
+}
+body:not(.admin-body) a { text-underline-offset: .18em; }
+body:not(.admin-body) :focus-visible {
+  outline: 3px solid rgba(109, 40, 217, .45) !important;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+body:not(.admin-body) .site-header {
+  position: sticky !important;
+  inset: 0 0 auto !important;
+  z-index: 100 !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--site-line) !important;
+  border-radius: 0 !important;
+  background: rgba(255, 255, 255, .97) !important;
+  box-shadow: 0 3px 14px rgba(36, 26, 45, .035) !important;
+  backdrop-filter: blur(12px);
+}
+body:not(.admin-body) .site-header .header-inner {
+  width: 100%;
+  max-width: 1280px;
+  min-height: 68px;
+  margin: 0 auto !important;
+  padding: 9px 24px !important;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: nowrap !important;
+}
+body:not(.admin-body) .header-left { flex: 0 0 auto; gap: 8px; }
+body:not(.admin-body) .logo {
+  gap: 9px;
+  color: var(--site-ink) !important;
+  background: none !important;
+  -webkit-text-fill-color: var(--site-ink) !important;
+  text-decoration: none !important;
+}
+body:not(.admin-body) .logo-img { width: 42px; height: 42px; object-fit: contain; }
+body:not(.admin-body) .logo-text { color: var(--site-ink) !important; -webkit-text-fill-color: var(--site-ink) !important; font-size: 17px; }
+body:not(.admin-body) .logo-tagline { color: var(--site-muted) !important; -webkit-text-fill-color: var(--site-muted) !important; font-size: 10px; }
+body:not(.admin-body) .nav-toggle { display: none !important; }
+body:not(.admin-body) .main-nav {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+body:not(.admin-body) .main-nav a {
+  padding: 9px 12px !important;
+  border-radius: 8px !important;
+  color: #625969 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  background: transparent !important;
+}
+body:not(.admin-body) .main-nav a:hover,
+body:not(.admin-body) .main-nav a.active {
+  color: var(--site-brand-deep) !important;
+  background: var(--site-brand-soft) !important;
+}
+body:not(.admin-body) .header-actions,
+body:not(.admin-body) .header-actions-icons { display: flex; align-items: center; gap: 6px; }
+body:not(.admin-body) .header-actions button,
+body:not(.admin-body) .auth-area button { min-height: 40px; border-radius: 8px !important; }
+
+/* A single calm promotion message, without repeated claims. */
+body:not(.admin-body) .live-ticker {
+  display: flex;
+  min-height: 32px;
+  height: auto;
+  padding: 6px 14px !important;
+  justify-content: center;
+  overflow: hidden;
+  color: #fff !important;
+  background: #24152f !important;
+  font-size: 11px !important;
+  line-height: 1.3;
+}
+body:not(.admin-body) .ticker-track {
+  display: flex !important;
+  width: 100%;
+  justify-content: center;
+  gap: 0 !important;
+  transform: none !important;
+  animation: none !important;
+}
+body:not(.admin-body) .ticker-item { display: none; padding: 0 !important; white-space: normal; text-align: center; }
+body:not(.admin-body) .ticker-item:first-child { display: block; }
+body:not(.admin-body) .ticker-item strong { color: #e5c7ff; }
+
+/* Compact internal-page headers with readable contrast. */
+body:not(.admin-body) .hero-section {
+  position: relative;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: clamp(30px, 4.5vw, 56px) max(22px, calc((100vw - 1180px) / 2)) !important;
+  overflow: hidden;
+  text-align: left !important;
+  color: var(--site-ink) !important;
+  background: var(--site-paper) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--site-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+body:not(.admin-body) .hero-section h1 {
+  max-width: 18ch;
+  margin: 0 0 10px !important;
+  color: var(--site-ink) !important;
+  -webkit-text-fill-color: var(--site-ink) !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  font-family: var(--site-serif) !important;
+  font-size: clamp(2.45rem, 4.4vw, 3.6rem) !important;
+  font-weight: 400 !important;
+  line-height: 1.02 !important;
+  letter-spacing: -.025em;
+  text-align: left !important;
+}
+body:not(.admin-body) .claims-page > h1,
+body:not(.admin-body) .my-claims-wrap h2 {
+  color: var(--site-ink) !important;
+  -webkit-text-fill-color: var(--site-ink) !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+}
+body:not(.admin-body) .hero-section::before,
+body:not(.admin-body) .hero-section::after { display: none !important; }
+body:not(.admin-body) .hero-section > p {
+  max-width: 48rem;
+  margin: 0 !important;
+  color: var(--site-ink-soft) !important;
+  font-size: 1rem !important;
+  line-height: 1.65;
+  text-align: left !important;
+}
+body:not(.admin-body) .aurora-layer,
+body:not(.admin-body) .hero-stats { display: none !important; }
+body:not(.admin-body) .hero-cta { justify-content: flex-start !important; gap: 10px; margin-top: 18px; }
+body:not(.admin-body) .hero-btn-primary,
+body:not(.admin-body) .btn-primary,
+body:not(.admin-body) button.btn-primary {
+  min-height: 44px;
+  padding: 11px 18px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  color: #fff !important;
+  background: var(--site-brand) !important;
+  box-shadow: none !important;
+  font-weight: 700 !important;
+}
+body:not(.admin-body) .hero-btn-primary:hover,
+body:not(.admin-body) .btn-primary:hover { background: var(--site-brand-deep) !important; }
+body:not(.admin-body) .btn-secondary,
+body:not(.admin-body) .btn-ghost {
+  min-height: 42px;
+  border: 1px solid #d9cfe0 !important;
+  border-radius: 8px !important;
+  color: var(--site-brand-deep) !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+/* Shared page widths */
+body:not(.admin-body) .page-container,
+body:not(.admin-body) .contact-container,
+body:not(.admin-body) .claims-page,
+body:not(.admin-body) .catalog-page,
+body:not(.admin-body) .offers-page,
+body:not(.admin-body) .page-wrap {
+  width: min(100% - 40px, 1180px);
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 34px 0 60px;
+}
+body:not(.admin-body) .categories-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  margin-bottom: 36px;
+}
+body:not(.admin-body) .category-card {
+  min-height: 170px;
+  padding: 20px !important;
+  border: 1px solid var(--site-line) !important;
+  border-radius: 13px !important;
+  color: var(--site-ink) !important;
+  background: var(--site-surface) !important;
+  box-shadow: 0 3px 14px rgba(36, 26, 45, .035) !important;
+  text-align: left !important;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+body:not(.admin-body) .category-card:hover {
+  transform: translateY(-3px);
+  border-color: #d5c2e5 !important;
+  box-shadow: var(--site-shadow) !important;
+}
+body:not(.admin-body) .category-icon {
+  width: 42px;
+  height: 42px;
+  margin: 0 0 14px !important;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: var(--site-brand-deep);
+  background: var(--site-brand-soft);
+  font-size: 21px !important;
+}
+body:not(.admin-body) .category-card h3 { margin: 0 0 6px; color: var(--site-ink); font-size: 16px; line-height: 1.3; }
+body:not(.admin-body) .category-card p { margin: 0 0 8px; color: var(--site-muted); font-size: 13px; }
+body:not(.admin-body) .category-count { color: var(--site-brand-deep) !important; font-size: 11px; font-weight: 700; }
+body:not(.admin-body) .catalog-header {
+  margin: 0 0 20px !important;
+  padding: 20px 24px !important;
+  border: 1px solid var(--site-line) !important;
+  border-radius: 13px !important;
+  background: var(--site-paper) !important;
+  box-shadow: none !important;
+}
+body:not(.admin-body) .catalog-header h2 { color: var(--site-ink); font-family: var(--site-serif); font-size: 28px; font-weight: 400; }
+body:not(.admin-body) .catalog-header p { color: var(--site-muted); }
+body:not(.admin-body):has(#offersGrid) .hero-section {
+  background: var(--site-paper) !important;
+  background-image: none !important;
+  border-bottom: 2px solid #e8d1a8 !important;
+}
+body:not(.admin-body):has(#offersGrid) .catalog-header {
+  background: #fffaf1 !important;
+  border-color: #ead9bb !important;
+}
+body:not(.admin-body) #offersGrid {
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 18px !important;
+}
+body:not(.admin-body) .product-card,
+body:not(.admin-body) .product-card.abs-card {
+  border: 1px solid var(--site-line) !important;
+  border-radius: 14px !important;
+  background: var(--site-surface) !important;
+  box-shadow: 0 4px 18px rgba(36,26,45,.045) !important;
+}
+body:not(.admin-body) .product-card .product-image {
+  background: #f7f4ef !important;
+}
+body:not(.admin-body) .product-card .product-image img {
+  object-fit: contain !important;
+}
+body:not(.admin-body) .product-card .btn-add-cart,
+body:not(.admin-body) .product-cta-row .btn-add-cart {
+  border-radius: 8px !important;
+  background: var(--site-brand) !important;
+  box-shadow: none !important;
+}
+body:not(.admin-body) .product-card .btn-add-cart:hover,
+body:not(.admin-body) .product-cta-row .btn-add-cart:hover { background: var(--site-brand-deep) !important; }
+body:not(.admin-body) .contact-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  margin-bottom: 28px !important;
+}
+body:not(.admin-body) .contact-card {
+  min-height: 168px;
+  padding: 20px !important;
+  border: 1px solid var(--site-line) !important;
+  border-radius: 13px !important;
+  background: var(--site-surface) !important;
+  box-shadow: 0 3px 14px rgba(36, 26, 45, .035) !important;
+  text-align: left !important;
+}
+body:not(.admin-body) .contact-card::before { display: none !important; }
+body:not(.admin-body) .contact-card:hover { transform: translateY(-2px); border-color: #d5c2e5 !important; box-shadow: var(--site-shadow) !important; }
+body:not(.admin-body) .contact-icon { width: 40px; height: 40px; display: grid; place-items: center; margin: 0 0 12px !important; border-radius: 11px; background: var(--site-brand-soft); font-size: 20px !important; }
+body:not(.admin-body) .contact-card h3 { margin: 0 0 6px; color: var(--site-ink); font-size: 15px; }
+body:not(.admin-body) .contact-card p { color: var(--site-muted) !important; font-size: 13px !important; overflow-wrap: anywhere; }
+body:not(.admin-body) .contact-logo { width: 42px; height: 42px; object-fit: contain; margin: 0 0 12px; }
+body:not(.admin-body) .contact-form,
+body:not(.admin-body) #claimsForm {
+  padding: clamp(18px, 3vw, 30px) !important;
+  border: 1px solid var(--site-line) !important;
+  border-radius: 15px !important;
+  background: var(--site-surface) !important;
+  box-shadow: var(--site-shadow) !important;
+}
+body:not(.admin-body) .contact-form h2 { margin: 0 0 6px; color: var(--site-ink) !important; background: none !important; -webkit-text-fill-color: var(--site-ink) !important; font-family: var(--site-serif); font-size: 29px !important; font-weight: 400 !important; }
+body:not(.admin-body) .contact-form > p { margin: 0 0 18px !important; color: var(--site-muted) !important; }
+body:not(.admin-body) .form-group label { display: block; margin: 0 0 6px; color: var(--site-ink-soft); font-size: 13px; font-weight: 700; }
+body:not(.admin-body) .contact-form input,
+body:not(.admin-body) .contact-form select,
+body:not(.admin-body) .contact-form textarea,
+body:not(.admin-body) #claimsForm input,
+body:not(.admin-body) #claimsForm select,
+body:not(.admin-body) #claimsForm textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px !important;
+  border: 1px solid #d9d2dc !important;
+  border-radius: 8px !important;
+  color: var(--site-ink) !important;
+  background: #fff !important;
+  font: inherit;
+  box-shadow: none !important;
+}
+body:not(.admin-body) .contact-form textarea,
+body:not(.admin-body) #claimsForm textarea { min-height: 120px; resize: vertical; }
+body:not(.admin-body) .contact-form input:focus,
+body:not(.admin-body) .contact-form select:focus,
+body:not(.admin-body) .contact-form textarea:focus,
+body:not(.admin-body) #claimsForm input:focus,
+body:not(.admin-body) #claimsForm select:focus,
+body:not(.admin-body) #claimsForm textarea:focus { border-color: var(--site-brand) !important; }
+body:not(.admin-body) #claimsForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+body:not(.admin-body) #claimsForm .form-group:nth-child(7),
+body:not(.admin-body) #claimsForm .form-group:nth-child(8),
+body:not(.admin-body) #claimsForm > button { grid-column: 1 / -1; }
+body:not(.admin-body) .claims-page h1 {
+  margin: 0 0 10px;
+  color: var(--site-ink);
+  font-family: var(--site-serif);
+  font-size: clamp(2.3rem, 4vw, 3.2rem);
+  font-weight: 400;
+}
+body:not(.admin-body) .claims-note { max-width: 780px; margin: 0 0 22px !important; color: var(--site-ink-soft); font-size: 14px; line-height: 1.65; }
+body:not(.admin-body) .my-claims-wrap { margin-top: 28px !important; }
+body:not(.admin-body) .my-claims-wrap h2 { color: var(--site-ink); font-family: var(--site-serif); font-size: 24px !important; font-weight: 400; }
+body:not(.admin-body) .site-footer,
+body:not(.admin-body) .pro-footer {
+  margin-top: 40px !important;
+  padding: 28px 20px !important;
+  border-top: 1px solid rgba(255,255,255,.08);
+  color: #eee8f2 !important;
+  background: #211a27 !important;
+}
+body:not(.admin-body) .site-footer a { color: #d9c1ef !important; text-decoration: none; }
+body:not(.admin-body) .site-footer a:hover { color: #fff !important; }
+body:not(.admin-body) #floatingWhatsApp,
+body:not(.admin-body) #cartFloating,
+body:not(.admin-body) .cart-floating { display: none !important; }
+body:not(.admin-body) #productsGrid,
+body:not(.admin-body) #offersGrid,
+body:not(.admin-body) .categories-grid,
+body:not(.admin-body) .contact-form,
+body:not(.admin-body) #claimsForm { scroll-margin-top: 104px; }
+
+/* Dark mode keeps the same hierarchy and brand accent. */
+body:not(.admin-body).dark-mode { color: #f4edf8 !important; background: #17121b !important; }
+body:not(.admin-body).dark-mode .site-header { background: rgba(23, 18, 27, .97) !important; border-color: #403448 !important; }
+body:not(.admin-body).dark-mode .site-header .logo-text,
+body:not(.admin-body).dark-mode .site-header .logo { color: #f4edf8 !important; -webkit-text-fill-color: #f4edf8 !important; }
+body:not(.admin-body).dark-mode .hero-section { color: #f4edf8 !important; background: #211a27 !important; border-color: #403448 !important; }
+body:not(.admin-body).dark-mode .hero-section h1 { color: #f4edf8 !important; }
+body:not(.admin-body).dark-mode .hero-section > p,
+body:not(.admin-body).dark-mode .claims-note { color: #d1c6d8 !important; }
+body:not(.admin-body).dark-mode .category-card,
+body:not(.admin-body).dark-mode .contact-card,
+body:not(.admin-body).dark-mode .contact-form,
+body:not(.admin-body).dark-mode #claimsForm { color: #f4edf8 !important; background: #211a27 !important; border-color: #403448 !important; }
+body:not(.admin-body).dark-mode .category-card h3,
+body:not(.admin-body).dark-mode .contact-card h3,
+body:not(.admin-body).dark-mode .claims-page h1,
+body:not(.admin-body).dark-mode .my-claims-wrap h2 { color: #f4edf8 !important; }
+body:not(.admin-body).dark-mode .category-card p,
+body:not(.admin-body).dark-mode .contact-card p { color: #c1b4c7 !important; }
+
+/* Admin is an Operate surface: quiet dark chrome, clear states and dense data. */
+.admin-body { color: #f2edf6 !important; background: #121018 !important; font-family: var(--site-sans) !important; }
+.admin-body .admin-sidebar { background: #191520 !important; border-color: rgba(225, 211, 236, .1) !important; box-shadow: none !important; }
+.admin-body .sidebar-brand { border-color: rgba(225, 211, 236, .1) !important; }
+.admin-body .brand-text strong { background: none !important; -webkit-text-fill-color: #f4edf8 !important; color: #f4edf8 !important; }
+.admin-body .brand-text small,
+.admin-body .nav-group-label { color: #a99daf !important; }
+.admin-body .nav-item { color: #c1b7c8 !important; border-radius: 9px !important; }
+.admin-body .nav-item:hover { color: #fff !important; background: rgba(255,255,255,.06) !important; }
+.admin-body .nav-item.active { color: #f3e7ff !important; background: rgba(109,40,217,.22) !important; box-shadow: inset 0 0 0 1px rgba(185,140,232,.16); }
+.admin-body .admin-topbar { background: rgba(23,18,27,.96) !important; border-color: rgba(225,211,236,.1) !important; box-shadow: 0 3px 16px rgba(0,0,0,.12) !important; }
+.admin-body .admin-content { width: min(100%, 1440px); max-width: 1440px !important; margin: 0 auto; padding: 26px clamp(16px, 3vw, 36px) 56px !important; }
+.admin-body .admin-page-head { margin-bottom: 22px !important; }
+.admin-body .admin-page-title { color: #f7f1fa !important; font-family: var(--site-serif); font-size: clamp(26px, 3vw, 34px) !important; font-weight: 400 !important; letter-spacing: -.02em; }
+.admin-body .admin-page-sub { color: #b6aabd !important; }
+.admin-body .admin-eyebrow { color: #c09cdb !important; letter-spacing: .12em; }
+.admin-body .admin-group-label { color: #d8cce0 !important; }
+.admin-body .stat-card,
+.admin-body .panel.glass,
+.admin-body .table-container,
+.admin-body .admin-panel,
+.admin-body .dashboard-card {
+  border: 1px solid rgba(225,211,236,.11) !important;
+  border-radius: 13px !important;
+  background: #1b1721 !important;
+  box-shadow: 0 6px 22px rgba(0,0,0,.12) !important;
+  backdrop-filter: none !important;
+}
+.admin-body .stat-card:hover { border-color: rgba(185,140,232,.3) !important; transform: translateY(-2px); }
+.admin-body .admin-table-wrap,
+.admin-body .table-container { overflow-x: auto; }
+.admin-body .admin-table { border-collapse: separate; border-spacing: 0; }
+.admin-body .admin-table thead th { color: #d8cce0 !important; background: #241d2b !important; border-bottom-color: rgba(225,211,236,.12) !important; }
+.admin-body .admin-table tbody td { color: #e9e1ee !important; border-bottom-color: rgba(225,211,236,.08) !important; }
+.admin-body .admin-table tbody tr:hover td { background: rgba(255,255,255,.035) !important; }
+.admin-body .admin-search,
+.admin-body .admin-select,
+.admin-body input,
+.admin-body select,
+.admin-body textarea {
+  min-height: 42px;
+  border: 1px solid rgba(225,211,236,.18) !important;
+  border-radius: 8px !important;
+  color: #f2edf6 !important;
+  background: #17131d !important;
+}
+.admin-body input::placeholder,
+.admin-body textarea::placeholder { color: #9c91a3 !important; }
+.admin-body .admin-search:focus,
+.admin-body .admin-select:focus,
+.admin-body input:focus,
+.admin-body select:focus,
+.admin-body textarea:focus { border-color: #a982c7 !important; box-shadow: 0 0 0 3px rgba(169,130,199,.2) !important; }
+.admin-body .btn-primary,
+.admin-body button.btn-primary { min-height: 42px; border-radius: 8px !important; background: #6d28d9 !important; box-shadow: none !important; }
+.admin-body .btn-secondary,
+.admin-body .btn-ghost { min-height: 40px; border-radius: 8px !important; }
+.admin-body .admin-alerts { margin-bottom: 16px; }
+.admin-body .admin-user-chip { border-color: rgba(225,211,236,.12) !important; background: rgba(255,255,255,.035) !important; }
+.admin-body .sidebar-toggle { border-radius: 8px !important; }
+.admin-body :focus-visible { outline: 3px solid rgba(192,156,219,.65) !important; outline-offset: 2px; }
+
+@media (max-width: 1023px) {
+  body:not(.admin-body) .site-header .header-inner { padding: 8px 18px !important; gap: 10px; }
+  body:not(.admin-body) .nav-toggle { display: inline-flex !important; flex: 0 0 40px; width: 40px; height: 40px; border-radius: 8px !important; }
+  body:not(.admin-body) .main-nav { display: none !important; }
+  body:not(.admin-body) .main-nav.open,
+  body:not(.admin-body) .main-nav.is-open,
+  body.nav-open:not(.admin-body) .main-nav { display: flex !important; }
+  body:not(.admin-body) .site-header .header-inner { flex-wrap: wrap !important; }
+  body:not(.admin-body) .main-nav { order: 3; flex: 1 0 100%; flex-direction: column; align-items: stretch; }
+  body:not(.admin-body) .hero-section { padding: 30px 22px !important; }
+  body:not(.admin-body) .categories-grid { grid-template-columns: repeat(3, minmax(0,1fr)) !important; }
+  body:not(.admin-body) .contact-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+}
+@media (max-width: 640px) {
+  body:not(.admin-body) .site-header .header-inner { min-height: 60px; padding: 7px 12px !important; gap: 6px; }
+  body:not(.admin-body) .logo-img { width: 34px; height: 34px; }
+  body:not(.admin-body) .logo-tagline { display: none !important; }
+  body:not(.admin-body) .logo-text { font-size: 14px !important; }
+  body:not(.admin-body) .header-actions button,
+  body:not(.admin-body) .auth-area button { min-width: 36px; min-height: 36px; padding: 7px 9px !important; font-size: 12px !important; }
+  body:not(.admin-body) .header-fav-btn,
+  body:not(.admin-body) .theme-toggle { display: none !important; }
+  body:not(.admin-body) .live-ticker { min-height: 30px; font-size: 10px !important; }
+  body:not(.admin-body) .hero-section { padding: 26px 18px !important; }
+  body:not(.admin-body) .hero-section h1 { font-size: clamp(2.15rem, 10vw, 2.8rem) !important; }
+  body:not(.admin-body) .hero-section > p { font-size: 14px !important; }
+  body:not(.admin-body) .hero-cta { flex-wrap: wrap; }
+  body:not(.admin-body) .page-container,
+  body:not(.admin-body) .contact-container,
+  body:not(.admin-body) .claims-page,
+  body:not(.admin-body) .catalog-page,
+  body:not(.admin-body) .offers-page,
+  body:not(.admin-body) .page-wrap { width: min(100% - 28px, 1180px); padding: 22px 0 42px; }
+  body:not(.admin-body) .categories-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; gap: 10px !important; }
+  body:not(.admin-body) .category-card { min-height: 145px; padding: 14px !important; }
+  body:not(.admin-body) .category-icon { width: 36px; height: 36px; margin-bottom: 10px !important; font-size: 18px !important; }
+  body:not(.admin-body) .category-card h3 { font-size: 14px; }
+  body:not(.admin-body) #offersGrid { grid-template-columns: 1fr !important; gap: 12px !important; }
+  body:not(.admin-body) .contact-grid { grid-template-columns: 1fr !important; gap: 10px !important; }
+  body:not(.admin-body) .contact-card { min-height: 0; padding: 16px !important; }
+  body:not(.admin-body) .contact-form,
+  body:not(.admin-body) #claimsForm { padding: 16px !important; border-radius: 12px !important; }
+  body:not(.admin-body) .contact-form .form-grid,
+  body:not(.admin-body) #claimsForm { grid-template-columns: 1fr !important; }
+  body:not(.admin-body) #claimsForm .form-group,
+  body:not(.admin-body) #claimsForm > button { grid-column: 1; }
+  body:not(.admin-body) .contact-form input,
+  body:not(.admin-body) .contact-form select,
+  body:not(.admin-body) .contact-form textarea,
+  body:not(.admin-body) #claimsForm input,
+  body:not(.admin-body) #claimsForm select,
+  body:not(.admin-body) #claimsForm textarea { font-size: 16px; }
+  body:not(.admin-body) #chatToggle { display: none !important; }
+  .admin-body .admin-content { padding: 14px 12px 36px !important; }
+  .admin-body .admin-page-head { align-items: flex-start; }
+  .admin-body .admin-topbar { min-height: 58px; }
+}
+@media (max-width: 380px) {
+  body:not(.admin-body) .categories-grid { grid-template-columns: 1fr !important; }
+  body:not(.admin-body) .header-actions .auth-area { max-width: 92px; }
+  body:not(.admin-body) .auth-area button { max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:not(.admin-body) *, .admin-body * { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

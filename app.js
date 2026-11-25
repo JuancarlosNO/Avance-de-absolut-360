@@ -159,6 +159,26 @@ function igvAmount(n) { return Number(n) * IGV_RATE; }
 
 
 
+
+/* Progress bar día 8-10 */
+(function absProgressBar() {
+  try {
+    const bar = document.createElement('div');
+    bar.className = 'abs-progress';
+    bar.id = 'absProgress';
+    document.documentElement.appendChild(bar);
+    requestAnimationFrame(() => { bar.style.width = '40%'; });
+    window.addEventListener('DOMContentLoaded', () => {
+      bar.style.width = '85%';
+    });
+    window.addEventListener('load', () => {
+      bar.style.width = '100%';
+      bar.classList.add('done');
+      setTimeout(() => bar.remove(), 600);
+    });
+  } catch (_) {}
+})();
+
 function getProduct(id) { return products.find(p => p.id === Number(id)); }
 function getCartTotal() {
   return cart.reduce((sum, item) => {
@@ -257,11 +277,11 @@ function updateCompareBar() {
     <div class="compare-items">
       ${compareList.map(id => {
         const p = getProduct(id);
-        return p ? `<div class="compare-chip"><img src="${p.image}"><span>${p.name.slice(0,18)}...</span><button onclick="toggleCompare(${id})">×</button></div>` : '';
+        return p ? `<div class="compare-chip"><img src="${p.image}"><span>${p.name.slice(0,18)}...</span><button data-action="toggleCompare" data-arg="${id}">×</button></div>` : '';
       }).join('')}
     </div>
-    <button class="btn-primary" onclick="openCompareModal()">Comparar (${compareList.length})</button>
-    <button class="btn-ghost" onclick="compareList=[];saveCompare();updateCompareBar()">Limpiar</button>
+    <button class="btn-primary" data-action="openCompareModal">Comparar (${compareList.length})</button>
+    <button class="btn-ghost" data-action="clearCompare">Limpiar</button>
   `;
   bar.classList.add('show');
 }
@@ -306,7 +326,7 @@ function openCompareModal() {
           if (f.key === 'features') return `<tr><td>${f.label}</td>${items.map(p => `<td><ul class="mini-features">${(p.features||[]).slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul></td>`).join('')}</tr>`;
           return `<tr><td>${f.label}</td>${items.map(p => `<td>${p[f.key] ?? '-'}</td>`).join('')}</tr>`;
         }).join('')}
-        <tr><td></td>${items.map(p => `<td><button class="btn-primary btn-sm" onclick="addToCart(${p.id});closeModal(document.getElementById('compareModal'))">Agregar</button></td>`).join('')}</tr>
+        <tr><td></td>${items.map(p => `<td><button class="btn-primary btn-sm" data-action="addToCartCloseCompare" data-arg="${p.id}">Agregar</button></td>`).join('')}</tr>
       </tbody>
     </table>`;
   openModal(modal);
@@ -315,41 +335,82 @@ function openCompareModal() {
 // ============================================
 // RENDER PRODUCTOS
 // ============================================
+function showProductSkeletons(containerId = 'productsGrid', n = 6) {
+  const target = document.getElementById(containerId);
+  if (!target) return;
+  target.innerHTML = Array.from({ length: n }, () => `
+    <article class="product-card abs-card abs-skeleton" aria-hidden="true">
+      <div class="sk-img"></div>
+      <div class="product-info">
+        <div class="sk-line sk-w40"></div>
+        <div class="sk-line sk-w90"></div>
+        <div class="sk-line sk-w60"></div>
+        <div class="sk-btn"></div>
+      </div>
+    </article>`).join('');
+}
+window.showProductSkeletons = showProductSkeletons;
+
 function renderProducts(list, containerId = 'productsGrid') {
   const target = document.getElementById(containerId);
   if (!target) return;
   if (!list || list.length === 0) {
-    target.innerHTML = `<div class="empty-state"><p style="font-size:64px">🔍</p><p>No encontramos productos</p></div>`;
+    target.innerHTML = `<div class="empty-state abs-empty">
+      <div class="abs-empty-icon">🔍</div>
+      <h3>No encontramos productos</h3>
+      <p>Prueba otra categoría o limpia los filtros</p>
+      <button type="button" class="btn-secondary" data-action="resetProductFilters">Ver todos</button>
+    </div>`;
     return;
   }
   target.innerHTML = list.map((p, i) => {
-    const shortName = p.name.length > 48 ? p.name.slice(0, 46) + '…' : p.name;
+    const shortName = p.name.length > 52 ? p.name.slice(0, 50) + '…' : p.name;
+    const rating = Number(p.rating) || 0;
+    const stars = '★'.repeat(Math.round(rating)) + '☆'.repeat(5 - Math.round(rating));
+    const available = p.inStock !== false && Number(p.stock) > 0;
+    const offerBadge = p.offer ? '<span class="badge-offer abs-badge-offer">OFERTA</span>' : '';
+    const newBadge = p.isNew ? '<span class="badge-new abs-badge-new">NUEVO</span>' : '';
+    const stockBadge = !available
+      ? '<span class="badge-stock">AGOTADO</span>'
+      : (Number(p.stock) <= 5 ? `<span class="badge-low-stock">Quedan ${p.stock}</span>` : '');
+    const waText = encodeURIComponent('Hola Absolut 360, quiero consultar por: ' + (p.name || '') + ' — S/ ' + Number(p.price || 0).toFixed(2));
     return `
-    <article class="product-card abs-card ${!p.inStock || p.stock <= 0 ? 'out-of-stock' : ''}" style="animation-delay:${i * 0.04}s">
-      <div class="product-image" onclick="openQuickView(${p.id})">
-        <img src="${p.image || DEFAULT_IMAGE}" alt="${p.name}" loading="lazy" onerror="this.src='${DEFAULT_IMAGE}'">
-        ${!p.inStock || p.stock <= 0 ? '<span class="badge-stock">AGOTADO</span>' : ''}
+    <article class="product-card abs-card ${!available ? 'out-of-stock' : ''} ${p.offer ? 'on-offer' : ''}" style="animation-delay:${Math.min(i, 12) * 0.04}s">
+      <div class="product-image" data-action="openQuickView" data-arg="${p.id}" role="button" tabindex="0" aria-label="Ver ${String(p.name).replace(/"/g, '')}">
+        <img src="${p.image || DEFAULT_IMAGE}" alt="${String(p.name).replace(/"/g, '&quot;')}" loading="lazy" decoding="async" width="400" height="400" onerror="this.src='${DEFAULT_IMAGE}'">
+        ${offerBadge}${newBadge}${stockBadge}
+        <span class="quick-view-hint">Ver detalle</span>
       </div>
       <div class="product-info">
-        <span class="product-category">${p.category}</span>
-        <h3 class="product-name" onclick="openQuickView(${p.id})" title="${p.name}">${shortName}</h3>
+        <div class="product-meta-row">
+          <span class="product-category">${p.category || ''}</span>
+          ${rating ? `<span class="product-rating" title="${rating}/5">${stars} <small>(${p.reviews || 0})</small></span>` : ''}
+        </div>
+        <h3 class="product-name" data-action="openQuickView" data-arg="${p.id}" title="${String(p.name).replace(/"/g, '&quot;')}">${shortName}</h3>
         ${p.tag ? `<span class="product-tag">${p.tag}</span>` : ''}
         <div class="price-row dual-price">
-          <span class="price">${formatPriceHTML(p.price)}</span>
-          ${p.oldPrice ? `<span class="old-price">${formatPricePen(p.oldPrice)}</span>` : ''}
+          <span class="price">${typeof formatPriceHTML === 'function' ? formatPriceHTML(p.price) : ('S/ ' + Number(p.price).toFixed(2))}</span>
+          ${p.oldPrice ? `<span class="old-price">${typeof formatPricePen === 'function' ? formatPricePen(p.oldPrice) : p.oldPrice}</span>` : ''}
         </div>
         <div class="product-cta-row">
-          <button type="button" class="btn-add-cart abs-add" ${!p.inStock || p.stock <= 0 ? 'disabled' : ''} onclick="event.stopPropagation();if(typeof addToCart==='function'&&addToCart(${p.id})!==false){if(typeof renderCart==='function')renderCart();if(typeof openCartModal==='function')openCartModal();else{const m=document.getElementById('cartModal');if(m){m.classList.add('show');m.style.display='flex';}}}"
->
-            ${p.inStock && p.stock > 0 ? 'Agregar al carrito' : 'AGOTADO'}
+          <button type="button" class="btn-add-cart abs-add" ${!available ? 'disabled' : ''} data-action="addToCartOpen" data-arg="${p.id}" data-stop="1">
+            ${available ? 'Agregar al carrito' : 'AGOTADO'}
           </button>
-          <a class="btn-wa-card" href="https://wa.me/51901345791?text=${encodeURIComponent('Hola Absolut 360, quiero consultar por: ' + (p.name||'') + ' — S/ ' + Number(p.price||0).toFixed(2))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Consultar WhatsApp" aria-label="WhatsApp">💬</a>
+          <a class="btn-wa-card" href="https://wa.me/51901345791?text=${waText}" target="_blank" rel="noopener noreferrer" data-action="stopPropagation" title="Consultar WhatsApp" aria-label="WhatsApp">💬</a>
         </div>
-        <button type="button" class="btn-card-secondary" data-quote-product="${p.id}" onclick="event.preventDefault();event.stopPropagation();if(typeof openQuoteModal==='function')openQuoteModal(${p.id});else alert('Cargando...');">Solicitar cotización</button>
+        <button type="button" class="btn-card-secondary" data-quote-product="${p.id}" data-action="openQuoteModal" data-arg="${p.id}" data-stop="1">Solicitar cotización</button>
       </div>
     </article>`;
   }).join('');
+  try {
+    target.querySelectorAll('.product-image').forEach(el => {
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+      });
+    });
+  } catch (_) {}
 }
+
 
 // ============================================
 // MODAL DETALLE
@@ -416,7 +477,7 @@ function openQuickView(productId) {
   set('detailPrice', '');
   const priceEl = document.getElementById('detailPrice');
   if (priceEl) {
-    priceEl.innerHTML = formatPriceHTML(product.price) + ' <small style="opacity:.7">c/u</small>';
+    priceEl.innerHTML = formatPriceHTML(product.price) + ' <small class="u-eda6c30d">c/u</small>';
   }
 
   const oldPriceEl = document.getElementById('detailOldPrice');
@@ -532,7 +593,7 @@ function openQuickView(productId) {
   if (featuresList) {
     featuresList.innerHTML = (product.features && product.features.length)
       ? product.features.map(f => `<li>✓ ${f}</li>`).join('')
-      : '<li style="color:var(--color-text-secondary);font-style:italic">Sin características</li>';
+      : '<li class="u-a888f0f8">Sin características</li>';
   }
 
   const skuEl = document.getElementById('detailSku');
@@ -577,9 +638,9 @@ function openQuickView(productId) {
   if (absActions) {
     absActions.innerHTML = `
       <div class="abs-sec-btns">
-        <button type="button" class="abs-sec" onclick="toggleFavorite(${product.id})">GUARDAR EN DESEOS</button>
-        <button type="button" class="abs-sec" onclick="toggleCompare(${product.id})">COMPARAR</button>
-        <button type="button" class="abs-sec" onclick="navigator.clipboard.writeText(location.href);showToast('Link copiado')">COPIAR LINK</button>
+        <button type="button" class="abs-sec" data-action="toggleFavorite" data-arg="${product.id}">GUARDAR EN DESEOS</button>
+        <button type="button" class="abs-sec" data-action="toggleCompare" data-arg="${product.id}">COMPARAR</button>
+        <button type="button" class="abs-sec" data-action="copyPageLink">COPIAR LINK</button>
       </div>
     `;
   }
@@ -592,12 +653,12 @@ function openQuickView(productId) {
   }
   if (absBuy) {
     absBuy.innerHTML = `
-      <button type="button" class="btn-block abs-buy-now" ${product.stock <= 0 ? 'disabled' : ''} onclick="(function(){const q=+document.getElementById('qtyInput')?.value||1;if(addToCart(${product.id},q)!==false){closeModal(document.getElementById('productDetailModal'));renderCart();openModal(document.getElementById('cartModal'));}})()">COMPRAR AHORA</button>
+      <button type="button" class="btn-block abs-buy-now" ${product.stock <= 0 ? 'disabled' : ''} data-action="addToCartFromDetail" data-arg="${product.id}">COMPRAR AHORA</button>
       <p class="abs-buy-hint">Comprar ahora · te lleva al carrito para pagar con Yape / Plin / tarjeta.</p>
       <div class="abs-extra-btns">
-        <a class="abs-wa" href="https://wa.me/51901345791?text=${encodeURIComponent('Hola Absolut 360, quiero consultar por: ' + (product.name||'') + ' — S/ ' + Number(product.price||0).toFixed(2))}" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none">CONSULTAR POR WHATSAPP</a>
-        <button type="button" class="abs-quote-btn" onclick="event.preventDefault();if(typeof openQuoteModal==='function')openQuoteModal(${product.id});">SOLICITAR COTIZACIÓN</button>
-        <button type="button" class="abs-continue" onclick="closeModal(document.getElementById('productDetailModal'))">SEGUIR COMPRANDO</button>
+        <a class="abs-wa" href="https://wa.me/51901345791?text=${encodeURIComponent('Hola Absolut 360, quiero consultar por: ' + (product.name||'') + ' — S/ ' + Number(product.price||0).toFixed(2))}" target="_blank" rel="noopener noreferrer" class="u-420fe5de">CONSULTAR POR WHATSAPP</a>
+        <button type="button" class="abs-quote-btn" data-action="openQuoteModal" data-arg="${product.id}">SOLICITAR COTIZACIÓN</button>
+        <button type="button" class="abs-continue" data-action="closeModalById" data-arg="productDetailModal">SEGUIR COMPRANDO</button>
       </div>
     `;
   }
@@ -614,11 +675,11 @@ function openQuickView(productId) {
     const related = products.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4);
     relatedGrid.innerHTML = related.length
       ? related.map(p => `
-          <div class="related-card" onclick="openQuickView(${p.id})">
+          <div class="related-card" data-action="openQuickView" data-arg="${p.id}">
             <img src="${p.image || DEFAULT_IMAGE}" alt="${p.name}">
             <div class="related-info"><h5>${p.name}</h5><span class="related-price">${formatPrice(p.price)}</span></div>
           </div>`).join('')
-      : '<p style="text-align:center;color:var(--color-text-secondary);padding:20px">No hay relacionados</p>';
+      : '<p class="u-017018ce">No hay relacionados</p>';
   }
 
   if (typeof switchTab === 'function') switchTab('description');
@@ -800,9 +861,9 @@ function renderClientDashboard() {
           </div>
         </div>
         <div class="loyalty-actions">
-          <button class="btn-secondary btn-sm" onclick="switchClientTab('loyalty')">📱 Tarjeta LoyiCard</button>
-          <button class="btn-primary btn-sm" onclick="openLoyiCardRegister()">Obtener Wallet</button>
-          <button class="btn-primary btn-sm" onclick="closeModal(document.getElementById('clientDashboard'));setTimeout(()=>{document.getElementById('cartFloating')?.click()||document.getElementById('cartBtn')?.click()},200)" ${points < 100 ? 'disabled' : ''}>Canjear puntos en carrito</button>
+          <button class="btn-secondary btn-sm" data-action="switchClientTab" data-arg="loyalty">📱 Tarjeta LoyiCard</button>
+          <button class="btn-primary btn-sm" data-action="openLoyiCardRegister">Obtener Wallet</button>
+          <button class="btn-primary btn-sm" data-action="closeClientOpenCart" ${points < 100 ? 'disabled' : ''}>Canjear puntos en carrito</button>
         </div>
       </div>
 
@@ -816,14 +877,14 @@ function renderClientDashboard() {
                 <div><strong>${o.id}</strong><br><small>${new Date(o.date).toLocaleDateString('es')}</small></div>
                 <div class="cd-order-total">${formatPrice(o.total)}</div>
               </div>`).join('')}
-          ${myOrders.length > 0 ? '<button class="btn-secondary btn-sm" onclick="switchClientTab(\'orders\')" style="margin-top:12px">Ver todos</button>' : ''}
+          ${myOrders.length > 0 ? '<button class="btn-secondary btn-sm" data-action="switchClientTab" data-arg="orders" class="u-002535c2">Ver todos</button>' : ''}
         </div>
         <div class="cd-card">
           <h4>❤️ Favoritos</h4>
           ${favProducts.length === 0
             ? '<p class="cd-empty">No tienes favoritos aún</p>'
             : `<div class="cd-mini-grid">${favProducts.slice(0, 4).map(p => `
-              <div class="cd-mini-product" onclick="openQuickView(${p.id});closeModal(document.getElementById('clientDashboard'))">
+              <div class="cd-mini-product" data-action="openQuickViewCloseClient" data-arg="${p.id}">
                 <img src="${p.image}" alt="${p.name}">
                 <span>${p.name.slice(0, 20)}</span>
               </div>`).join('')}</div>`}
@@ -846,17 +907,17 @@ function renderClientDashboard() {
             ? '<p class="cd-empty">Explora la tienda para recibir recomendaciones personalizadas</p>'
             : recs.map(p => `
               <article class="product-card">
-                <div class="product-image" onclick="openQuickView(${p.id});closeModal(document.getElementById('clientDashboard'))">
+                <div class="product-image" data-action="openQuickViewCloseClient" data-arg="${p.id}">
                   <img src="${p.image || DEFAULT_IMAGE}" alt="${p.name}">
                   ${p.offer ? '<span class="badge-offer">OFERTA</span>' : ''}
                 </div>
                 <div class="product-info">
                   <span class="product-category">${p.category}</span>
-                  <h3 class="product-name" style="font-size:14px">${p.name}</h3>
+                  <h3 class="product-name" class="u-0cf08eb5">${p.name}</h3>
                   <div class="rating"><span class="stars">${'★'.repeat(Math.round(p.rating || 0))}${'☆'.repeat(5 - Math.round(p.rating || 0))}</span></div>
-                  <div class="price-row"><span class="price" style="font-size:18px">${formatPrice(p.price)}</span></div>
+                  <div class="price-row"><span class="price" class="u-bf83cf1c">${formatPrice(p.price)}</span></div>
                   <div class="product-actions">
-                    <button class="btn-add-cart" onclick="addToCart(${p.id})" ${!p.inStock ? 'disabled' : ''}>🛒 Agregar</button>
+                    <button class="btn-add-cart" data-action="addToCart" data-arg="${p.id}" ${!p.inStock ? 'disabled' : ''}>🛒 Agregar</button>
                   </div>
                 </div>
               </article>`).join('')}
@@ -878,10 +939,10 @@ function renderClientDashboard() {
     ).join('');
 
     body.innerHTML = `
-      <h3 style="margin-bottom:6px">📱 Tarjeta digital (LoyiCard)</h3>
-      <p style="color:var(--color-text-secondary);margin-bottom:16px;font-size:13px">
+      <h3 class="u-2937bfc9">📱 Tarjeta digital (LoyiCard)</h3>
+      <p class="u-218db885">
         Guarda tu tarjeta en el <strong>Wallet del móvil</strong> (Apple / Google). Sin apps extra.
-        ${alreadyJoined ? '<span style="color:var(--color-success);font-weight:600"> · Ya abriste el alta</span>' : ''}
+        ${alreadyJoined ? '<span class="u-afd76d03"> · Ya abriste el alta</span>' : ''}
       </p>
 
       <!-- CTA alta LoyiCard Nivel A -->
@@ -896,8 +957,8 @@ function renderClientDashboard() {
               onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=140x140&data='+encodeURIComponent('${getLoyiCardRegisterUrl()}')">
           </a>
           <div class="loyicard-cta-btns">
-            <button type="button" class="btn-primary" onclick="openLoyiCardRegister()">📱 Obtener tarjeta / Wallet</button>
-            <a class="btn-secondary" href="${getLoyiCardRegisterUrl()}" target="_blank" rel="noopener noreferrer" style="text-align:center;text-decoration:none;display:inline-block;padding:10px 14px;border-radius:10px">Abrir enlace LoyiCard</a>
+            <button type="button" class="btn-primary" data-action="openLoyiCardRegister">📱 Obtener tarjeta / Wallet</button>
+            <a class="btn-secondary" href="${getLoyiCardRegisterUrl()}" target="_blank" rel="noopener noreferrer" class="u-1b5df07a">Abrir enlace LoyiCard</a>
           </div>
         </div>
       </div>
@@ -967,7 +1028,7 @@ function renderClientDashboard() {
                 <div class="loyicard-foot-info">
                   <span>Desde ${memberSince}</span>
                   <span>${level.discount > 0 ? Math.round(level.discount * 100) + '% dto. nivel' : 'Suma puntos'}</span>
-                  <button type="button" class="btn-secondary btn-sm loyicard-save-btn" onclick="openLoyiCardRegister()">
+                  <button type="button" class="btn-secondary btn-sm loyicard-save-btn" data-action="openLoyiCardRegister">
                     Añadir al Wallet
                   </button>
                 </div>
@@ -986,16 +1047,16 @@ function renderClientDashboard() {
             <li>🏆 Niveles Bronce → Diamante</li>
             <li>📲 QR para activar en el móvil</li>
           </ul>
-          <button type="button" class="btn-primary btn-block" onclick="openLoyiCardRegister()">
+          <button type="button" class="btn-primary btn-block" data-action="openLoyiCardRegister">
             ${alreadyJoined ? '✅ Abrir / renovar Wallet' : '📱 Obtener mi tarjeta'}
           </button>
-          <a class="btn-secondary btn-block" href="${getLoyiCardRegisterUrl()}" target="_blank" rel="noopener noreferrer" style="text-align:center;margin-top:8px;display:block;text-decoration:none;padding:10px;border-radius:10px">
+          <a class="btn-secondary btn-block" href="${getLoyiCardRegisterUrl()}" target="_blank" rel="noopener noreferrer" class="u-c16f3bca">
             Abrir enlace LoyiCard
           </a>
         </div>
       </div>
 
-      <div class="loyalty-card loyalty-card-lg" style="margin-top:18px">
+      <div class="loyalty-card loyalty-card-lg" class="u-4a909ea7">
         <div class="loyalty-progress-wrap">
           <div class="loyalty-progress-bar"><div class="loyalty-progress-fill" style="width:${progress}%;background:${level.color}"></div></div>
           <div class="loyalty-progress-labels">
@@ -1006,19 +1067,19 @@ function renderClientDashboard() {
         <div class="loyalty-redeem-box">
           <div>
             <strong>Canje disponible</strong>
-            <p style="margin:4px 0 0;font-size:13px;color:var(--color-text-secondary)">
+            <p class="u-dea65d11">
               ${Math.floor(points / LOYALTY.redemptionRate) > 0
                 ? `Puedes canjear hasta $${Math.floor(points / LOYALTY.redemptionRate)} en tu próxima compra`
                 : 'Acumula al menos 100 puntos para canjear $1'}
             </p>
           </div>
-          <button class="btn-primary" onclick="closeModal(document.getElementById('clientDashboard'));setTimeout(()=>{document.getElementById('cartFloating')?.click()||document.getElementById('cartBtn')?.click()},200)" ${points < 100 ? 'disabled' : ''}>
+          <button class="btn-primary" data-action="closeClientOpenCart" ${points < 100 ? 'disabled' : ''}>
             💱 Canjear en carrito
           </button>
         </div>
       </div>
 
-      <h4 style="margin:24px 0 12px">Niveles del programa</h4>
+      <h4 class="u-75ee024b">Niveles del programa</h4>
       <div class="loyalty-levels">
         ${LOYALTY.levels.map(l => `
           <div class="loyalty-level-card ${l.name === level.name ? 'current' : ''}" style="--lvl-color:${l.color}">
@@ -1030,7 +1091,7 @@ function renderClientDashboard() {
           </div>`).join('')}
       </div>
 
-      <div class="cd-card" style="margin-top:20px">
+      <div class="cd-card" class="u-3ae1f62a">
         <h4>Cómo funciona (estilo LoyiCard)</h4>
         <ul class="loyalty-howto">
           <li>📱 <strong>Tarjeta 100% digital</strong> en tu móvil — sin cartón ni apps extra</li>
@@ -1043,9 +1104,9 @@ function renderClientDashboard() {
       </div>`;
   } else if (clientDashTab === 'orders') {
     body.innerHTML = `
-      <h3 style="margin-bottom:16px">📦 Mis Pedidos</h3>
+      <h3 class="u-8e86974b">📦 Mis Pedidos</h3>
       ${myOrders.length === 0
-        ? '<div class="empty-state"><p style="font-size:48px">📭</p><p>No tienes pedidos todavía</p><button class="btn-primary" onclick="closeModal(document.getElementById(\'clientDashboard\'))" style="margin-top:12px">Ir a comprar</button></div>'
+        ? '<div class="empty-state"><p class="u-caf2eddc">📭</p><p>No tienes pedidos todavía</p><button class="btn-primary" data-action="closeModalById" data-arg="clientDashboard" class="u-002535c2">Ir a comprar</button></div>'
         : myOrders.map(o => `
           <div class="cd-order-card">
             <div class="cd-order-header">
@@ -1067,34 +1128,34 @@ function renderClientDashboard() {
               ${o.discount > 0 ? `<span>Descuento: -${formatPrice(o.discount)}</span>` : ''}
               <span class="status-pill ${orderStatusMeta(o.status).class}">${orderStatusMeta(o.status).label}</span>
               <strong>Total: ${formatPrice(o.total)}</strong>
-              <div class="cd-order-actions" style="width:100%;display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-                <a class="btn-secondary btn-sm" target="_blank" rel="noopener" href="${getWhatsAppOrderUrl(o)}" style="text-decoration:none">💬 WhatsApp</a>
-                <a class="btn-ghost btn-sm" href="${getMailtoOrderUrl(o)}" style="text-decoration:none">✉️ Correo</a>
+              <div class="cd-order-actions" class="u-5c2af0fa">
+                <a class="btn-secondary btn-sm" target="_blank" rel="noopener" href="${getWhatsAppOrderUrl(o)}" class="u-116e33d4">💬 WhatsApp</a>
+                <a class="btn-ghost btn-sm" href="${getMailtoOrderUrl(o)}" class="u-116e33d4">✉️ Correo</a>
               </div>
             </div>
           </div>`).join('')}`;
   } else if (clientDashTab === 'favorites') {
     body.innerHTML = `
-      <h3 style="margin-bottom:16px">❤️ Mis Favoritos</h3>
+      <h3 class="u-8e86974b">❤️ Mis Favoritos</h3>
       ${favProducts.length === 0
-        ? '<div class="empty-state"><p style="font-size:48px">🤍</p><p>No tienes favoritos</p></div>'
-        : `<div class="products-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${favProducts.map(p => `
+        ? '<div class="empty-state"><p class="u-caf2eddc">🤍</p><p>No tienes favoritos</p></div>'
+        : `<div class="products-grid" class="u-27eb22c5">${favProducts.map(p => `
           <article class="product-card">
-            <div class="product-image" onclick="openQuickView(${p.id});closeModal(document.getElementById('clientDashboard'))">
+            <div class="product-image" data-action="openQuickViewCloseClient" data-arg="${p.id}">
               <img src="${p.image}" alt="${p.name}">
             </div>
             <div class="product-info">
-              <h3 class="product-name" style="font-size:14px">${p.name}</h3>
-              <div class="price-row"><span class="price" style="font-size:18px">${formatPrice(p.price)}</span></div>
+              <h3 class="product-name" class="u-0cf08eb5">${p.name}</h3>
+              <div class="price-row"><span class="price" class="u-bf83cf1c">${formatPrice(p.price)}</span></div>
               <div class="product-actions">
-                <button class="btn-add-cart" onclick="addToCart(${p.id})" ${!p.inStock ? 'disabled' : ''}>🛒</button>
-                <button class="btn-favorite active" onclick="toggleFavorite(${p.id})">❤️</button>
+                <button class="btn-add-cart" data-action="addToCart" data-arg="${p.id}" ${!p.inStock ? 'disabled' : ''}>🛒</button>
+                <button class="btn-favorite active" data-action="toggleFavorite" data-arg="${p.id}">❤️</button>
               </div>
             </div>
           </article>`).join('')}</div>`}`;
   } else if (clientDashTab === 'profile') {
     body.innerHTML = `
-      <h3 style="margin-bottom:16px">👤 Mi Perfil</h3>
+      <h3 class="u-8e86974b">👤 Mi Perfil</h3>
       <form id="profileForm" class="cd-profile-form">
         <div class="form-grid">
           <div class="form-group">
@@ -1166,7 +1227,10 @@ function renderAdminDashboard() {
   const avgRating = products.length ? (products.reduce((s, p) => s + (p.rating || 0), 0) / products.length).toFixed(1) : 0;
   const totalStock = products.reduce((s, p) => s + (p.stock || 0), 0);
   const totalOrders = orders.length;
-  const revenue = orders.reduce((s, o) => s + o.total, 0);
+  const revenue = orders.filter(o => window.A360SalesAnalytics
+    ? window.A360SalesAnalytics.isPaidOrder(o)
+    : String(o.paymentStatus || o.payment_status || o.status || '').toLowerCase() === 'pagado'
+  ).reduce((sum, order) => sum + (Number(order.total) || 0), 0);
 
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   set('statTotal', total);
@@ -1181,8 +1245,32 @@ function renderAdminDashboard() {
   set('statRevenue', formatPrice(revenue));
   set('statUsers', users.filter(u => u.role === 'client').length);
 
+  // Control del negocio: hoy, top producto, cotizaciones pendientes
+  try {
+    if (window.A360SalesAnalytics && typeof A360SalesAnalytics.buildSalesReport === 'function') {
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      const report = A360SalesAnalytics.buildSalesReport(orders, products, { from: today, to: today, channel: 'all' });
+      const todayRev = (report.dailySales && report.dailySales[0] && report.dailySales[0].revenue) || report.revenue || 0;
+      set('statTodayRevenue', formatPrice(todayRev));
+      const top = (report.bestSellers && report.bestSellers[0]) ? report.bestSellers[0].name : '—';
+      const topEl = document.getElementById('statTopProduct');
+      if (topEl) topEl.textContent = top.length > 22 ? top.slice(0, 20) + '…' : top;
+    } else {
+      set('statTodayRevenue', formatPrice(0));
+    }
+  } catch (_) {
+    set('statTodayRevenue', formatPrice(0));
+  }
+  try {
+    const qlist = (typeof quotes !== 'undefined' && Array.isArray(quotes)) ? quotes
+      : JSON.parse(localStorage.getItem('quotes') || '[]');
+    const pendingQ = qlist.filter(q => String(q.status || 'pendiente').toLowerCase() === 'pendiente').length;
+    set('statPendingQuotes', pendingQ);
+  } catch (_) { set('statPendingQuotes', 0); }
+
   renderCategoryChart();
   renderAdminAlerts();
+  try { if (window.A360SalesAnalytics && A360SalesAnalytics.renderSalesAnalytics) A360SalesAnalytics.renderSalesAnalytics(); } catch (_) {}
 }
 
 function renderCategoryChart() {
@@ -1196,7 +1284,7 @@ function renderCategoryChart() {
   });
   const entries = Object.entries(cats).sort((a, b) => b[1] - a[1]);
   if (!entries.length) {
-    chart.innerHTML = '<p style="color:#94a3b8;font-size:13px;margin:0">Sin productos aún</p>';
+    chart.innerHTML = '<p class="u-a27dc6e5">Sin productos aún</p>';
     return;
   }
   const maxCount = Math.max(...entries.map(e => e[1]), 1);
@@ -1209,7 +1297,7 @@ function renderCategoryChart() {
   }).join('');
 }
 
-/** Ajuste rápido de stock desde la tabla admin */
+/** Ajuste rápido de stock desde la tabla del panel */
 function adminAdjustStock(id, delta) {
   const p = getProduct(id);
   if (!p) return;
@@ -1256,8 +1344,8 @@ function renderAdminTable() {
   if (countEl) countEl.textContent = filtered.length + ' de ' + products.length + ' productos';
 
   tbody.innerHTML = filtered.length === 0
-    ? `<tr><td colspan="7" style="padding:0;border:none">
-        <div class="empty-admin" style="margin:12px">
+    ? `<tr><td colspan="7" class="u-7e124250">
+        <div class="empty-admin" class="u-18d31f48">
           <div class="big">${products.length ? '🔎' : '📦'}</div>
           <h3>${products.length ? 'Sin resultados' : 'Sin productos'}</h3>
           <p>${products.length
@@ -1265,8 +1353,8 @@ function renderAdminTable() {
             : 'Agrega el primer producto al catálogo.'}</p>
           <div class="empty-actions">
             ${products.length
-              ? `<button type="button" class="btn-secondary btn-sm" onclick="document.getElementById('adminSearch').value='';document.getElementById('adminFilterCategory').value='';document.getElementById('adminFilterStock').value='';renderAdminTable();">Limpiar filtros</button>`
-              : `<button type="button" class="btn-primary btn-sm" onclick="document.getElementById('productModal')?.classList.add('show')">+ Nuevo producto</button>`}
+              ? `<button type="button" class="btn-secondary btn-sm" data-action="resetAdminFilters">Limpiar filtros</button>`
+              : `<button type="button" class="btn-primary btn-sm" data-action="showProductModal">+ Nuevo producto</button>`}
           </div>
         </div>
       </td></tr>`
@@ -1277,9 +1365,9 @@ function renderAdminTable() {
         <td><strong>${formatPrice(p.price)}</strong>${p.oldPrice ? `<br><small class="old-price">${formatPrice(p.oldPrice)}</small>` : ''}</td>
         <td>
           <div class="stock-quick">
-            <button type="button" class="stock-btn" onclick="adminAdjustStock(${p.id}, -1)" title="-1">−</button>
+            <button type="button" class="stock-btn" data-action="adminAdjustStock" data-arg="${p.id}" data-arg2="-1" title="-1">−</button>
             <span class="stock-badge ${p.stock > 5 ? 'in-stock' : p.stock > 0 ? 'low-stock' : 'out-of-stock'}">${p.stock}</span>
-            <button type="button" class="stock-btn" onclick="adminAdjustStock(${p.id}, 1)" title="+1">+</button>
+            <button type="button" class="stock-btn" data-action="adminAdjustStock" data-arg="${p.id}" data-arg2="1" title="+1">+</button>
           </div>
         </td>
         <td>⭐ ${p.rating} <small>(${p.reviews})</small></td>
@@ -1289,9 +1377,9 @@ function renderAdminTable() {
           ${p.inStock ? '<span class="mini-badge active">ACTIVO</span>' : '<span class="mini-badge inactive">INACTIVO</span>'}
         </div></td>
         <td><div class="action-btns actions">
-          <button class="btn-icon edit" onclick="editProduct(${p.id})" title="Editar">✏️</button>
-          <button class="btn-icon duplicate" onclick="duplicateProduct(${p.id})" title="Duplicar">📋</button>
-          <button class="btn-icon delete" onclick="deleteProduct(${p.id})" title="Eliminar">🗑️</button>
+          <button class="btn-icon edit" data-action="editProduct" data-arg="${p.id}" title="Editar">✏️</button>
+          <button class="btn-icon duplicate" data-action="duplicateProduct" data-arg="${p.id}" title="Duplicar">📋</button>
+          <button class="btn-icon delete" data-action="deleteProduct" data-arg="${p.id}" title="Eliminar">🗑️</button>
         </div></td>
       </tr>`).join('');
 }
@@ -1688,7 +1776,7 @@ function injectLoyiCardPublicBlock(container) {
       <img src="${qr}" alt="QR tarjeta LoyiCard Absolut 360" width="140" height="140" loading="lazy"
         onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=140x140&data='+encodeURIComponent('${url}')">
     </a>
-    <button type="button" class="btn-primary" onclick="openLoyiCardRegister()">Obtener mi tarjeta digital</button>
+    <button type="button" class="btn-primary" data-action="openLoyiCardRegister">Obtener mi tarjeta digital</button>
   `;
   container.appendChild(div);
 }
@@ -1937,7 +2025,7 @@ function setupGlobalEvents() {
         showToast(`✅ Bienvenido, ${res.user.name}`);
         loginForm.reset();
         if (isAdmin()) {
-          // Día 5: admin se queda en la tienda; puede abrir panel cuando quiera
+          // Día 5: operador puede permanecer en la tienda
           showToast('Eres admin · usa el menú para ir al Panel o seguir en la tienda', 'success');
         } else {
           if (window.LoyiCardClient) {
@@ -1989,7 +2077,7 @@ function setupGlobalEvents() {
     tab.addEventListener('click', () => switchAuthTab(tab.dataset.tab));
   });
 
-  // Legacy admin btn
+  // Legacy panel btn
   const adminBtn = document.getElementById('adminBtn');
   if (adminBtn) {
     adminBtn.addEventListener('click', e => {
@@ -2153,7 +2241,7 @@ document.addEventListener('DOMContentLoaded', () => {
   try { if (typeof restoreSession === 'function') restoreSession(); } catch (_) {}
   try { ensureSingleAdmin(); } catch (_) {}
 
-  // Página admin se inicializa en admin.js
+  // Panel se inicializa en admin.js
   if (document.body.classList.contains('admin-body') || /admin\.html/i.test(location.pathname + location.href)) {
     return;
   }
@@ -2167,6 +2255,7 @@ document.addEventListener('DOMContentLoaded', () => {
   try { initChat(); } catch (_) {}
   try { initStoreSurprise(); } catch (_) {}
   try { if (typeof ensureFloatingWhatsApp === 'function') ensureFloatingWhatsApp(); } catch (_) {}
+  try { document.body.classList.add('page-ready'); } catch (_) {}
 
   const path = (window.location.pathname.split('/').pop() || 'app.html') + '';
   const href = (window.location.href || '').toLowerCase();
@@ -2185,7 +2274,10 @@ document.addEventListener('DOMContentLoaded', () => {
       try { initAbsCategoryChips(); } catch (_) {}
       try { initAbsToolbar(); } catch (_) {}
       if (document.getElementById('productsGrid') && typeof renderProducts === 'function') {
-        renderProducts(typeof getFilteredProducts === 'function' ? getFilteredProducts() : products);
+        try { if (typeof showProductSkeletons === 'function') showProductSkeletons('productsGrid', 6); } catch (_) {}
+        const _list = typeof getFilteredProducts === 'function' ? getFilteredProducts() : products;
+        // pequeño delay visual para el skeleton (UX día 8-10)
+        setTimeout(() => renderProducts(_list), 120);
       }
     }
   } catch (e) {
@@ -2212,8 +2304,25 @@ window.addEventListener('error', function (ev) {
 // ============================================
 // ELEMENTOS NOVEDOSOS DE LA TIENDA
 // ============================================
+
+function injectTrustBadges() {
+  if (document.querySelector('.abs-trust-row')) return;
+  const grid = document.getElementById('productsGrid');
+  if (!grid || !grid.parentElement) return;
+  const row = document.createElement('div');
+  row.className = 'abs-trust-row';
+  row.innerHTML = `
+    <span class="abs-trust-chip">✓ Envíos a todo el Perú</span>
+    <span class="abs-trust-chip">✓ Pago Yape / Plin</span>
+    <span class="abs-trust-chip">✓ Cotización en 24h</span>
+    <span class="abs-trust-chip">✓ LoyiCard puntos</span>
+  `;
+  grid.parentElement.insertBefore(row, grid);
+}
+
 function initStoreSurprise() {
   injectLiveTicker();
+  try { injectTrustBadges(); } catch (_) {}
   injectAuroraHero();
   injectScrollReveal();
   injectMobileFilterToggle();
@@ -2252,29 +2361,15 @@ function injectMobileFilterToggle() {
 }
 
 function injectLiveTicker() {
-  if (document.getElementById('liveTicker')) return;
+  if (document.getElementById('liveTicker') || document.getElementById('promoTicker')) return;
   const header = document.querySelector('.site-header');
   if (!header) return;
-
-  const offers = products.filter(p => p.offer && p.inStock);
-  const msgs = [
-    '✨ Envío gratis en compras +$50',
-    '🎟️ Cupón BIENVENIDO10 → 10% dto.',
-    '🔥 Ofertas del día actualizadas',
-    '🛡️ Garantía de 1 año en productos',
-    '💬 Chat en vivo disponible 24/7'
-  ];
-  if (offers.length) {
-    msgs.unshift(`🔥 ${offers.length} oferta${offers.length > 1 ? 's' : ''} activas ahora`);
-  }
 
   const ticker = document.createElement('div');
   ticker.id = 'liveTicker';
   ticker.className = 'live-ticker';
-  ticker.innerHTML = `
-    <div class="ticker-track">
-      ${[...msgs, ...msgs].map(m => `<span class="ticker-item">${m}</span>`).join('')}
-    </div>`;
+  ticker.setAttribute('aria-label', 'Promoción de bienvenida');
+  ticker.innerHTML = '<div class="ticker-track"><span class="ticker-item">Usa <strong>BIENVENIDO10</strong> para obtener 10% de descuento</span></div>';
   header.insertAdjacentElement('beforebegin', ticker);
 }
 
@@ -2439,7 +2534,7 @@ function initEmailJS() {
     return;
   }
   const s = document.createElement('script');
-  s.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
+  s.src = 'js/vendor/email.min.js';
   s.async = true;
   s.onload = boot;
   document.head.appendChild(s);

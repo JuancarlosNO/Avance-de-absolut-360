@@ -493,6 +493,8 @@ function confirmPayment() {
     total,
     coupon: appliedCoupon,
     paymentMethod: method,
+    channel: 'web',
+    sales_channel: 'web',
     status: 'pagado',
     paymentStatus: 'pagado',
     seenByAdmin: false,
@@ -500,6 +502,11 @@ function confirmPayment() {
   };
   orders.unshift(order);
   saveOrders();
+  try {
+    if (window.A360DbSync && typeof A360DbSync.pushOrder === 'function') {
+      A360DbSync.pushOrder(order);
+    }
+  } catch (_) {}
   try { notifyNewOrder(order); } catch (e) { console.warn(e); }
 
   cart.forEach(item => {

@@ -1,0 +1,105 @@
+/* Estilos migrados desde atributos style= (CSP style-src self) */
+.u-d506f370 { color: var(--color-text-secondary); margin-top: 4px; }
+.u-7002f9ca { margin-bottom: 20px; }
+.u-224b51a7 { display: none; }
+.u-a0e91507 { color: var(--color-text-secondary); }
+.u-7b91dbc3 { display: block; text-align: center; cursor: pointer; margin-top: 8px; }
+.u-cb458930 { display:none; }
+.u-a8129340 { margin-top: 16px; }
+.u-45f8aba1 { margin:0;font-size:18px; }
+.u-9128d964 { padding:18px; }
+.u-fa51d031 { display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px; }
+.u-002535c2 { margin-top:12px; }
+.u-ab966ca7 { font-size:12px;color:#94a3b8;margin-top:10px; }
+.u-553a645f { margin-top:14px; }
+.u-7fa56380 { padding:20px; }
+.u-4c7b292d { margin:0 0 8px; }
+.u-adc56e16 { font-size:13px;color:#94a3b8;margin:0 0 10px; }
+.u-b83a41df { color:#c9a227; }
+.u-40ce17d8 { font-size:13px;margin-bottom:10px; }
+.u-304cd5c4 { gap:8px; }
+.u-6b9c179a { font-size:12px; }
+.u-6d567387 { width:100%; }
+.u-c15bcec8 { display:flex;flex-wrap:wrap;gap:8px;margin-top:10px; }
+.u-ae18a06a { max-width:420px; }
+.u-8e86974b { margin-bottom:16px; }
+.u-c7e23f22 { color: var(--color-text-secondary); margin-bottom: 24px; }
+.u-d200f4dd { margin-top: 48px; text-align: center; }
+.u-dc2cb2da { margin-bottom: 24px; }
+.u-fd6021ac { display: grid; gap: 16px; text-align: left; }
+.u-697fabe6 { background: var(--color-bg); padding: 20px; border-radius: var(--radius); border: 1px solid var(--color-border); cursor: pointer; }
+.u-16738790 { font-weight: 600; margin-bottom: 8px; }
+.u-f4da0808 { color: var(--color-text-secondary); margin-top: 12px; }
+.u-a8f79c3c { background: linear-gradient(135deg, #fef3c7, #fde68a); border-color: #f59e0b; }
+.u-afbbd663 { font-size: 48px; }
+.u-0dcae09a { font-size: 14px; margin-top: 8px; }
+.u-5c5b0cea { padding:20px;border-radius:16px; }
+.u-47c857f6 { margin-top:28px; }
+.u-0c0cca4e { font-size:18px;margin:0 0 12px; }
+.u-961f4e60 { display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:8px;font-size:13px; }
+.u-069ce0a0 { text-align:center;font-size:12px;opacity:.7; }
+.u-466f6219 { padding:18px;border-radius:14px;margin:16px 0;border:1px solid rgba(52,211,153,0.35); }
+.u-5e253c52 { color:#34d399; }
+.u-8f79bd6b { margin:8px 0 0;font-size:14px; }
+.u-fd74113d { margin:6px 0 0;font-size:13px;opacity:.85; }
+.u-d5ca0e16 { display:flex;flex-wrap:wrap;gap:8px;margin-top:12px; }
+.u-a61b0469 { font-size:13px;opacity:.7; }
+.u-06e31b93 { padding:12px 14px;margin-bottom:8px;border-radius:12px; }
+.u-cfb54941 { display:flex;flex-wrap:wrap;gap:8px;align-items:center; }
+.u-bc5b2e34 { font-size:12px;opacity:.75; }
+.u-2d58a12e { font-size:13px;margin-top:6px; }
+.u-b5252815 { font-size:12px;opacity:.7;margin-top:4px; }
+.u-747a392f { display:flex;align-items:center;gap:8px;flex-wrap:wrap; }
+.u-116e33d4 { text-decoration:none; }
+.u-736dfc49 { margin-top:8px;font-size:11px;color:#94a3b8;text-align:right; }
+.u-36eedc12 { display:flex;gap:8px;align-items:center;flex-wrap:wrap; }
+.u-8ba16d70 { color:#64748b;font-size:12px; }
+.u-44b98a59 { font-size:12px;color:#64748b; }
+.u-1188506b { display:flex;gap:12px;align-items:center; }
+.u-d0be6094 { width:48px;height:48px;object-fit:cover;border-radius:8px; }
+.u-67e4d346 { width:48px;height:48px;background:#1e293b;border-radius:8px;display:flex;align-items:center;justify-content:center; }
+.u-3770cf32 { padding:12px 16px;font-size:12px;color:#94a3b8; }
+.u-38288887 { color:#fbbf24; }
+.u-3658bb8f { max-width:460px;padding:22px;background:#0f172a;color:#e2e8f0;border:1px solid rgba(148,163,184,0.2);border-radius:16px; }
+.u-325f7162 { color:#e2e8f0; }
+.u-1f06255c { margin:0 0 6px; }
+.u-01c9fbb7 { background:rgba(201,162,39,0.12);border:1px solid rgba(201,162,39,0.35);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:12px;line-height:1.45; }
+.u-f0a08b5f { color:#e8c547; }
+.u-73f03650 { color:#f1f5f9;font-size:13px; }
+.u-6be6b76b { margin-top:6px;color:#94a3b8; }
+.u-15f0c2e8 { color:#cbd5e1; }
+.u-a7409f75 { margin-bottom:10px; }
+.u-525124ee { display:block;font-size:12px;margin-bottom:4px; }
+.u-23ff736e { width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff; }
+.u-9e3c4ccb { margin-top:6px; }
+.u-a18ac805 { margin-top:4px; }
+.u-eda6c30d { opacity:.7; }
+.u-a888f0f8 { color:var(--color-text-secondary);font-style:italic; }
+.u-420fe5de { display:block;text-align:center;text-decoration:none; }
+.u-017018ce { text-align:center;color:var(--color-text-secondary);padding:20px; }
+.u-0cf08eb5 { font-size:14px; }
+.u-bf83cf1c { font-size:18px; }
+.u-2937bfc9 { margin-bottom:6px; }
+.u-218db885 { color:var(--color-text-secondary);margin-bottom:16px;font-size:13px; }
+.u-afd76d03 { color:var(--color-success);font-weight:600; }
+.u-1b5df07a { text-align:center;text-decoration:none;display:inline-block;padding:10px 14px;border-radius:10px; }
+.u-c16f3bca { text-align:center;margin-top:8px;display:block;text-decoration:none;padding:10px;border-radius:10px; }
+.u-4a909ea7 { margin-top:18px; }
+.u-dea65d11 { margin:4px 0 0;font-size:13px;color:var(--color-text-secondary); }
+.u-75ee024b { margin:24px 0 12px; }
+.u-3ae1f62a { margin-top:20px; }
+.u-caf2eddc { font-size:48px; }
+.u-5c2af0fa { width:100%;display:flex;gap:8px;margin-top:8px;flex-wrap:wrap; }
+.u-27eb22c5 { grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); }
+.u-a27dc6e5 { color:#94a3b8;font-size:13px;margin:0; }
+.u-7e124250 { padding:0;border:none; }
+.u-18d31f48 { margin:12px; }
+.u-01ee4d52 { text-align:center;padding:80px 20px;color:var(--color-text-secondary); }
+.u-947fc58d { font-size:40px;margin-bottom:16px; }
+.u-1449f347 { font-size:18px;font-weight:600; }
+.u-2c7bd650 { font-size:14px;margin-top:8px; }
+.u-ecb6ce1a { text-align:center;color:#94a3b8;padding:40px 0; }
+.u-be407db9 { text-align:center;padding:60px 20px;color:var(--color-text-secondary); }
+.u-ff03dd63 { font-size:32px;margin-bottom:12px; }
+.u-06111662 { font-size:16px;font-weight:600;margin-bottom:4px; }
+.u-e6d26e86 { width:100%;height:100%;object-fit:cover;border-radius:8px; }

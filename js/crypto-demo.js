@@ -3,10 +3,9 @@
  * Hash de contraseñas (demo) + tokens de cotización seguros.
  * Cargar DESPUÉS de security.js y ANTES de config.js / state.js.
  *
- * ⚠️ DEMO: el hashing ocurre en el navegador (SHA-256 + salt) solo para
- * NO guardar contraseñas en texto plano en localStorage. Esto reduce el riesgo
- * de que se vean las claves, pero NO sustituye a un backend real con
- * bcrypt / scrypt / argon2 (que es lo recomendado en producción).
+ * DEMO: hashing en el navegador (SHA-256 + salt) para no persistir
+ * credenciales en claro en localStorage. En producción usar KDF de servidor
+ * (bcrypt / scrypt / argon2).
  */
 (function (global) {
   'use strict';

@@ -3,12 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+  <meta name="description" content="Absolut 360 — Agencia de publicidad y merchandising. Tarjetas NFC, packs networking, regalos corporativos y LoyiCard. Cotiza online.">
+  <meta name="theme-color" content="#6d28d9">
+  <meta name="author" content="Absolut 360">
+  <meta property="og:title" content="Absolut 360 | Productos & Merchandising">
+  <meta property="og:description" content="Tarjetas NFC, packs networking y merchandising premium. Cotiza y compra online.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="images/logo-absolut360.png">
+  <link rel="icon" href="images/logo-absolut360.png" type="image/png">
+
   <meta name="theme-color" content="#c9a227">
   <title>Libro de reclamaciones | Absolut 360</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/redesign.css">
+  <link rel="stylesheet" href="css/site-wide-polish.css">
+  <link rel="stylesheet" href="css/inline-extract.css">
 </head>
 <body>
   <div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
@@ -44,14 +54,14 @@
     <p class="claims-note">
       Conforme a la normativa peruana de protección al consumidor, puedes registrar aquí tu queja o reclamo.
       Absolut 360 responderá a la brevedad por el medio que indiques. Este formulario también puede enviarse
-      por WhatsApp o correo a <strong>comercial@absolut360.com</strong>.
+      por WhatsApp o correo a <strong>comercial@absolut-360.com</strong>.
     </p>
 
-    <form id="claimsForm" class="claims-form panel glass" style="padding:20px;border-radius:16px">
+    <form id="claimsForm" class="claims-form panel glass u-5c5b0cea">
       <div class="form-group">
         <label>Tipo *</label>
         <select id="claimType" required>
-          <option value="reclamo">Reclamo (disconformidad con producto/servicio)</option>
+          <option value="reclamo">Reclamo (producto o servicio)</option>
           <option value="queja">Queja (malestar o descontento)</option>
         </select>
       </div>
@@ -83,23 +93,33 @@
         <label>Pedido concreto</label>
         <textarea id="claimRequest" rows="2" maxlength="500" placeholder="Ej: reembolso, cambio, disculpas, etc."></textarea>
       </div>
-      <button type="submit" class="btn-primary" style="width:100%">Enviar reclamación</button>
+      <button type="submit" class="btn-primary u-6d567387">Enviar reclamación</button>
     </form>
+
+    <div id="claimSuccess" class="claim-success u-cb458930"></div>
+
+    <section class="my-claims-wrap u-47c857f6">
+      <h2 class="u-0c0cca4e">Tus reclamaciones en este dispositivo</h2>
+      <div id="myClaims"></div>
+    </section>
   </main>
 
   <footer class="site-footer">
-    <div class="footer-links" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:8px;font-size:13px">
+    <div class="footer-links u-961f4e60">
       <a href="app.html">Inicio</a>
       <a href="catalogo.html">Catálogo</a>
       <a href="contacto.html">Contacto</a>
       <a href="reclamaciones.html">Libro de reclamaciones</a>
     </div>
-    <p style="text-align:center;font-size:12px;opacity:.7">© Absolut 360 — Agencia NFC & Merchandising</p>
+    <p class="u-069ce0a0">© Absolut 360 — Agencia NFC & Merchandising</p>
   </footer>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="js/vendor/email.min.js"></script>
   <script src="security.js"></script>
+  <script src="js/ui-actions.js"></script>
   <script src="js/crypto-demo.js"></script>
   <script src="config.js"></script>
+  <script src="js/db-api.js"></script>
+  <script src="js/db-sync.js"></script>
   <script src="js/state.js"></script>
   <script src="js/quotes-email.js"></script>
   <script src="js/auth.js"></script>
@@ -107,70 +127,9 @@
   <script src="loyicard-client.js"></script>
   <script src="app.js"></script>
 
-<script>
-    document.getElementById('claimsForm')?.addEventListener('submit', function (e) {
-      e.preventDefault();
-      const nameEl = document.getElementById('claimName');
-      const emailEl = document.getElementById('claimEmail');
-      const phoneEl = document.getElementById('claimPhone');
-      const detailEl = document.getElementById('claimDetail');
-      if (typeof Validators !== 'undefined') {
-        if (typeof clearFormErrors === 'function') clearFormErrors(e.target);
-        const vn = Validators.name(nameEl.value);
-        const ve = Validators.email(emailEl.value);
-        const vt = Validators.phonePE(phoneEl.value);
-        const vd = Validators.text(detailEl.value, { required: true, min: 15, max: 1500, label: 'Detalle' });
-        let bad = false;
-        if (!vn.ok) { showFieldError(nameEl, vn.msg); bad = true; }
-        if (!ve.ok) { showFieldError(emailEl, ve.msg); bad = true; }
-        if (!vt.ok) { showFieldError(phoneEl, vt.msg); bad = true; }
-        if (!vd.ok) { showFieldError(detailEl, vd.msg); bad = true; }
-        if (bad) { if (typeof showToast === 'function') showToast('Revisa los campos', 'warning'); return; }
-      }
-      const data = {
-        type: document.getElementById('claimType').value,
-        name: nameEl.value.trim(),
-        doc: document.getElementById('claimDoc').value.trim(),
-        email: emailEl.value.trim(),
-        phone: phoneEl.value.trim(),
-        order: document.getElementById('claimOrder').value.trim(),
-        detail: detailEl.value.trim(),
-        request: document.getElementById('claimRequest').value.trim()
-      };
-      const claims = JSON.parse(localStorage.getItem('claims') || '[]');
-      const entry = { id: 'REC-' + Date.now().toString(36).toUpperCase(), ...data, date: new Date().toISOString(), seenByAdmin: false };
-      claims.unshift(entry);
-      localStorage.setItem('claims', JSON.stringify(claims));
+<script src="js/reclamaciones-page.js"></script>
 
-      const body = [
-        'Reclamación ' + entry.id,
-        'Tipo: ' + data.type,
-        'Nombre: ' + data.name,
-        'Doc: ' + (data.doc || '—'),
-        'Email: ' + data.email,
-        'Tel: ' + data.phone,
-        'Pedido: ' + (data.order || '—'),
-        '',
-        'Detalle:',
-        data.detail,
-        '',
-        'Pedido del consumidor:',
-        data.request || '—'
-      ].join('\\n');
-
-      const phone = (typeof STORE_CONTACT !== 'undefined' ? STORE_CONTACT.whatsapp : '51901345791').replace(/\\D/g, '');
-      const email = (typeof STORE_CONTACT !== 'undefined' ? STORE_CONTACT.email : 'comercial@absolut360.com');
-      if (typeof showToast === 'function') showToast('Reclamación registrada: ' + entry.id, 'success');
-      window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(body), '_blank');
-      // mailto backup
-      setTimeout(() => {
-        window.location.href = 'mailto:' + email + '?subject=' + encodeURIComponent('Reclamación ' + entry.id) + '&body=' + encodeURIComponent(body);
-      }, 600);
-      e.target.reset();
-    });
-  </script>
-
-  <!-- WhatsApp flotante (enlace directo, no depende de JS) -->
+  
   <a id="floatingWhatsApp" class="floating-whatsapp" href="https://wa.me/51901345791?text=Hola%20Absolut%20360%2C%20quiero%20consultar%20sobre%20productos." target="_blank" rel="noopener noreferrer" aria-label="Consultar por WhatsApp" title="WhatsApp · +51 901 345 791">
     <span class="wa-pulse" aria-hidden="true"></span>
     <span class="wa-icon" aria-hidden="true">

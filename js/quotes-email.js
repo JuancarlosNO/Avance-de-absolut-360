@@ -362,6 +362,11 @@ function createQuoteRequest(data) {
   };
   quotes.unshift(q);
   saveQuotes();
+  try {
+    if (window.A360DbSync && typeof A360DbSync.pushQuote === 'function') {
+      A360DbSync.pushQuote(q);
+    }
+  } catch (_) {}
   return q;
 }
 
@@ -374,7 +379,7 @@ function getQuoteAcceptUrl(q) {
   return clean + '?acceptQuote=' + encodeURIComponent(q.token || q.id);
 }
 
-/** Formalizar cotización desde admin: monto + enviar link al cliente (email/WA) */
+/** Formalizar cotización desde panel: monto + enviar link al cliente */
 function formalizeQuote(id, amount, unitPrice, notes) {
   const q = quotes.find(x => x.id === id);
   if (!q) return null;
@@ -647,7 +652,7 @@ function openQuoteModal(productId) {
       <div class="modal quote-modal-box" style="max-width:440px;width:100%;padding:24px;position:relative;z-index:1">
         <button type="button" class="modal-close" data-quote-close aria-label="Cerrar">&times;</button>
         <h3 style="margin:0 0 6px">📋 Solicitar cotización</h3>
-        <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 14px">Te respondemos por WhatsApp o correo a <strong>comercial@absolut360.com</strong></p>
+        <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 14px">Te respondemos por WhatsApp o correo a <strong>comercial@absolut-360.com</strong></p>
         <form id="quoteRequestForm" class="quote-form" novalidate>
           <input type="hidden" id="quoteProductId" value="">
           <div class="form-group">

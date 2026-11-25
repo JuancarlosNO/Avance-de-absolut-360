@@ -116,11 +116,11 @@ function logout() {
 function updateAuthUI() {
   const authArea = document.getElementById('authArea');
   if (!authArea) return;
-  // Página admin tiene su propio UI
+  // Panel de gestión tiene su propio UI
   if (document.body.classList.contains('admin-body')) return;
 
   if (isLoggedIn()) {
-    // Día 5: el admin PUEDE ver la tienda (sin redirección forzada)
+    // Día 5: el operador puede ver la tienda
     const roleBadge = isAdmin()
       ? '<span class="role-badge admin">Admin</span>'
       : '<span class="role-badge client">Cliente</span>';
@@ -133,9 +133,9 @@ function updateAuthUI() {
         </button>
         <div class="user-dropdown" id="userDropdown">
           ${isAdmin()
-            ? '<button onclick="openAdminPanel()">📊 Panel Admin</button>'
-            : '<button onclick="openClientDashboard()">👤 Mi Dashboard</button>'}
-          <button onclick="logout()">🚪 Cerrar sesión</button>
+            ? '<button data-action="openAdminPanel">📊 Panel Admin</button>'
+            : '<button data-action="openClientDashboard">👤 Mi Dashboard</button>'}
+          <button data-action="logout">🚪 Cerrar sesión</button>
         </div>
       </div>`;
     const menuBtn = document.getElementById('userMenuBtn');
@@ -182,7 +182,7 @@ function ensureDemoUsers() {
         users.push(structuredClone(du));
       }
     });
-    // Garantizar al menos un admin
+    // Garantizar al menos un operador
     if (!users.some(u => u.role === 'admin')) {
       const adm = structuredClone(defaultUsers.find(u => u.role === 'admin') || defaultUsers[0]);
       users.unshift(adm);

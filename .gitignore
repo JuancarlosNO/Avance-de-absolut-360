@@ -1,0 +1,41 @@
+# Dependencias
+node_modules/
+server/node_modules/
+
+# Base de datos local (se regenera con npm run init-db)
+data/*.db
+data/*.db-journal
+*.db
+*.sqlite
+*.sqlite3
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+config.local.js
+
+# Logs y temporales
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+*.tmp
+*.temp
+.cache/
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Build / cobertura (por si se agregan después)
+dist/
+build/
+coverage/
+
+# Sistema
+.AppleDouble
+.LSOverride
+Desktop.ini

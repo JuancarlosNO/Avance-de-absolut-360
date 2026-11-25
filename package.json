@@ -1,0 +1,15 @@
+{
+  "name": "absolut360-sqlite-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API SQLite para Absolut 360",
+  "main": "server.js",
+  "scripts": {
+    "init-db": "node db-init.js",
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "sql.js": "^1.17.0"
+  }
+}

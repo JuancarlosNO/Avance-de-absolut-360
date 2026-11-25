@@ -3,29 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+  <meta name="description" content="Absolut 360 — Agencia de publicidad y merchandising. Tarjetas NFC, packs networking, regalos corporativos y LoyiCard. Cotiza online.">
+  <meta name="theme-color" content="#6d28d9">
+  <meta name="author" content="Absolut 360">
+  <meta property="og:title" content="Absolut 360 | Productos & Merchandising">
+  <meta property="og:description" content="Tarjetas NFC, packs networking y merchandising premium. Cotiza y compra online.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="images/logo-absolut360.png">
+  <link rel="icon" href="images/logo-absolut360.png" type="image/png">
+
   <meta name="theme-color" content="#c9a227">
   <title>Absolut 360 | Productos & Merchandising</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/redesign.css">
+  <link rel="stylesheet" href="css/site-wide-polish.css">
+  <link rel="stylesheet" href="css/homepage-polish.css">
+  <link rel="stylesheet" href="css/inline-extract.css">
 </head>
 <body>
-  <!-- Barra promo (estilo demo Absolut 360) -->
-  <div class="live-ticker" id="promoTicker" role="marquee" aria-label="Promociones">
+  
+  <div class="live-ticker" id="promoTicker" aria-label="Promoción de bienvenida">
     <div class="ticker-track">
-      <span class="ticker-item">🎟️ Cupón <strong>BIENVENIDO10</strong> → 10% dto.</span>
-      <span class="ticker-item">🔥 Ofertas del día actualizadas</span>
-      <span class="ticker-item">🛡️ Garantía de 1 año en productos</span>
-      <span class="ticker-item">💬 Chat en vivo disponible 24/7</span>
-      <span class="ticker-item">🚚 Envío gratis en compras +S/50</span>
-      <span class="ticker-item">⭐ 2 ofertas activas ahora</span>
-      <span class="ticker-item">🎟️ Cupón <strong>BIENVENIDO10</strong> → 10% dto.</span>
-      <span class="ticker-item">🔥 Ofertas del día actualizadas</span>
-      <span class="ticker-item">🛡️ Garantía de 1 año en productos</span>
-      <span class="ticker-item">💬 Chat en vivo disponible 24/7</span>
-      <span class="ticker-item">🚚 Envío gratis en compras +S/50</span>
-      <span class="ticker-item">⭐ 2 ofertas activas ahora</span>
+      <span class="ticker-item">Usa <strong>BIENVENIDO10</strong> para obtener 10% de descuento</span>
+      <span class="ticker-item">Tarjetas NFC · Merchandising corporativo</span>
     </div>
   </div>
 
@@ -54,7 +55,7 @@
       <div class="header-actions">
         <div class="header-actions-icons">
           <button class="theme-toggle" id="themeToggle" title="Cambiar tema" aria-label="Cambiar tema">🌙</button>
-          <button class="header-fav-btn" id="headerFavBtn" type="button" title="Favoritos" aria-label="Favoritos" onclick="openFavoritesFromHeader()">
+          <button class="header-fav-btn" id="headerFavBtn" type="button" title="Favoritos" aria-label="Favoritos" data-action="openFavoritesFromHeader">
             ❤️ <span class="fav-count" id="headerFavCount">0</span>
           </button>
           <button class="cart-btn" id="cartBtn" type="button" aria-label="Carrito">
@@ -66,34 +67,27 @@
     </div>
   </header>
 
-  <!-- Premium Hero (ClearView-inspired) -->
-  <section class="cv-hero">
+  
+  <section class="cv-hero redesign-hero" aria-label="Tienda Absolut 360">
     <div class="cv-hero-inner">
       <div class="cv-hero-copy">
-        <p class="cv-kicker">AGENCIA · NFC · MERCHANDISING</p>
-        <h1>Productos premium para potenciar tu marca</h1>
-        <p class="cv-lead">Tarjetas NFC, merchandising corporativo y soluciones publicitarias con la calidad Absolut 360. Precios en soles y dólares.</p>
+        <p class="cv-kicker">NFC · IDENTIDAD DIGITAL · MERCH</p>
+        <h1>Tu marca conecta con cada <em>contacto.</em></h1>
+        <p class="cv-lead">Tarjetas digitales, packs de networking y merchandising para empresas. Explora el catálogo y pide una cotización.</p>
         <div class="cv-hero-cta">
           <a href="#productsGrid" class="cv-btn-primary">Ver productos</a>
-          <a href="catalogo.html" class="cv-btn-outline">Explorar categorías</a>
+          <a href="catalogo.html" class="cv-btn-outline">Categorías</a>
+          <a href="https://wa.me/51901345791?text=Hola%20Absolut%20360%2C%20quiero%20una%20cotizaci%C3%B3n" class="cv-btn-ghost" target="_blank" rel="noopener noreferrer">Pedir cotización</a>
         </div>
       </div>
       <div class="cv-hero-visual">
-        <div class="cv-hero-card">
-          <img src="images/logo-absolut360.png" alt="Absolut 360" class="cv-hero-logo">
-          <p>Absolut 360</p>
-          <span>Agencia de publicidad</span>
+        <div class="cv-hero-product-frame">
+          <img src="images/products/nfc-pack.jpg" alt="Pack de tarjetas para networking NFC de Absolut 360" class="cv-hero-product" fetchpriority="high">
+          <span class="cv-hero-product-label">Pack networking NFC</span>
         </div>
       </div>
     </div>
   </section>
-
-  <div class="cv-trust-bar">
-    <div class="cv-trust-item"><span class="cv-trust-icon">🛡️</span><div><strong>Calidad premium</strong><small>Productos verificados</small></div></div>
-    <div class="cv-trust-item"><span class="cv-trust-icon">💰</span><div><strong>Mejores precios</strong><small>S/ y USD</small></div></div>
-    <div class="cv-trust-item"><span class="cv-trust-icon">🔄</span><div><strong>Devolución 30 días</strong><small>Sin complicaciones</small></div></div>
-    <div class="cv-trust-item"><span class="cv-trust-icon">💬</span><div><strong>Soporte 24/7</strong><small>Chat y WhatsApp</small></div></div>
-  </div>
 
   <div class="store-container" id="storeStart">
     <aside class="sidebar">
@@ -126,16 +120,16 @@
       </div>
     </aside>
 
-    <main class="main-content">
+    <main id="mainContent" class="main-content">
       <div class="category-chips-wrap" id="categoryChips"></div>
       <div class="abs-toolbar" id="absToolbar">
         <div class="abs-search-row">
-          <input type="text" id="absSearchInput" placeholder="Nombre, SKU, NFC...">
+          <input type="text" id="absSearchInput" placeholder="Buscar producto, SKU o NFC...">
           <input type="number" id="absPriceMin" placeholder="S/ desde" min="0" step="0.01">
           <input type="number" id="absPriceMax" placeholder="S/ hasta" min="0" step="0.01">
           <select id="absSort"><option value="">Destacados</option><option value="price-asc">Precio ↑</option><option value="price-desc">Precio ↓</option><option value="rating">Mejor valorados</option></select>
-          <button type="button" class="abs-filter-btn" id="absFilterBtn">FILTRAR / BUSCAR</button>
-          <button type="button" class="abs-clear-btn" id="absClearBtn">LIMPIAR</button>
+          <button type="button" class="abs-filter-btn" id="absFilterBtn">Buscar</button>
+          <button type="button" class="abs-clear-btn" id="absClearBtn">Limpiar</button>
         </div>
       </div>
       <div class="products-header">
@@ -151,20 +145,11 @@
         </select>
       </div>
       
-      <section class="home-testimonials" id="homeTestimonialsSection" style="margin:28px 0 8px">
-        <div class="products-header" style="margin-bottom:16px">
-          <div>
-            <h2 style="margin:0;font-size:22px">⭐ Lo que dicen nuestros clientes</h2>
-            <p style="margin:4px 0 0;color:var(--color-text-secondary);font-size:14px">Opiniones reales de la tienda</p>
-          </div>
-        </div>
-        <div class="testimonials-grid" id="homeTestimonials"></div>
-      </section>
-<div class="products-grid" id="productsGrid"></div>
+      <div class="products-grid" id="productsGrid"></div>
     </main>
   </div>
 
-  <!-- Modal Detalle Producto -->
+  
   <div class="modal-overlay" id="productDetailModal">
     <div class="modal modal-product-detail">
       <button class="modal-close" data-close>&times;</button>
@@ -194,13 +179,13 @@
 
           <div class="product-tabs">
             <div class="tabs-header">
-              <button class="tab-button active" data-tab="description" onclick="switchTab('description')">
+              <button class="tab-button active" data-tab="description" data-action="switchTab" data-arg="description">
                 <span class="tab-icon">📝</span> Descripción
               </button>
-              <button class="tab-button" data-tab="features" onclick="switchTab('features')">
+              <button class="tab-button" data-tab="features" data-action="switchTab" data-arg="features">
                 <span class="tab-icon">✨</span> Características
               </button>
-              <button class="tab-button" data-tab="related" onclick="switchTab('related')">
+              <button class="tab-button" data-tab="related" data-action="switchTab" data-arg="related">
                 <span class="tab-icon">🔗</span> Relacionados
               </button>
             </div>
@@ -239,19 +224,19 @@
     </div>
   </div>
 
-  <!-- Panel Admin -->
+  
   <div class="modal-overlay" id="adminPanel">
     <div class="modal modal-admin">
       <div class="admin-header">
         <div>
           <h2>📊 Panel de Administración</h2>
-          <p style="color: var(--color-text-secondary); margin-top: 4px;">Gestiona productos, stocks e imágenes</p>
+          <p class="u-d506f370">Gestiona productos, stocks e imágenes</p>
         </div>
         <div class="admin-actions">
           <button class="btn-primary" id="addProductBtn">➕ Nuevo</button>
-          <button class="btn-secondary" onclick="exportProducts()">📥 Exportar</button>
-          <button class="btn-secondary" onclick="importProducts()">📤 Importar</button>
-          <button class="btn-ghost" onclick="resetProducts()">🔄 Reset</button>
+          <button class="btn-secondary" data-action="exportProducts">📥 Exportar</button>
+          <button class="btn-secondary" data-action="importProducts">📤 Importar</button>
+          <button class="btn-ghost" data-action="resetProducts">🔄 Reset</button>
           <button class="btn-ghost" id="logoutBtn">🚪 Salir</button>
           <button class="modal-close" data-close>&times;</button>
         </div>
@@ -381,23 +366,23 @@
     </div>
   </div>
 
-  <!-- Modal Agregar/Editar Producto -->
+  
   <div class="modal-overlay" id="productModal">
     <div class="modal modal-form">
       <button class="modal-close" data-close>&times;</button>
-      <h2 id="productModalTitle" style="margin-bottom: 20px;">Agregar Producto</h2>
+      <h2 id="productModalTitle" class="u-7002f9ca">Agregar Producto</h2>
       <form id="productForm">
         <input type="hidden" id="productId">
         <div class="form-group full-width">
           <label>📷 Imágenes del producto (IA organiza)</label>
           <div class="upload-preview" id="uploadPreview">
-            <img id="imagePreview" src="" alt="Vista previa" style="display: none;">
-            <span id="previewPlaceholder" style="color: var(--color-text-secondary);">Imagen principal · sube una o varias</span>
+            <img id="imagePreview" src="" alt="Vista previa" class="u-224b51a7">
+            <span id="previewPlaceholder" class="u-a0e91507">Imagen principal · sube una o varias</span>
           </div>
-          <label for="imageInput" class="btn-secondary btn-block" style="display: block; text-align: center; cursor: pointer; margin-top: 8px;">
+          <label for="imageInput" class="btn-secondary btn-block u-7b91dbc3">
             📤 Subir imágenes (máx 2MB c/u · hasta 6)
           </label>
-          <input type="file" id="imageInput" accept="image/*" multiple style="display: none;">
+          <input type="file" id="imageInput" accept="image/*" multiple class="u-224b51a7">
           <div class="image-gallery-grid" id="imageGalleryGrid"></div>
           <div id="imageAiInsights" class="image-ai-insights"></div>
         </div>
@@ -467,7 +452,7 @@
     </div>
   </div>
 
-  <!-- Modal Auth (Login / Registro) -->
+  
   <div class="modal-overlay" id="authModal">
     <div class="modal modal-auth login-card">
       <button class="modal-close" data-close>&times;</button>
@@ -494,7 +479,7 @@
         </form>
         
       </div>
-      <div id="registerFormBox" style="display:none">
+      <div id="registerFormBox" class="u-cb458930">
         <form id="registerForm">
           <div class="form-group">
             <label>Nombre completo *</label>
@@ -525,7 +510,7 @@
           </div>
           <label class="check-row">
             <input type="checkbox" id="regTerms" required>
-            <span>He leído y acepto los <a href="#" onclick="event.preventDefault();showToast('Términos de uso Absolut 360 (demo)')">Términos y Condiciones</a> y la <a href="#" onclick="event.preventDefault();showToast('Política de privacidad (demo)')">Política de Privacidad</a></span>
+            <span>He leído y acepto los <a href="#" data-action="prevent-toast" data-arg="Términos de uso Absolut 360 (demo)">Términos y Condiciones</a> y la <a href="#" data-action="prevent-toast" data-arg="Política de privacidad (demo)">Política de Privacidad</a></span>
           </label>
           <label class="check-row">
             <input type="checkbox" id="regNewsletter">
@@ -537,7 +522,7 @@
     </div>
   </div>
 
-  <!-- Dashboard Cliente -->
+  
   <div class="modal-overlay" id="clientDashboard">
     <div class="modal modal-client-dash">
       <div class="cd-header">
@@ -548,34 +533,34 @@
         <button class="modal-close" data-close>&times;</button>
       </div>
       <div class="cd-tabs">
-        <button class="cd-tab active" data-tab="overview" onclick="switchClientTab('overview')">Resumen</button>
-        <button class="cd-tab" data-tab="loyalty" onclick="switchClientTab('loyalty')">📱 Tarjeta</button>
-        <button class="cd-tab" data-tab="orders" onclick="switchClientTab('orders')">Pedidos</button>
-        <button class="cd-tab" data-tab="favorites" onclick="switchClientTab('favorites')">Favoritos</button>
-        <button class="cd-tab" data-tab="profile" onclick="switchClientTab('profile')">Perfil</button>
+        <button class="cd-tab active" data-tab="overview" data-action="switchClientTab" data-arg="overview">Resumen</button>
+        <button class="cd-tab" data-tab="loyalty" data-action="switchClientTab" data-arg="loyalty">📱 Tarjeta</button>
+        <button class="cd-tab" data-tab="orders" data-action="switchClientTab" data-arg="orders">Pedidos</button>
+        <button class="cd-tab" data-tab="favorites" data-action="switchClientTab" data-arg="favorites">Favoritos</button>
+        <button class="cd-tab" data-tab="profile" data-action="switchClientTab" data-arg="profile">Perfil</button>
       </div>
       <div id="clientDashBody" class="cd-body"></div>
     </div>
   </div>
 
-  <!-- Modal Carrito -->
+  
   <div class="modal-overlay" id="cartModal">
     <div class="modal modal-cart">
       <button class="modal-close" data-close>&times;</button>
-      <h2 style="margin-bottom: 20px;">🛒 Tu Carrito</h2>
+      <h2 class="u-7002f9ca">🛒 Tu Carrito</h2>
       <div id="cartItems"></div>
       <div class="cart-total">Total: $<span id="cartTotal">0.00</span></div>
-      <button class="btn-primary btn-block" id="checkoutBtn" style="margin-top: 16px;">💳 Pagar · Yape / Plin / Tarjeta</button>
+      <button class="btn-primary btn-block u-a8129340" id="checkoutBtn">💳 Pagar · Yape / Plin / Tarjeta</button>
     </div>
   </div>
 
-  <!-- Carrito Flotante -->
+  
   <button type="button" class="cart-floating" id="cartFloating" aria-label="Abrir carrito" title="Ver carrito">
     🛒
     <span class="cart-count" id="cartCountFloat">0</span>
   </button>
 
-  <!-- Chat Widget -->
+  
   <div class="chat-widget">
     <button class="chat-toggle" id="chatToggle">💬</button>
     <div class="chat-box" id="chatBox">
@@ -613,12 +598,12 @@
           <h4>Soporte</h4>
           <a href="contacto.html">Contacto</a>
           <a href="reclamaciones.html">Libro de reclamaciones</a>
-          <a href="#" onclick="event.preventDefault();document.getElementById('chatToggle')?.click()">Chat en vivo</a>
+          <a href="#" data-action="prevent-chat">Chat en vivo</a>
         </div>
         <div class="footer-col">
           <h4>Contacto</h4>
-          <p>✉️ comercial@absolut360.com</p>
-          <p>💬 WhatsApp comercial</p>
+          <p>✉️ <a href="mailto:comercial@absolut-360.com">comercial@absolut-360.com</a></p>
+          <p>💬 <a href="https://wa.me/51901345791" target="_blank" rel="noopener">+51 901 345 791</a></p>
           <p>📍 Lima, Perú</p>
         </div>
       </div>
@@ -628,10 +613,13 @@
       <span>Precios en S/ y USD · Tipo de cambio referencial</span>
     </div>
   </footer>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="js/vendor/email.min.js"></script>
   <script src="security.js"></script>
+  <script src="js/ui-actions.js"></script>
   <script src="js/crypto-demo.js"></script>
   <script src="config.js"></script>
+  <script src="js/db-api.js"></script>
+  <script src="js/db-sync.js"></script>
   <script src="js/state.js"></script>
   <script src="js/quotes-email.js"></script>
   <script src="js/auth.js"></script>
@@ -639,7 +627,7 @@
   <script src="loyicard-client.js"></script>
   <script src="app.js"></script>
 
-  <!-- WhatsApp flotante (enlace directo, no depende de JS) -->
+  
   <a id="floatingWhatsApp" class="floating-whatsapp" href="https://wa.me/51901345791?text=Hola%20Absolut%20360%2C%20quiero%20consultar%20sobre%20productos." target="_blank" rel="noopener noreferrer" aria-label="Consultar por WhatsApp" title="WhatsApp · +51 901 345 791">
     <span class="wa-pulse" aria-hidden="true"></span>
     <span class="wa-icon" aria-hidden="true">
