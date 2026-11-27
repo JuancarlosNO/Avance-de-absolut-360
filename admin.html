@@ -14,13 +14,14 @@
   <link rel="icon" href="images/logo-absolut360.png" type="image/png">
 
   <meta name="theme-color" content="#667eea">
-  <title>Panel Admin | Absolut 360</title>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="admin.css">
-  <link rel="stylesheet" href="redesign.css">
-  <link rel="stylesheet" href="site-wide-polish.css">
-  <link rel="stylesheet" href="admin-redesign.css">
-  <link rel="stylesheet" href="inline-extract.css">
+  <title>Panel Admin | <span data-store-name>Absolut 360</span></title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/polish-v3.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/redesign.css">
+  <link rel="stylesheet" href="css/site-wide-polish.css">
+  <link rel="stylesheet" href="css/admin-redesign.css">
+  <link rel="stylesheet" href="css/inline-extract.css">
 </head>
 <body class="admin-body">
   <div class="admin-layout">
@@ -31,7 +32,7 @@
           <img src="images/logo-absolut360.png" alt="Absolut 360" class="admin-logo-img">
         </div>
         <div class="brand-text">
-          <strong>Absolut 360</strong>
+          <strong><span data-store-name>Absolut 360</span></strong>
           <small>Panel de control</small>
         </div>
       </div>
@@ -71,6 +72,9 @@
           <span class="nav-icon">📕</span> <span class="nav-label">Reclamaciones</span> <span class="nav-badge" id="badgeClaims"></span>
         </button>
 <div class="nav-group-label">Cuenta</div>
+        <button class="nav-item" data-section="settings" data-action="switchAdminSection" data-arg="settings">
+          <span class="nav-icon">⚙️</span> <span class="nav-label">Empresa</span>
+        </button>
         <button class="nav-item" data-section="profile" data-action="switchAdminSection" data-arg="profile">
           <span class="nav-icon">👤</span> <span class="nav-label">Mi Perfil</span>
         </button>
@@ -420,6 +424,8 @@
               <span class="admin-table-meta">Solicitudes de cotización de la tienda</span>
             </div>
             <div class="toolbar-right">
+              <button class="btn-secondary" data-action="exportQuotesExcel">📥 Excel</button>
+
               <button type="button" class="btn-secondary btn-sm" data-action="adminMarkAllQuotesSeen">✓ Marcar vistas</button>
               <button type="button" class="btn-secondary btn-sm" data-action="exportQuotesCSV">📥 Exportar CSV</button>
               <span class="admin-table-meta" id="adminQuotesCount">0 cotizaciones</span>
@@ -445,6 +451,8 @@
               <input type="text" id="adminClientsSearch" placeholder="🔍 Buscar por nombre o email..." class="admin-search">
             </div>
             <div class="toolbar-right">
+              <button class="btn-secondary" data-action="exportClientsExcel">📥 Excel</button>
+
               <span class="admin-table-meta" id="adminClientsCount">0 clientes</span>
             </div>
           </div>
@@ -603,6 +611,18 @@
             <div id="adminClaimsList" class="orders-list"></div>
           </div>
         </section>
+
+
+<section class="admin-section" id="section-settings">
+  <div class="admin-page-head">
+    <div>
+      <p class="admin-eyebrow">Configuración</p>
+      <h2 class="admin-page-title">Empresa y pagos</h2>
+      <p class="admin-page-sub">Logo, datos y métodos de pago</p>
+    </div>
+  </div>
+  <div id="settingsMount"></div>
+</section>
 
 <section class="admin-section" id="section-profile">
           <div class="profile-layout">
@@ -905,6 +925,8 @@
   <script src="js/sales-analytics.js"></script>
   <script src="app.js"></script>
   <script src="admin.js"></script>
+  <script src="js/admin-enhancements.js"></script>
+  <script src="js/enhancements.js"></script>
 
   <div class="modal-overlay" id="manualSaleModal">
     <div class="modal" class="modal modal-md">

@@ -13,7 +13,8 @@ const ADMIN_SECTION_META = {
   team: { title: 'Equipo', sub: 'Roles admin y vendedor' },
   emails: { title: 'Correos', sub: 'Avisos del sistema (cotizaciones y pedidos)' },
   claims: { title: 'Reclamaciones', sub: 'Libro de reclamaciones de la tienda' },
-  profile: { title: 'Mi Perfil', sub: 'Datos de cuenta y EmailJS' }
+  profile: { title: 'Mi Perfil', sub: 'Datos de cuenta y EmailJS' },
+  settings: { title: 'Empresa', sub: 'Logo, pagos y datos de empresa' }
 };
 
 
@@ -127,6 +128,7 @@ function switchAdminSection(section) {
   if (section === 'receipts') renderReceipts();
   if (section === 'team') renderTeam();
   if (section === 'claims') { try { renderAdminClaims(); } catch (e) { console.warn(e); } }
+  if (section === 'settings') { try { if (typeof renderCompanySettings === 'function') renderCompanySettings(); } catch (e) { console.warn(e); } }
 
 }
 
@@ -389,8 +391,16 @@ function renderAdminQuotes() {
             ${isNew ? '<span class="badge-new-order">NUEVA</span>' : ''}
             <span class="status-pill ${q.status === 'atendida' ? 'in' : q.status === 'cerrada' ? 'out' : 'low'}">${q.status || 'nueva'}</span>
           </div>
-          <div class="order-meta">${q.name} · ${q.email} · ${q.phone} · ${new Date(q.date).toLocaleString('es')}</div>
-          <div class="order-items"><strong>${q.productName || 'General'}</strong> ×${q.qty || 1}${q.message ? ' — ' + q.message : ''}</div>
+          <div class="order-meta">${q.name}${q.company ? ' · ' + q.company : ''} · ${q.email} · ${q.phone} · ${new Date(q.date || q.createdAt || Date.now()).toLocaleString('es-PE')}</div>
+          <div class="order-items">
+            <span class="status-pill ${q.clientType==='empresa'?'offer':'in'}" style="margin-right:6px">${q.clientType==='empresa'?'Empresa':'Persona'}</span>
+            ${q.document ? '<span class="quote-doc-meta">' + (q.clientType==='empresa'?'RUC':'DNI') + ': ' + q.document + '</span>' : ''}
+            <strong>${q.productName || 'General'}</strong> ×${q.qty || 1}
+            ${q.discountPercent ? ' · Dto. ' + q.discountPercent + '%' : ''}
+            ${q.includeIgv === false ? ' · Sin IGV' : ' · Con IGV'}
+            ${q.message ? ' — ' + q.message : ''}
+            ${q.internalNotes ? '<div class="quote-internal-note">📝 Interno: ' + q.internalNotes + '</div>' : ''}
+          </div>
         </div>
         <div class="order-row-side">
           <label class="order-status-label">Estado
@@ -795,7 +805,7 @@ function printQuote(quoteId, opts) {
   if (!q) return alert('Cotización no encontrada');
   const storeEmail = (typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email)
     ? STORE_CONTACT.email
-    : 'comercial@absolut360.com';
+    : 'comercial@absolut-360.com';
   const qty = Number(q.qty) || 1;
   const total = Number(q.amount != null ? q.amount : (q.total || 0));
   const unit = q.unitPrice != null ? Number(q.unitPrice) : (qty ? total / qty : total);
@@ -808,11 +818,11 @@ function printQuote(quoteId, opts) {
     <style>
       *{box-sizing:border-box}
       body{font-family:Inter,system-ui,Segoe UI,sans-serif;padding:40px 48px;color:#0f172a;max-width:800px;margin:0 auto}
-      .head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #6d5ce7;padding-bottom:16px;margin-bottom:24px}
-      .brand{font-size:22px;font-weight:800;letter-spacing:-0.02em}
-      .brand span{display:block;font-size:12px;font-weight:600;color:#64748b;margin-top:4px}
-      .doc-meta{text-align:right;font-size:13px;color:#475569}
-      .doc-meta strong{display:block;font-size:16px;color:#6d5ce7;margin-bottom:4px}
+      .head{display:flex;justify-content:space-between;align-items:flex-start;background:linear-gradient(135deg,#2e1f4a,#6c5ce7);color:#fff;padding:20px 24px;border-radius:14px;margin:0 0 24px}
+      .brand{font-size:22px;font-weight:800;letter-spacing:-0.02em;color:#fff}
+      .brand span{display:block;font-size:12px;font-weight:600;color:#ddd6fe;margin-top:4px}
+      .doc-meta{text-align:right;font-size:13px;color:#e9e4ff}
+      .doc-meta strong{display:block;font-size:16px;color:#fff;margin-bottom:4px;background:rgba(255,255,255,.15);padding:6px 12px;border-radius:8px}
       h2{font-size:14px;text-transform:uppercase;letter-spacing:0.08em;color:#64748b;margin:0 0 10px}
       .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
       .card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.55}
@@ -921,7 +931,7 @@ function getQuoteForPdf(quoteId) {
   return quotes.find(x => String(x.id) === String(quoteId));
 }
 
-/** Descarga un PDF real de la cotización (archivo .pdf) */
+/** Descarga un PDF real de la cotización (archivo .pdf) — diseño comercial Absolut 360 */
 async function downloadQuotePDF(quoteId) {
   const q = getQuoteForPdf(quoteId);
   if (!q) {
@@ -931,130 +941,227 @@ async function downloadQuotePDF(quoteId) {
   }
   const storeEmail = (typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email)
     ? STORE_CONTACT.email
-    : 'comercial@absolut360.com';
+    : 'comercial@absolut-360.com';
+  const storeWa = (typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.whatsapp)
+    ? String(STORE_CONTACT.whatsapp).replace(/\D/g, '')
+    : '51901345791';
+  const storeName = (typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.name) || 'Absolut 360';
   const qty = Number(q.qty) || 1;
   const total = Number(q.amount != null ? q.amount : (q.total || 0));
   const unit = q.unitPrice != null ? Number(q.unitPrice) : (qty ? total / qty : total);
   const lineName = q.productName || 'Ítem cotizado';
-  const fecha = q.date ? new Date(q.date).toLocaleString('es-PE') : new Date().toLocaleString('es-PE');
+  const fecha = q.date ? new Date(q.date).toLocaleString('es-PE', { dateStyle: 'long', timeStyle: 'short' })
+    : new Date().toLocaleString('es-PE', { dateStyle: 'long', timeStyle: 'short' });
+  const cliente = q.name || q.client_name || 'Cliente';
+  const emailCli = q.email || q.client_email || '—';
+  const phoneCli = q.phone || q.client_phone || '—';
+  const acceptUrl = (typeof getQuoteAcceptUrl === 'function') ? getQuoteAcceptUrl(q) : '';
+
+  // Paleta marca (logo púrpura)
+  const P = {
+    primary: [108, 92, 231],
+    primaryDark: [46, 31, 74],
+    accent: [167, 139, 250],
+    soft: [244, 242, 248],
+    line: [226, 221, 238],
+    text: [30, 27, 46],
+    muted: [100, 90, 130],
+    white: [255, 255, 255],
+    success: [16, 185, 129]
+  };
 
   try {
     if (typeof showToast === 'function') showToast('Generando PDF…', 'info');
     const JsPDF = await loadJsPDF();
-    const doc = new JsPDF({ unit: 'mm', format: 'a4' });
+    const doc = new JsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
     const pageW = doc.internal.pageSize.getWidth();
-    let y = 18;
+    const pageH = doc.internal.pageSize.getHeight();
+    const margin = 16;
+    const contentW = pageW - margin * 2;
 
-    // Header
+    // —— Fondo superior de marca ——
+    doc.setFillColor(...P.primaryDark);
+    doc.rect(0, 0, pageW, 42, 'F');
+    doc.setFillColor(...P.primary);
+    doc.rect(0, 42, pageW, 3, 'F');
+
+    // Título marca
+    doc.setTextColor(...P.white);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(18);
-    doc.setTextColor(45, 40, 120);
-    doc.text('Absolut 360', 14, y);
-    doc.setFontSize(10);
-    doc.setTextColor(100);
+    doc.setFontSize(22);
+    doc.text(storeName, margin, 18);
     doc.setFont('helvetica', 'normal');
-    doc.text('Agencia de publicidad · NFC & merchandising', 14, y + 6);
+    doc.setFontSize(9);
+    doc.setTextColor(...P.accent);
+    doc.text('Agencia de publicidad · NFC · Merchandising', margin, 25);
+    doc.setTextColor(200, 190, 230);
+    doc.setFontSize(8);
+    doc.text(storeEmail + '  ·  +' + storeWa.replace(/(\d{2})(\d{3})(\d{3})(\d{3})/, '$1 $2 $3 $4'), margin, 31);
 
+    // Badge documento
+    doc.setFillColor(...P.white);
+    doc.roundedRect(pageW - margin - 52, 10, 52, 22, 3, 3, 'F');
+    doc.setTextColor(...P.primary);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(14);
-    doc.setTextColor(109, 92, 231);
-    doc.text('COTIZACIÓN', pageW - 14, y, { align: 'right' });
-    doc.setFontSize(10);
-    doc.setTextColor(60);
-    doc.setFont('helvetica', 'normal');
-    doc.text(String(q.id), pageW - 14, y + 6, { align: 'right' });
-    doc.text(fecha, pageW - 14, y + 11, { align: 'right' });
-    doc.text('Estado: ' + String(q.status || 'nueva').toUpperCase(), pageW - 14, y + 16, { align: 'right' });
+    doc.setFontSize(8);
+    doc.text('COTIZACIÓN', pageW - margin - 26, 18, { align: 'center' });
+    doc.setFontSize(11);
+    doc.setTextColor(...P.primaryDark);
+    doc.text(String(q.id || '—'), pageW - margin - 26, 26, { align: 'center' });
 
-    y = 42;
-    doc.setDrawColor(109, 92, 231);
-    doc.setLineWidth(0.6);
-    doc.line(14, y, pageW - 14, y);
+    let y = 56;
+
+    // Fecha / validez
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(...P.muted);
+    doc.text('Fecha de emisión: ' + fecha, margin, y);
     y += 10;
 
-    // Client / company boxes
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9);
-    doc.setTextColor(120);
-    doc.text('CLIENTE', 14, y);
-    doc.text('EMITIDO POR / ENVIAR A', pageW / 2 + 4, y);
-    y += 5;
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(11);
-    doc.setTextColor(20);
-    const clientLines = [
-      q.name || q.clientName || '—',
-      q.email || q.clientEmail || '',
-      q.phone || ''
-    ].filter(Boolean);
-    const companyLines = [
-      'Absolut 360',
-      storeEmail,
-      'WhatsApp comercial disponible'
-    ];
-    clientLines.forEach((line, i) => doc.text(String(line), 14, y + i * 5));
-    companyLines.forEach((line, i) => doc.text(String(line), pageW / 2 + 4, y + i * 5));
-    y += Math.max(clientLines.length, companyLines.length) * 5 + 10;
+    // —— Tarjetas cliente / empresa ——
+    const cardH = 32;
+    doc.setFillColor(...P.soft);
+    doc.roundedRect(margin, y, contentW / 2 - 3, cardH, 2, 2, 'F');
+    doc.roundedRect(margin + contentW / 2 + 3, y, contentW / 2 - 3, cardH, 2, 2, 'F');
 
-    // Table header
-    doc.setFillColor(241, 245, 249);
-    doc.rect(14, y - 4, pageW - 28, 8, 'F');
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9);
-    doc.setTextColor(80);
-    doc.text('Descripción', 16, y);
-    doc.text('Cant.', 120, y);
-    doc.text('P. unit.', 145, y);
-    doc.text('Subtotal', 175, y);
-    y += 8;
+    doc.setFontSize(8);
+    doc.setTextColor(...P.primary);
+    doc.text('CLIENTE', margin + 4, y + 7);
+    doc.text('EMISOR', margin + contentW / 2 + 7, y + 7);
+
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(10);
-    doc.setTextColor(20);
-    const desc = doc.splitTextToSize(lineName, 100);
-    doc.text(desc, 16, y);
-    doc.text(String(qty), 120, y);
-    doc.text('S/ ' + unit.toFixed(2), 145, y);
-    doc.text('S/ ' + (unit * qty).toFixed(2), 175, y);
-    y += Math.max(desc.length * 5, 8) + 4;
+    doc.setTextColor(...P.text);
+    doc.text(String(cliente).slice(0, 40), margin + 4, y + 14);
+    doc.setFontSize(8);
+    doc.setTextColor(...P.muted);
+    doc.text(String(emailCli).slice(0, 42), margin + 4, y + 20);
+    doc.text(String(phoneCli).slice(0, 24), margin + 4, y + 25);
+
+    doc.setFontSize(10);
+    doc.setTextColor(...P.text);
+    doc.text(storeName, margin + contentW / 2 + 7, y + 14);
+    doc.setFontSize(8);
+    doc.setTextColor(...P.muted);
+    doc.text(storeEmail, margin + contentW / 2 + 7, y + 20);
+    doc.text('WhatsApp +' + storeWa, margin + contentW / 2 + 7, y + 25);
+
+    y += cardH + 12;
+
+    // —— Tabla de ítems ——
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(...P.primaryDark);
+    doc.text('Detalle de la cotización', margin, y);
+    y += 6;
+
+    // Header tabla
+    const colX = [margin, margin + 88, margin + 110, margin + 138, pageW - margin];
+    doc.setFillColor(...P.primary);
+    doc.roundedRect(margin, y, contentW, 9, 1, 1, 'F');
+    doc.setTextColor(...P.white);
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Descripción', colX[0] + 3, y + 6);
+    doc.text('Cant.', colX[1] + 2, y + 6);
+    doc.text('P. unitario', colX[2] + 2, y + 6);
+    doc.text('Importe', colX[3] + 2, y + 6);
+    y += 9;
+
+    // Fila producto
+    doc.setFillColor(252, 251, 255);
+    doc.rect(margin, y, contentW, 14, 'F');
+    doc.setDrawColor(...P.line);
+    doc.setLineWidth(0.2);
+    doc.line(margin, y + 14, pageW - margin, y + 14);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(...P.text);
+    const descLines = doc.splitTextToSize(String(lineName), 82);
+    doc.text(descLines, colX[0] + 3, y + 5);
+    doc.text(String(qty), colX[1] + 2, y + 5);
+    doc.text('S/ ' + unit.toFixed(2), colX[2] + 2, y + 5);
+    doc.setFont('helvetica', 'bold');
+    doc.text('S/ ' + (unit * qty).toFixed(2), colX[3] + 2, y + 5);
+    y += 16;
+
     if (q.message) {
-      doc.setFontSize(9);
-      doc.setTextColor(100);
-      const msg = doc.splitTextToSize(String(q.message), pageW - 32);
-      doc.text(msg, 16, y);
-      y += msg.length * 4.5 + 4;
+      doc.setFont('helvetica', 'italic');
+      doc.setFontSize(8);
+      doc.setTextColor(...P.muted);
+      const msg = doc.splitTextToSize('Mensaje del cliente: ' + String(q.message), contentW - 4);
+      doc.text(msg, margin + 2, y);
+      y += msg.length * 4 + 4;
     }
 
-    y += 6;
-    doc.setDrawColor(220);
-    doc.line(120, y, pageW - 14, y);
-    y += 8;
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(13);
-    doc.setTextColor(109, 92, 231);
-    doc.text('Total', 120, y);
-    doc.text('S/ ' + total.toFixed(2), pageW - 14, y, { align: 'right' });
+    // —— Total box ——
+    y += 4;
+    const boxW = 70;
+    const boxX = pageW - margin - boxW;
+    doc.setFillColor(...P.soft);
+    doc.roundedRect(boxX, y, boxW, 28, 2, 2, 'F');
+    doc.setDrawColor(...P.primary);
+    doc.setLineWidth(0.6);
+    doc.roundedRect(boxX, y, boxW, 28, 2, 2, 'S');
 
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(...P.muted);
+    doc.text('Subtotal', boxX + 4, y + 8);
+    doc.text('S/ ' + total.toFixed(2), boxX + boxW - 4, y + 8, { align: 'right' });
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.setTextColor(...P.primary);
+    doc.text('TOTAL', boxX + 4, y + 20);
+    doc.text('S/ ' + total.toFixed(2), boxX + boxW - 4, y + 20, { align: 'right' });
+    y += 36;
+
+    // Notas
     if (q.notes) {
-      y += 12;
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(9);
-      doc.setTextColor(120);
-      doc.text('Notas', 14, y);
+      doc.setTextColor(...P.primaryDark);
+      doc.text('Notas / condiciones', margin, y);
       y += 5;
       doc.setFont('helvetica', 'normal');
-      doc.setTextColor(40);
-      const notes = doc.splitTextToSize(String(q.notes), pageW - 28);
-      doc.text(notes, 14, y);
-      y += notes.length * 4.5;
+      doc.setFontSize(8);
+      doc.setTextColor(...P.text);
+      const notes = doc.splitTextToSize(String(q.notes), contentW);
+      doc.text(notes, margin, y);
+      y += notes.length * 4 + 6;
     }
 
-    y = Math.max(y + 16, 250);
-    doc.setFontSize(8);
-    doc.setTextColor(140);
-    doc.text('Documento generado por Absolut 360 · Copia comercial: ' + storeEmail, 14, y);
-    doc.text('Adjunta este archivo al correo del cliente o a ' + storeEmail, 14, y + 4);
+    // Link aceptación
+    if (acceptUrl) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(...P.primary);
+      doc.text('Link para aceptar cotización:', margin, y);
+      y += 4;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7);
+      doc.setTextColor(...P.muted);
+      const linkLines = doc.splitTextToSize(acceptUrl, contentW);
+      doc.text(linkLines, margin, y);
+      y += linkLines.length * 3.5 + 6;
+    }
 
-    const filename = 'Cotizacion-' + String(q.id).replace(/[^\w\-]+/g, '_') + '.pdf';
+    // Pie de página
+    const footerY = pageH - 18;
+    doc.setDrawColor(...P.line);
+    doc.setLineWidth(0.4);
+    doc.line(margin, footerY - 4, pageW - margin, footerY - 4);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(...P.muted);
+    doc.text(storeName + ' · ' + storeEmail + ' · WhatsApp +' + storeWa, margin, footerY);
+    doc.text('Documento generado electrónicamente — página 1 de 1', pageW - margin, footerY, { align: 'right' });
+    doc.setFontSize(6.5);
+    doc.text('Gracias por confiar en nosotros. Este documento es una cotización comercial y no constituye factura.', margin, footerY + 5);
+
+    const filename = 'Cotizacion-' + String(q.id).replace(/[^\w\-]+/g, '_') + '-Absolut360.pdf';
     doc.save(filename);
     if (typeof showToast === 'function') showToast('PDF descargado: ' + filename, 'success');
   } catch (err) {
@@ -1397,7 +1504,7 @@ function adminOpenFormalizeQuote(id) {
       <div class="u-01c9fbb7">
         <strong class="u-f0a08b5f">📧 Correo comercial (como en el video)</strong><br>
         La copia del PDF se envía a:<br>
-        <code class="u-73f03650">${(typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email) ? STORE_CONTACT.email : 'comercial@absolut360.com'}</code>
+        <code class="u-73f03650">${(typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email) ? STORE_CONTACT.email : 'comercial@absolut-360.com'}</code>
         <div class="u-6be6b76b">Cliente recibe: <strong class="u-15f0c2e8">${q.email || 'sin email'}</strong></div>
       </div>
       <div class="form-group" class="u-a7409f75"><label class="u-525124ee">Monto total (S/)</label>
@@ -1450,7 +1557,7 @@ function adminSendFormalQuote(id) {
 
   const storeEmail = (typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email)
     ? STORE_CONTACT.email
-    : 'comercial@absolut360.com';
+    : 'comercial@absolut-360.com';
 
   const subjectClient = 'Cotización ' + q.id + ' — Absolut 360 (PDF)';
   const bodyClient = [
@@ -1701,7 +1808,7 @@ function testEmailJSSend() {
     alert('EmailJS aún no está listo. Guarda las 3 claves y recarga si hace falta.');
     return;
   }
-  const to = (typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email) || 'comercial@absolut360.com';
+  const to = (typeof STORE_CONTACT !== 'undefined' && STORE_CONTACT.email) || 'comercial@absolut-360.com';
   sendGenericEmailJS({
     subject: 'Prueba EmailJS — Absolut 360',
     message: 'Este es un correo de prueba desde el panel admin.\nFecha: ' + new Date().toLocaleString('es'),

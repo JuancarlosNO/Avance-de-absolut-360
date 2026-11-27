@@ -649,10 +649,10 @@ function openQuoteModal(productId) {
     }
 
     overlay.innerHTML = `
-      <div class="modal quote-modal-box" style="max-width:440px;width:100%;padding:24px;position:relative;z-index:1">
+      <div class="modal quote-modal-box" style="max-width:520px;width:100%;padding:24px;position:relative;z-index:1">
         <button type="button" class="modal-close" data-quote-close aria-label="Cerrar">&times;</button>
         <h3 style="margin:0 0 6px">📋 Solicitar cotización</h3>
-        <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 14px">Te respondemos por WhatsApp o correo a <strong>comercial@absolut360.com</strong></p>
+        <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 14px">Para persona o empresa · Respuesta por WhatsApp o correo · Precios en <strong>S/</strong></p>
         <form id="quoteRequestForm" class="quote-form" novalidate>
           <input type="hidden" id="quoteProductId" value="">
           <div class="form-group">

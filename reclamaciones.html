@@ -15,10 +15,11 @@
 
   <meta name="theme-color" content="#c9a227">
   <title>Libro de reclamaciones | Absolut 360</title>
-<link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="redesign.css">
-  <link rel="stylesheet" href="site-wide-polish.css">
-  <link rel="stylesheet" href="inline-extract.css">
+<link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/polish-v3.css">
+  <link rel="stylesheet" href="css/redesign.css">
+  <link rel="stylesheet" href="css/site-wide-polish.css">
+  <link rel="stylesheet" href="css/inline-extract.css">
 </head>
 <body>
   <div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
@@ -28,9 +29,9 @@
         <span></span><span></span><span></span>
       </button>
       <a href="app.html" class="logo" aria-label="Absolut 360">
-        <img src="images/logo-absolut360.png" alt="Absolut 360" class="logo-img">
+        <img src="images/logo-absolut360.png" alt="Absolut 360" class="logo-img" data-store-logo>
         <span class="logo-text-wrap">
-          <span class="logo-text">Absolut 360</span>
+          <span class="logo-text" data-store-name>Absolut 360</span>
           <span class="logo-tagline">Agencia de publicidad</span>
         </span>
       </a>
@@ -54,7 +55,7 @@
     <p class="claims-note">
       Conforme a la normativa peruana de protección al consumidor, puedes registrar aquí tu queja o reclamo.
       Absolut 360 responderá a la brevedad por el medio que indiques. Este formulario también puede enviarse
-      por WhatsApp o correo a <strong>comercial@absolut360.com</strong>.
+      por WhatsApp o correo a <strong>comercial@absolut-360.com</strong>.
     </p>
 
     <form id="claimsForm" class="claims-form panel glass u-5c5b0cea">
@@ -138,5 +139,6 @@
     <span class="wa-text">WhatsApp</span>
   </a>
 
+  <script src="js/admin-enhancements.js"></script>
 </body>
 </html>

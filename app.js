@@ -80,7 +80,7 @@ function redeemPoints() {
   window._pointsRedeemDiscount = discount;
   window._pointsRedeemCost = discount * LOYALTY.redemptionRate;
   renderCart();
-  showToast(`💰 $${discount} de descuento con puntos aplicado`);
+  showToast(`💰 S/ ${discount} de descuento con puntos aplicado`);
 }
 
 function cancelPointsRedeem() {
@@ -144,15 +144,13 @@ function showToast(message, type = 'success') {
 
 function formatPrice(n) {
   const pen = Number(n) || 0;
-  const usd = pen / USD_RATE;
-  return `S/ ${pen.toFixed(2)} · $${usd.toFixed(2)}`;
+  return `S/ ${pen.toFixed(2)}`;
 }
 function formatPricePen(n) { return `S/ ${Number(n).toFixed(2)}`; }
-function formatPriceUsd(n) { return `$${(Number(n) / USD_RATE).toFixed(2)}`; }
+function formatPriceUsd(n) { return `S/ ${Number(n).toFixed(2)}`; }
 function formatPriceHTML(n) {
   const pen = Number(n) || 0;
-  const usd = pen / USD_RATE;
-  return `<span class="price-pen">S/ ${pen.toFixed(2)}</span><span class="price-usd">$${usd.toFixed(2)}</span>`;
+  return `<span class="price-pen">S/ ${pen.toFixed(2)}</span>`;
 }
 function priceWithIgv(n) { return Number(n) * (1 + IGV_RATE); }
 function igvAmount(n) { return Number(n) * IGV_RATE; }
@@ -167,12 +165,12 @@ function igvAmount(n) { return Number(n) * IGV_RATE; }
     bar.className = 'abs-progress';
     bar.id = 'absProgress';
     document.documentElement.appendChild(bar);
-    requestAnimationFrame(() => { bar.style.width = '40%'; });
+    requestAnimationFrame(() => { bar.className = (bar.className.replace(/\bpct-\d+/g,'') + ' pct-40').trim(); });
     window.addEventListener('DOMContentLoaded', () => {
-      bar.style.width = '85%';
+      bar.className = (bar.className.replace(/\bpct-\d+/g,'') + ' pct-85').trim();
     });
     window.addEventListener('load', () => {
-      bar.style.width = '100%';
+      bar.className = (bar.className.replace(/\bpct-\d+/g,'') + ' pct-100').trim();
       bar.classList.add('done');
       setTimeout(() => bar.remove(), 600);
     });
@@ -188,11 +186,11 @@ function getCartTotal() {
 }
 function getCartCount() { return cart.reduce((sum, item) => sum + item.qty, 0); }
 
-function openModal(modal) { if (modal) { modal.classList.add('show'); document.body.style.overflow = 'hidden'; } }
+function openModal(modal) { if (modal) { modal.classList.add('show'); document.body.classList.add('modal-open'); } }
 function closeModal(modal) {
   if (modal) {
     modal.classList.remove('show');
-    if (!document.querySelector('.modal-overlay.show')) document.body.style.overflow = '';
+    if (!document.querySelector('.modal-overlay.show')) document.body.classList.remove('modal-open');
   }
 }
 
@@ -354,62 +352,213 @@ window.showProductSkeletons = showProductSkeletons;
 function renderProducts(list, containerId = 'productsGrid') {
   const target = document.getElementById(containerId);
   if (!target) return;
+
+  // Limpia sin innerHTML de tarjetas (CSP-safe)
+  while (target.firstChild) target.removeChild(target.firstChild);
+
   if (!list || list.length === 0) {
-    target.innerHTML = `<div class="empty-state abs-empty">
-      <div class="abs-empty-icon">🔍</div>
-      <h3>No encontramos productos</h3>
-      <p>Prueba otra categoría o limpia los filtros</p>
-      <button type="button" class="btn-secondary" data-action="resetProductFilters">Ver todos</button>
-    </div>`;
+    const empty = document.createElement('div');
+    empty.className = 'empty-state abs-empty';
+    empty.innerHTML = '<div class="abs-empty-icon">🔍</div><h3>No encontramos productos</h3><p>Prueba otra categoría o limpia los filtros</p>';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-secondary';
+    btn.setAttribute('data-action', 'resetProductFilters');
+    btn.textContent = 'Ver todos';
+    empty.appendChild(btn);
+    target.appendChild(empty);
     return;
   }
-  target.innerHTML = list.map((p, i) => {
-    const shortName = p.name.length > 52 ? p.name.slice(0, 50) + '…' : p.name;
+
+  const fallback = (typeof DEFAULT_IMAGE !== 'undefined' && DEFAULT_IMAGE) ? DEFAULT_IMAGE : 'images/products/nfc-card.jpg';
+  const esc = (typeof escapeHtml === 'function') ? escapeHtml : (s) => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const frag = document.createDocumentFragment();
+
+  list.forEach((p, i) => {
+    const name = String(p.name || 'Producto');
+    const shortName = name.length > 52 ? name.slice(0, 50) + '…' : name;
     const rating = Number(p.rating) || 0;
     const stars = '★'.repeat(Math.round(rating)) + '☆'.repeat(5 - Math.round(rating));
     const available = p.inStock !== false && Number(p.stock) > 0;
-    const offerBadge = p.offer ? '<span class="badge-offer abs-badge-offer">OFERTA</span>' : '';
-    const newBadge = p.isNew ? '<span class="badge-new abs-badge-new">NUEVO</span>' : '';
-    const stockBadge = !available
-      ? '<span class="badge-stock">AGOTADO</span>'
-      : (Number(p.stock) <= 5 ? `<span class="badge-low-stock">Quedan ${p.stock}</span>` : '');
-    const waText = encodeURIComponent('Hola Absolut 360, quiero consultar por: ' + (p.name || '') + ' — S/ ' + Number(p.price || 0).toFixed(2));
-    return `
-    <article class="product-card abs-card ${!available ? 'out-of-stock' : ''} ${p.offer ? 'on-offer' : ''}" style="animation-delay:${Math.min(i, 12) * 0.04}s">
-      <div class="product-image" data-action="openQuickView" data-arg="${p.id}" role="button" tabindex="0" aria-label="Ver ${String(p.name).replace(/"/g, '')}">
-        <img src="${p.image || DEFAULT_IMAGE}" alt="${String(p.name).replace(/"/g, '&quot;')}" loading="lazy" decoding="async" width="400" height="400" onerror="this.src='${DEFAULT_IMAGE}'">
-        ${offerBadge}${newBadge}${stockBadge}
-        <span class="quick-view-hint">Ver detalle</span>
-      </div>
-      <div class="product-info">
-        <div class="product-meta-row">
-          <span class="product-category">${p.category || ''}</span>
-          ${rating ? `<span class="product-rating" title="${rating}/5">${stars} <small>(${p.reviews || 0})</small></span>` : ''}
-        </div>
-        <h3 class="product-name" data-action="openQuickView" data-arg="${p.id}" title="${String(p.name).replace(/"/g, '&quot;')}">${shortName}</h3>
-        ${p.tag ? `<span class="product-tag">${p.tag}</span>` : ''}
-        <div class="price-row dual-price">
-          <span class="price">${typeof formatPriceHTML === 'function' ? formatPriceHTML(p.price) : ('S/ ' + Number(p.price).toFixed(2))}</span>
-          ${p.oldPrice ? `<span class="old-price">${typeof formatPricePen === 'function' ? formatPricePen(p.oldPrice) : p.oldPrice}</span>` : ''}
-        </div>
-        <div class="product-cta-row">
-          <button type="button" class="btn-add-cart abs-add" ${!available ? 'disabled' : ''} data-action="addToCartOpen" data-arg="${p.id}" data-stop="1">
-            ${available ? 'Agregar al carrito' : 'AGOTADO'}
-          </button>
-          <a class="btn-wa-card" href="https://wa.me/51901345791?text=${waText}" target="_blank" rel="noopener noreferrer" data-action="stopPropagation" title="Consultar WhatsApp" aria-label="WhatsApp">💬</a>
-        </div>
-        <button type="button" class="btn-card-secondary" data-quote-product="${p.id}" data-action="openQuoteModal" data-arg="${p.id}" data-stop="1">Solicitar cotización</button>
-      </div>
-    </article>`;
-  }).join('');
-  try {
-    target.querySelectorAll('.product-image').forEach(el => {
-      el.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
-      });
+    const imgSrc = (typeof p.image === 'string' && p.image && !/[<>"']/.test(p.image)) ? p.image : fallback;
+    const waText = encodeURIComponent('Hola Absolut 360, quiero consultar por: ' + name + ' — S/ ' + Number(p.price || 0).toFixed(2));
+
+    const article = document.createElement('article');
+    article.className = 'product-card abs-card anim-stagger-' + Math.min(i, 12)
+      + (!available ? ' out-of-stock' : '')
+      + (p.offer ? ' on-offer' : '');
+
+    // Imagen
+    const imgWrap = document.createElement('div');
+    imgWrap.className = 'product-image';
+    imgWrap.setAttribute('data-action', 'openQuickView');
+    imgWrap.setAttribute('data-arg', String(p.id));
+    imgWrap.setAttribute('role', 'button');
+    imgWrap.tabIndex = 0;
+    imgWrap.setAttribute('aria-label', 'Ver ' + name);
+
+    const img = document.createElement('img');
+    img.alt = name;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.width = 400;
+    img.height = 400;
+    img.src = imgSrc;
+    img.addEventListener('error', function once() {
+      img.removeEventListener('error', once);
+      if (img.src.indexOf(fallback) === -1) img.src = fallback;
     });
-  } catch (_) {}
+    imgWrap.appendChild(img);
+
+    if (p.offer) {
+      const b = document.createElement('span');
+      b.className = 'badge-offer abs-badge-offer';
+      b.textContent = 'OFERTA';
+      imgWrap.appendChild(b);
+    }
+    if (p.isNew) {
+      const b = document.createElement('span');
+      b.className = 'badge-new abs-badge-new';
+      b.textContent = 'NUEVO';
+      imgWrap.appendChild(b);
+    }
+    if (!available) {
+      const b = document.createElement('span');
+      b.className = 'badge-stock';
+      b.textContent = 'AGOTADO';
+      imgWrap.appendChild(b);
+    } else if (Number(p.stock) <= 5) {
+      const b = document.createElement('span');
+      b.className = 'badge-low-stock';
+      b.textContent = 'Quedan ' + p.stock;
+      imgWrap.appendChild(b);
+    }
+    const hint = document.createElement('span');
+    hint.className = 'quick-view-hint';
+    hint.textContent = 'Ver detalle';
+    imgWrap.appendChild(hint);
+
+    imgWrap.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); imgWrap.click(); }
+    });
+
+    // Info
+    const info = document.createElement('div');
+    info.className = 'product-info';
+
+    const meta = document.createElement('div');
+    meta.className = 'product-meta-row';
+    const cat = document.createElement('span');
+    cat.className = 'product-category';
+    cat.textContent = p.category || '';
+    meta.appendChild(cat);
+    if (rating) {
+      const rat = document.createElement('span');
+      rat.className = 'product-rating';
+      rat.title = rating + '/5';
+      rat.textContent = stars + ' ';
+      const small = document.createElement('small');
+      small.textContent = '(' + (p.reviews || 0) + ')';
+      rat.appendChild(small);
+      meta.appendChild(rat);
+    }
+    info.appendChild(meta);
+
+    const h3 = document.createElement('h3');
+    h3.className = 'product-name';
+    h3.setAttribute('data-action', 'openQuickView');
+    h3.setAttribute('data-arg', String(p.id));
+    h3.title = name;
+    h3.textContent = shortName;
+    info.appendChild(h3);
+
+    if (p.tag) {
+      const tag = document.createElement('span');
+      tag.className = 'product-tag';
+      tag.textContent = p.tag;
+      info.appendChild(tag);
+    }
+
+    const priceRow = document.createElement('div');
+    priceRow.className = 'price-row dual-price';
+    const price = document.createElement('span');
+    price.className = 'price';
+    if (typeof formatPriceHTML === 'function') {
+      price.innerHTML = formatPriceHTML(p.price); // solo genera <span class="price-pen">S/ x</span>
+    } else {
+      price.textContent = 'S/ ' + Number(p.price || 0).toFixed(2);
+    }
+    priceRow.appendChild(price);
+    if (p.oldPrice) {
+      const old = document.createElement('span');
+      old.className = 'old-price';
+      old.textContent = typeof formatPricePen === 'function' ? formatPricePen(p.oldPrice) : String(p.oldPrice);
+      priceRow.appendChild(old);
+    }
+    info.appendChild(priceRow);
+
+    const cta = document.createElement('div');
+    cta.className = 'product-cta-row';
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'btn-add-cart abs-add';
+    if (!available) addBtn.disabled = true;
+    addBtn.setAttribute('data-action', 'addToCartOpen');
+    addBtn.setAttribute('data-arg', String(p.id));
+    addBtn.setAttribute('data-stop', '1');
+    addBtn.textContent = available ? 'Agregar al carrito' : 'AGOTADO';
+    cta.appendChild(addBtn);
+
+    const wa = document.createElement('a');
+    wa.className = 'btn-wa-card';
+    wa.href = 'https://wa.me/51901345791?text=' + waText;
+    wa.target = '_blank';
+    wa.rel = 'noopener noreferrer';
+    wa.setAttribute('data-action', 'stopPropagation');
+    wa.title = 'Consultar WhatsApp';
+    wa.setAttribute('aria-label', 'WhatsApp');
+    wa.textContent = '💬';
+    cta.appendChild(wa);
+    info.appendChild(cta);
+
+    const quoteBtn = document.createElement('button');
+    quoteBtn.type = 'button';
+    quoteBtn.className = 'btn-card-secondary';
+    quoteBtn.setAttribute('data-quote-product', String(p.id));
+    quoteBtn.setAttribute('data-action', 'openQuoteModal');
+    quoteBtn.setAttribute('data-arg', String(p.id));
+    quoteBtn.setAttribute('data-stop', '1');
+    quoteBtn.textContent = 'Solicitar cotización';
+    info.appendChild(quoteBtn);
+
+    article.appendChild(imgWrap);
+    article.appendChild(info);
+    frag.appendChild(article);
+  });
+
+  target.appendChild(frag);
 }
+
+
+/** Fallback de imagen sin onerror= inline (CSP script-src) */
+function bindImageFallbacks(root) {
+  const scope = root || document;
+  const fallback = (typeof DEFAULT_IMAGE !== 'undefined' && DEFAULT_IMAGE) ? DEFAULT_IMAGE : 'images/products/nfc-card.jpg';
+  scope.querySelectorAll('img').forEach(img => {
+    if (img.dataset.fallbackBound) return;
+    img.dataset.fallbackBound = '1';
+    img.addEventListener('error', function onImgErr() {
+      img.removeEventListener('error', onImgErr);
+      if (img.dataset.fallbackApplied) return;
+      img.dataset.fallbackApplied = '1';
+      const custom = img.getAttribute('data-fallback');
+      img.src = custom || fallback;
+    });
+  });
+}
+window.bindImageFallbacks = bindImageFallbacks;
 
 
 // ============================================
@@ -422,8 +571,19 @@ function openQuickView(productId) {
   currentProduct = product;
   addToRecentlyViewed(productId);
 
+  // Clases para layout responsive: PC 2 columnas / móvil 1 columna
+  modal.classList.add('pdp-modal-v2');
+  modal.setAttribute('data-pdp', 'v2');
+  const modalBox = modal.querySelector('.modal-product-detail') || modal.querySelector('.modal');
+  if (modalBox) {
+    modalBox.classList.add('pdp-modal-v2', 'modal-product-detail');
+    modalBox.setAttribute('data-pdp', 'v2');
+  }
   const content = modal.querySelector('.product-detail-content');
-  if (content) content.classList.add('pdp-v2');
+  if (content) {
+    content.classList.add('pdp-v2');
+    content.setAttribute('data-pdp', 'v2');
+  }
 
   const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
   const img = document.getElementById('detailImage');
@@ -446,9 +606,10 @@ function openQuickView(productId) {
       : [mainSrc, mainSrc, mainSrc];
     thumbs.innerHTML = sources.map((src, i) =>
       `<button type="button" class="pdp-thumb${i === 0 ? ' active' : ''}" data-src="${src}">
-        <img src="${src}" alt="" onerror="this.src='${DEFAULT_IMAGE}'">
+        <img src="${src}" alt="">
       </button>`
     ).join('');
+    try { bindImageFallbacks(gallery); } catch (_) {}
     thumbs.querySelectorAll('.pdp-thumb').forEach(btn => {
       btn.onclick = () => {
         thumbs.querySelectorAll('.pdp-thumb').forEach(b => b.classList.remove('active'));
@@ -466,9 +627,9 @@ function openQuickView(productId) {
     if (product.oldPrice && product.oldPrice > product.price) {
       const d = Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100);
       discFloat.textContent = `−${d}%`;
-      discFloat.style.display = 'flex';
+      discFloat.classList.remove('u-hidden'); discFloat.classList.add('u-flex');
     } else {
-      discFloat.style.display = 'none';
+      discFloat.classList.add('u-hidden'); discFloat.classList.remove('u-flex');
     }
   }
 
@@ -484,11 +645,11 @@ function openQuickView(productId) {
   const discountEl = document.getElementById('detailDiscount');
   if (product.oldPrice && oldPriceEl) {
     oldPriceEl.textContent = formatPrice(product.oldPrice);
-    oldPriceEl.style.display = 'inline';
-    if (discountEl) discountEl.style.display = 'none';
+    oldPriceEl.classList.remove('u-hidden');
+    if (discountEl) discountEl.classList.add('u-hidden');
   } else {
-    if (oldPriceEl) oldPriceEl.style.display = 'none';
-    if (discountEl) discountEl.style.display = 'none';
+    if (oldPriceEl) oldPriceEl.classList.add('u-hidden');
+    if (discountEl) discountEl.classList.add('u-hidden');
   }
 
   // Desglose IGV (estilo Absolut 360)
@@ -545,30 +706,26 @@ function openQuickView(productId) {
     }
     const showSizes = /ropa|deportes/i.test(product.category || '');
     const colors = [
-      { c: '#3f6212', n: 'Oliva' },
-      { c: '#111827', n: 'Negro' },
-      { c: '#b91c1c', n: 'Rojo' },
-      { c: '#f8fafc', n: 'Blanco', border: true },
-      { c: '#2563eb', n: 'Azul' }
+      { cls: 'swatch-oliva', n: 'Oliva' },
+      { cls: 'swatch-negro', n: 'Negro' },
+      { cls: 'swatch-rojo', n: 'Rojo' },
+      { cls: 'swatch-blanco', n: 'Blanco' },
+      { cls: 'swatch-azul', n: 'Azul' }
     ];
     variants.innerHTML = `
       <div class="pdp-variant-block">
         <div class="pdp-variant-label">Color</div>
         <div class="pdp-swatches" role="listbox" aria-label="Color">
           ${colors.map((col, i) => `
-            <button type="button" class="pdp-swatch${i === 0 ? ' active' : ''}"
-              style="background:${col.c}${col.border ? ';box-shadow:inset 0 0 0 1px #cbd5e1' : ''}"
-              title="${col.n}" aria-label="${col.n}"></button>
-          `).join('')}
+            <button type="button" class="pdp-swatch ${col.cls}${i === 0 ? ' active' : ''}"
+              title="${col.n}" aria-label="${col.n}" data-color="${col.n}">
+            </button>`).join('')}
         </div>
       </div>
-      ${showSizes ? `
-      <div class="pdp-variant-block">
-        <div class="pdp-variant-label">Talla <button type="button" class="pdp-size-guide">Guía de tallas</button></div>
+      ${showSizes ? `<div class="pdp-variant-block">
+        <div class="pdp-variant-label"><span>Talla</span><button type="button" class="pdp-size-guide" data-action="noop">Guía de tallas</button></div>
         <div class="pdp-sizes">
-          ${['S', 'M', 'L', 'XL'].map((s, i) =>
-            `<button type="button" class="pdp-size${i === 1 ? ' active' : ''}">${s}</button>`
-          ).join('')}
+          ${['S','M','L','XL'].map((sz, i) => `<button type="button" class="pdp-size${i===1?' active':''}" data-size="${sz}">${sz}</button>`).join('')}
         </div>
       </div>` : ''}
     `;
@@ -617,7 +774,7 @@ function openQuickView(productId) {
 
   // Mostrar selector de cantidad (Absolut)
   const qtySel = document.querySelector('#productDetailModal .quantity-selector');
-  if (qtySel) qtySel.style.display = '';
+  if (qtySel) qtySel.classList.remove('u-hidden');
 
   const addBtn = document.getElementById('detailAddToCart');
   if (addBtn) {
@@ -729,6 +886,14 @@ function getFilteredProducts() {
   if (sortValue === 'price-asc') filtered.sort((a, b) => (a.price || 0) - (b.price || 0));
   else if (sortValue === 'price-desc') filtered.sort((a, b) => (b.price || 0) - (a.price || 0));
   else if (sortValue === 'rating') filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+  else {
+    // Por defecto: productos nuevos / recién agregados primero
+    filtered.sort((a, b) => {
+      const n = (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
+      if (n !== 0) return n;
+      return (Number(b.id) || 0) - (Number(a.id) || 0);
+    });
+  }
   return filtered;
 }
 
@@ -838,7 +1003,7 @@ function renderClientDashboard() {
 
       <div class="loyalty-card">
         <div class="loyalty-header">
-          <div class="loyalty-badge" style="--lvl-color:${level.color}">
+          <div class="loyalty-badge lvl-${(level.name || 'bronce').toLowerCase().replace(/\s/g,'')}">
             <span class="loyalty-icon">${level.icon}</span>
             <div>
               <strong>Nivel ${level.name}</strong>
@@ -849,12 +1014,12 @@ function renderClientDashboard() {
             ${level.discount > 0
               ? `<span class="loyalty-perk">🎁 ${Math.round(level.discount * 100)}% dto. en compras</span>`
               : `<span class="loyalty-perk">Sigue comprando para subir de nivel</span>`}
-            <span class="loyalty-perk">⭐ 1 punto por cada $1</span>
-            <span class="loyalty-perk">💱 100 pts = $1 dto.</span>
+            <span class="loyalty-perk">⭐ 1 punto por cada S/ 1</span>
+            <span class="loyalty-perk">💱 100 pts = S/ 1 dto.</span>
           </div>
         </div>
         <div class="loyalty-progress-wrap">
-          <div class="loyalty-progress-bar"><div class="loyalty-progress-fill" style="width:${progress}%;background:${level.color}"></div></div>
+          <div class="loyalty-progress-bar"><div class="loyalty-progress-fill lvl-${level.name.toLowerCase().replace(/\s/g,'')} pct-${Math.min(100, Math.max(0, Math.round(progress / 5) * 5))}"></div></div>
           <div class="loyalty-progress-labels">
             <span>${points} pts</span>
             <span>${nextLevel ? `Siguiente: ${nextLevel.icon} ${nextLevel.name} (${nextLevel.min} pts)` : 'Nivel máximo ✨'}</span>
@@ -893,8 +1058,8 @@ function renderClientDashboard() {
           <h4>🎟️ Cupones disponibles</h4>
           <div class="cd-coupons">
             <div class="cd-coupon"><code>BIENVENIDO10</code> <span>10% desc.</span></div>
-            <div class="cd-coupon"><code>AHORRA20</code> <span>20% (mín $100)</span></div>
-            <div class="cd-coupon"><code>ENVIOGRATIS</code> <span>$5 desc.</span></div>
+            <div class="cd-coupon"><code>AHORRA20</code> <span>20% (mín S/ 100)</span></div>
+            <div class="cd-coupon"><code>ENVIOGRATIS</code> <span>S/ 5 desc.</span></div>
           </div>
         </div>
       </div>
@@ -953,8 +1118,7 @@ function renderClientDashboard() {
         </div>
         <div class="loyicard-cta-actions">
           <a href="${getLoyiCardRegisterUrl()}" target="_blank" rel="noopener noreferrer" title="Escanear o tocar para abrir LoyiCard">
-            <img class="loyicard-cta-qr" src="${loyiQr}" alt="QR alta LoyiCard" width="100" height="100" loading="lazy"
-              onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=140x140&data='+encodeURIComponent('${getLoyiCardRegisterUrl()}')">
+            <img class="loyicard-cta-qr" src="${loyiQr}" alt="QR alta LoyiCard" width="100" height="100" loading="lazy">
           </a>
           <div class="loyicard-cta-btns">
             <button type="button" class="btn-primary" data-action="openLoyiCardRegister">📱 Obtener tarjeta / Wallet</button>
@@ -976,7 +1140,7 @@ function renderClientDashboard() {
               <span class="phone-app-title">Absolut 360 Club</span>
               <span class="phone-app-sub">Tarjeta digital</span>
             </div>
-            <div class="loyicard-wallet phone-card" style="--lvl-color:${level.color}">
+            <div class="loyicard-wallet phone-card lvl-${(level.name || 'bronce').toLowerCase().replace(/\s/g,'')}">
               <div class="loyicard-top">
                 <div class="loyicard-brand">
                   <span class="loyicard-logo">🛒</span>
@@ -1015,13 +1179,12 @@ function renderClientDashboard() {
                 <div class="loyicard-stamps" title="1 sello cada 100 pts">
                   ${stampsHtml}
                 </div>
-                <p class="loyicard-stamps-hint">${stampsEarned}/10 sellos · 10 sellos = $10 dto.</p>
+                <p class="loyicard-stamps-hint">${stampsEarned}/10 sellos · 10 sellos = S/ 10 dto.</p>
               </div>
               <div class="loyicard-foot">
                 <div class="loyicard-qr-wrap">
                   <a href="${getLoyiCardRegisterUrl()}" target="_blank" rel="noopener noreferrer">
-                    <img class="loyicard-qr" src="${loyiQr}" alt="QR LoyiCard" width="80" height="80" loading="lazy"
-                      onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=120x120&data='+encodeURIComponent('${getLoyiCardRegisterUrl()}')">
+                    <img class="loyicard-qr" src="${loyiQr}" alt="QR LoyiCard" width="80" height="80" loading="lazy">
                   </a>
                   <span>Escanear</span>
                 </div>
@@ -1042,8 +1205,8 @@ function renderClientDashboard() {
           <h4>📱 Tu tarjeta digital</h4>
           <p>Igual que en el video: puntos, nivel y QR en el celular. Guárdala en Apple Wallet o Google Wallet con LoyiCard.</p>
           <ul class="phone-benefits">
-            <li>⭐ 1 punto por cada $1</li>
-            <li>💱 100 pts = $1 de descuento</li>
+            <li>⭐ 1 punto por cada S/ 1</li>
+            <li>💱 100 pts = S/ 1 de descuento</li>
             <li>🏆 Niveles Bronce → Diamante</li>
             <li>📲 QR para activar en el móvil</li>
           </ul>
@@ -1058,7 +1221,7 @@ function renderClientDashboard() {
 
       <div class="loyalty-card loyalty-card-lg" class="u-4a909ea7">
         <div class="loyalty-progress-wrap">
-          <div class="loyalty-progress-bar"><div class="loyalty-progress-fill" style="width:${progress}%;background:${level.color}"></div></div>
+          <div class="loyalty-progress-bar"><div class="loyalty-progress-fill lvl-${level.name.toLowerCase().replace(/\s/g,'')} pct-${Math.min(100, Math.max(0, Math.round(progress / 5) * 5))}"></div></div>
           <div class="loyalty-progress-labels">
             <span>${points} pts</span>
             <span>${nextLevel ? `${nextLevel.min - points} pts para ${nextLevel.name}` : '¡Nivel máximo!'}</span>
@@ -1070,7 +1233,7 @@ function renderClientDashboard() {
             <p class="u-dea65d11">
               ${Math.floor(points / LOYALTY.redemptionRate) > 0
                 ? `Puedes canjear hasta $${Math.floor(points / LOYALTY.redemptionRate)} en tu próxima compra`
-                : 'Acumula al menos 100 puntos para canjear $1'}
+                : 'Acumula al menos 100 puntos para canjear S/ 1'}
             </p>
           </div>
           <button class="btn-primary" data-action="closeClientOpenCart" ${points < 100 ? 'disabled' : ''}>
@@ -1082,7 +1245,7 @@ function renderClientDashboard() {
       <h4 class="u-75ee024b">Niveles del programa</h4>
       <div class="loyalty-levels">
         ${LOYALTY.levels.map(l => `
-          <div class="loyalty-level-card ${l.name === level.name ? 'current' : ''}" style="--lvl-color:${l.color}">
+          <div class="loyalty-level-card lvl-${(l.name || '').toLowerCase().replace(/\s/g,'')} ${l.name === level.name ? 'current' : ''}">
             <div class="ll-icon">${l.icon}</div>
             <strong>${l.name}</strong>
             <small>Desde ${l.min} pts</small>
@@ -1095,9 +1258,9 @@ function renderClientDashboard() {
         <h4>Cómo funciona (estilo LoyiCard)</h4>
         <ul class="loyalty-howto">
           <li>📱 <strong>Tarjeta 100% digital</strong> en tu móvil — sin cartón ni apps extra</li>
-          <li>🛒 Ganas <strong>1 punto por cada $1</strong> en compras completadas</li>
-          <li>★ Cada <strong>100 puntos = 1 sello</strong>; 10 sellos = $10 de canje</li>
-          <li>💱 También puedes canjear <strong>100 pts = $1</strong> directo en el carrito</li>
+          <li>🛒 Ganas <strong>1 punto por cada S/ 1</strong> en compras completadas</li>
+          <li>★ Cada <strong>100 puntos = 1 sello</strong>; 10 sellos = S/ 10 de canje</li>
+          <li>💱 También puedes canjear <strong>100 pts = S/ 1</strong> directo en el carrito</li>
           <li>🏆 Al subir de nivel obtienes descuento automático extra</li>
           <li>🎁 Al registrarte recibes <strong>50 puntos de bienvenida</strong></li>
         </ul>
@@ -1293,7 +1456,7 @@ function renderCategoryChart() {
     const color = colors[i % colors.length];
     const short = cat.length > 18 ? cat.slice(0, 16) + '…' : cat;
     return `<div class="chart-item"><div class="chart-label" title="${cat}">${short}</div>
-      <div class="chart-bar-container"><div class="chart-bar" style="width:${pct}%;background:${color}"><span class="chart-value">${count}</span></div></div></div>`;
+      <div class="chart-bar-container"><div class="chart-bar chart-c${i % 8} pct-${Math.min(100, Math.max(5, Math.round(pct / 5) * 5))}"><span class="chart-value">${count}</span></div></div></div>`;
   }).join('');
 }
 
@@ -1360,7 +1523,7 @@ function renderAdminTable() {
       </td></tr>`
     : filtered.map(p => `
       <tr>
-        <td><div class="product-cell"><img src="${p.image || DEFAULT_IMAGE}" onerror="this.src='${DEFAULT_IMAGE}'"><div><strong>${p.name}</strong><small>${p.sku || 'SKU-' + p.id}</small></div></div></td>
+        <td><div class="product-cell"><img src="${p.image || DEFAULT_IMAGE}"><div><strong>${p.name}</strong><small>${p.sku || 'SKU-' + p.id}</small></div></div></td>
         <td><span class="tag">${p.category}</span></td>
         <td><strong>${formatPrice(p.price)}</strong>${p.oldPrice ? `<br><small class="old-price">${formatPrice(p.oldPrice)}</small>` : ''}</td>
         <td>
@@ -1396,13 +1559,30 @@ function duplicateProduct(id) {
 }
 
 function exportProducts() {
-  const blob = new Blob([JSON.stringify(products, null, 2)], { type: 'application/json' });
+  // Excel-compatible CSV (UTF-8 BOM) + JSON backup
+  const headers = ['id','sku','name','category','price','oldPrice','stock','cost','margin','igv','rating','reviews','inStock','offer','isNew','description'];
+  const esc = (v) => {
+    const s = v == null ? '' : String(v);
+    return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const rows = [headers.join(';')];
+  (products || []).forEach(p => {
+    rows.push(headers.map(h => esc(p[h])).join(';'));
+  });
+  const csv = '\uFEFF' + rows.join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `productos_${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `productos_${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
   URL.revokeObjectURL(a.href);
-  showToast('📥 Exportado');
+  // también JSON
+  const blobJ = new Blob([JSON.stringify(products, null, 2)], { type: 'application/json' });
+  const aJ = document.createElement('a');
+  aJ.href = URL.createObjectURL(blobJ);
+  aJ.download = `productos_${new Date().toISOString().slice(0, 10)}.json`;
+  setTimeout(() => { aJ.click(); URL.revokeObjectURL(aJ.href); }, 400);
+  showToast('📥 Exportado Excel (CSV) + JSON');
 }
 
 function importProducts() {
@@ -1526,16 +1706,22 @@ function editProduct(id) {
   const placeholder = document.getElementById('previewPlaceholder');
   if (p.image && p.image !== DEFAULT_IMAGE) {
     preview.src = p.image;
-    preview.style.display = 'block';
-    if (placeholder) placeholder.style.display = 'none';
+    preview.classList.remove('u-hidden'); preview.classList.add('u-block');
+    if (placeholder) placeholder.classList.add('u-hidden');
   } else {
     preview.src = '';
-    preview.style.display = 'none';
-    if (placeholder) placeholder.style.display = 'block';
+    preview.classList.add('u-hidden'); preview.classList.remove('u-block');
+    if (placeholder) placeholder.classList.remove('u-hidden');
   }
   initProductPricingControls();
   updateProductPricingUI();
   openModal(document.getElementById('productModal'));
+  setTimeout(() => {
+    try {
+      if (typeof ensureProductPreviewUI === 'function') ensureProductPreviewUI();
+      if (typeof updateProductLivePreview === 'function') updateProductLivePreview();
+    } catch (_) {}
+  }, 80);
 }
 
 function deleteProduct(id) {
@@ -1598,9 +1784,9 @@ function getChatReply(text) {
     return `📂 Categorías:\n${Object.entries(counts).map(([c, n]) => `• ${c}: ${n} productos`).join('\n')}`;
   }
   if (/cupón|cupon|descuento código|código/.test(q)) {
-    return `🎟️ Cupones disponibles:\n• BIENVENIDO10 → 10% de descuento\n• AHORRA20 → 20% (mín. $100)\n• ENVIOGRATIS → $5 de descuento (mín. $30)`;
+    return `🎟️ Cupones disponibles:\n• BIENVENIDO10 → 10% de descuento\n• AHORRA20 → 20% (mín. S/ 100)\n• ENVIOGRATIS → S/ 5 de descuento (mín. S/ 30)`;
   }
-  if (/envío|envio|entrega|shipping/.test(q)) return '📦 Envío gratis en compras mayores a $50. Tiempo estimado: 3-5 días hábiles.';
+  if (/envío|envio|entrega|shipping/.test(q)) return '📦 Envío gratis en compras mayores a S/ 50. Tiempo estimado: 3-5 días hábiles.';
   if (/devolución|devolver|garantía|garantia/.test(q)) return '🔄 Devoluciones gratuitas en 30 días. Garantía de 1 año en la mayoría de productos.';
   if (/login|sesión|cuenta|registr/.test(q)) return 'Puedes iniciar sesión o registrarte con el botón de arriba a la derecha.';
 
@@ -1687,9 +1873,9 @@ function initOffersPage() {
   const offers = products.filter(p => p.offer);
   if (offers.length === 0) {
     grid.innerHTML = '';
-    if (noOffers) noOffers.style.display = 'block';
+    if (noOffers) noOffers.classList.remove('u-hidden');
   } else {
-    if (noOffers) noOffers.style.display = 'none';
+    if (noOffers) noOffers.classList.add('u-hidden');
     renderProducts(offers, 'offersGrid');
   }
 }
@@ -1773,8 +1959,7 @@ function injectLoyiCardPublicBlock(container) {
     <h3>📱 Tarjeta digital Absolut 360</h3>
     <p>Escanea el QR o pulsa el botón para guardar tu tarjeta de fidelización en el Wallet del móvil. Powered by LoyiCard · Sin descargar apps.</p>
     <a href="${url}" target="_blank" rel="noopener noreferrer">
-      <img src="${qr}" alt="QR tarjeta LoyiCard Absolut 360" width="140" height="140" loading="lazy"
-        onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=140x140&data='+encodeURIComponent('${url}')">
+      <img src="${qr}" alt="QR tarjeta LoyiCard Absolut 360" width="140" height="140" loading="lazy">
     </a>
     <button type="button" class="btn-primary" data-action="openLoyiCardRegister">Obtener mi tarjeta digital</button>
   `;
@@ -1886,7 +2071,7 @@ function initHeaderNav() {
       backdrop.classList.toggle('show', open);
       backdrop.setAttribute('aria-hidden', open ? 'false' : 'true');
     }
-    document.body.style.overflow = (open && isMobile) ? 'hidden' : '';
+    document.body.classList.toggle('modal-open', !!(open && isMobile));
   }
 
   if (toggle) {
@@ -1976,8 +2161,8 @@ function setupGlobalEvents() {
         if (typeof openModal === 'function') openModal(m);
         else {
           m.classList.add('show');
-          m.style.display = 'flex';
-          document.body.style.overflow = 'hidden';
+          m.classList.add('show'); m.classList.remove('u-hidden');
+          document.body.classList.add('modal-open');
         }
       }
     } catch (e) { console.error('openCart', e); }
@@ -2149,7 +2334,7 @@ function setupGlobalEvents() {
         offer: document.getElementById('pOffer').checked,
         inStock: document.getElementById('pInStock').checked,
         isNew: document.getElementById('pIsNew').checked,
-        image: (productImages[0] && productImages[0].dataUrl) ? productImages[0].dataUrl : ((preview && preview.style.display !== 'none' && preview.src) ? preview.src : DEFAULT_IMAGE)
+        image: (productImages[0] && productImages[0].dataUrl) ? productImages[0].dataUrl : ((preview && !preview.classList.contains('u-hidden') && preview.src) ? preview.src : DEFAULT_IMAGE)
       };
       if (id) {
         const idx = products.findIndex(p => p.id === parseInt(id));
@@ -2157,7 +2342,7 @@ function setupGlobalEvents() {
         showToast('✅ Producto actualizado');
       } else {
         const newId = products.length ? Math.max(...products.map(p => p.id)) + 1 : 1;
-        products.push({ id: newId, ...data });
+        products.unshift({ id: newId, ...data, isNew: true }); // nuevos al frente
         showToast('✅ Producto agregado');
       }
       saveProducts();
@@ -2436,7 +2621,11 @@ function injectScrollReveal() {
 let activeAbsCategory = '';
 
 function initAbsCategoryChips() {
+  // Chips de categoría desactivados (UI simplificada)
   const wrap = document.getElementById('categoryChips');
+  if (wrap) { wrap.remove(); return; }
+  return;
+  const _disabled = document.getElementById('categoryChips');
   if (!wrap || typeof STORE_CATEGORIES === 'undefined') return;
   const cats = STORE_CATEGORIES;
   const priority = ['Todos','Página Web y Tienda','Marketing Digital IA','Branding Corporativo','Eventos y BTL','Consultoría Estratégica','Productos NFC','Tecnología NFC'];
@@ -2589,7 +2778,7 @@ function updateHeaderFavCount() {
   if (!el) return;
   const n = (favorites || []).length;
   el.textContent = n;
-  el.style.display = n > 0 ? 'inline-flex' : 'none';
+  el.classList.toggle('u-hidden', !(n > 0)); el.classList.toggle('u-inline-flex', n > 0);
 }
 function openFavoritesFromHeader() {
   if (!isLoggedIn()) {
@@ -2613,4 +2802,9 @@ window.addEventListener('load', function () {
   try {
     if (typeof ensureFloatingWhatsApp === 'function') ensureFloatingWhatsApp();
   } catch (e) {}
+});
+
+
+document.addEventListener('DOMContentLoaded', function () {
+  try { bindImageFallbacks(document); } catch (_) {}
 });

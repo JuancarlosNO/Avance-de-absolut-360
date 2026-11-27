@@ -15,11 +15,12 @@
 
   <meta name="theme-color" content="#c9a227">
   <title>Absolut 360 | Productos & Merchandising</title>
-<link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="redesign.css">
-  <link rel="stylesheet" href="site-wide-polish.css">
-  <link rel="stylesheet" href="homepage-polish.css">
-  <link rel="stylesheet" href="inline-extract.css">
+<link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/polish-v3.css">
+  <link rel="stylesheet" href="css/redesign.css">
+  <link rel="stylesheet" href="css/site-wide-polish.css">
+  <link rel="stylesheet" href="css/homepage-polish.css">
+  <link rel="stylesheet" href="css/inline-extract.css">
 </head>
 <body>
   
@@ -38,9 +39,9 @@
           <span></span><span></span><span></span>
         </button>
         <a href="app.html" class="logo" aria-label="Absolut 360">
-          <img src="images/logo-absolut360.png" alt="Absolut 360" class="logo-img">
+          <img src="images/logo-absolut360.png" alt="Absolut 360" class="logo-img" data-store-logo>
           <span class="logo-text-wrap">
-            <span class="logo-text">Absolut 360</span>
+            <span class="logo-text" data-store-name>Absolut 360</span>
             <span class="logo-tagline">Agencia de publicidad</span>
           </span>
         </a>
@@ -121,7 +122,6 @@
     </aside>
 
     <main id="mainContent" class="main-content">
-      <div class="category-chips-wrap" id="categoryChips"></div>
       <div class="abs-toolbar" id="absToolbar">
         <div class="abs-search-row">
           <input type="text" id="absSearchInput" placeholder="Buscar producto, SKU o NFC...">
@@ -135,7 +135,7 @@
       <div class="products-header">
         <div>
           <h1>✨ Productos Destacados</h1>
-          <p class="currency-note">Precios en <strong>soles (S/)</strong> y <strong>dólares (USD)</strong> · Tipo de cambio ref. S/ 3.75</p>
+          <p class="currency-note">Precios en <strong>soles (S/)</strong></p>
         </div>
         <select id="sortSelect">
           <option value="">Ordenar por</option>
@@ -150,8 +150,8 @@
   </div>
 
   
-  <div class="modal-overlay" id="productDetailModal">
-    <div class="modal modal-product-detail">
+  <div class="modal-overlay pdp-modal-v2" id="productDetailModal">
+    <div class="modal modal-product-detail pdp-modal-v2">
       <button class="modal-close" data-close>&times;</button>
       <div class="product-detail-content">
         <div class="product-gallery">
@@ -602,7 +602,7 @@
         </div>
         <div class="footer-col">
           <h4>Contacto</h4>
-          <p>✉️ <a href="mailto:comercial@absolut360.com">comercial@absolut360.com</a></p>
+          <p>✉️ <a href="mailto:comercial@absolut-360.com">comercial@absolut-360.com</a></p>
           <p>💬 <a href="https://wa.me/51901345791" target="_blank" rel="noopener">+51 901 345 791</a></p>
           <p>📍 Lima, Perú</p>
         </div>
@@ -626,6 +626,8 @@
   <script src="js/cart-checkout.js"></script>
   <script src="loyicard-client.js"></script>
   <script src="app.js"></script>
+  <script src="js/admin-enhancements.js"></script>
+  <script src="js/enhancements.js"></script>
 
   
   <a id="floatingWhatsApp" class="floating-whatsapp" href="https://wa.me/51901345791?text=Hola%20Absolut%20360%2C%20quiero%20consultar%20sobre%20productos." target="_blank" rel="noopener noreferrer" aria-label="Consultar por WhatsApp" title="WhatsApp · +51 901 345 791">

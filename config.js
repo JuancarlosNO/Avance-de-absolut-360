@@ -57,7 +57,7 @@ const defaultUsers = [
 
 const STORE_CONTACT = {
   /* Correo comercial (como en el video de Absolut 360). Cámbialo por el real. */
-  email: 'comercial@absolut360.com',
+  email: 'comercial@absolut-360.com',
   whatsapp: '51901345791', // +51 901 345 791
   name: 'Absolut 360'
 };

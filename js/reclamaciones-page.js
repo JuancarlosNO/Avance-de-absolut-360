@@ -1,6 +1,6 @@
 (function () {
   var STORE_PHONE = '51901345791';
-  var STORE_EMAIL = 'comercial@absolut360.com';
+  var STORE_EMAIL = 'comercial@absolut-360.com';
 
   function getStorePhone() {
     try {

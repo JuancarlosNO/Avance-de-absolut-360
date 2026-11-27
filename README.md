@@ -1,71 +1,66 @@
-# Absolut 360 — Tienda + Admin (estática)
+# Absolut 360 — Tienda & Panel Admin
 
-Demo completa en HTML/CSS/JS con `localStorage` (sin backend).
+Moneda: **Soles (S/)**. Panel responsive. Cotizaciones avanzadas. Exportación Excel.
 
-## Contacto comercial
-- **WhatsApp:** +51 901 345 791
-- **Email:** comercial@absolut360.com
+## Cómo actualizar en GitHub
 
-## Cuentas demo
-| Rol | Email | Contraseña |
-|-----|--------|------------|
-| Admin | admin@tutienda.com | admin123 |
-| Cliente | cliente@demo.com | cliente123 |
-
-## Abrir
-Abre `app.html` en el navegador o sirve la carpeta:
 ```bash
-npx serve .
+# 1. Clonar o entrar al repo
+git clone https://github.com/TU_USUARIO/absolut-360.git
+cd absolut-360
+
+# 2. Copiar estos archivos encima del proyecto (o pull de este avance)
+
+# 3. Subir cambios
+git add -A
+git commit -m "feat: soles, excel admin, preview producto, cotización empresa, logo editable"
+git push origin main
 ```
-Usa **Ctrl+F5** tras actualizar archivos.
 
-## Flujos principales
-1. **Compra:** producto → carrito → cupón `BIENVENIDO10` → pagar (Yape/Plin/tarjeta demo)
-2. **Cotización:** solicitar → admin formaliza → link `?acceptQuote=TOKEN` → pedido
-3. **LoyiCard:** puntos y niveles en el panel del cliente
-4. **Reclamaciones:** `reclamaciones.html` → badge en admin
-5. **WhatsApp:** botón flotante + 💬 por producto
+Si es la primera vez:
 
-## Arquitectura JS
+```bash
+git init
+git remote add origin https://github.com/TU_USUARIO/absolut-360.git
+git branch -M main
+git add -A
+git commit -m "feat: Absolut 360 tienda completa"
+git push -u origin main
 ```
-security.js → js/crypto-demo.js → config.js → js/state.js
-→ js/quotes-email.js → js/auth.js → js/cart-checkout.js → app.js
-```
-Admin: mismos scripts + `admin.js`
 
-## Plan por días
-| Días | Entrega |
-|------|---------|
-| 1–2 | Escape HTML + validaciones + WhatsApp/EmailJS |
-| 3–4 | Módulos JS + config.js |
-| 5 | Admin responsive + empty states |
-| 6 | Tokens cotización + hash contraseñas |
-| 7 | Reclamaciones admin + scripts |
-| **8–10** | **UI premium (grid 3 col), imágenes, footer, trust chips, pruebas** |
+> Sustituye `TU_USUARIO/absolut-360` por tu repositorio real.
 
-Ver `DIA-1-2.md` … `DIA-8-10.md`.
+## Novedades de este avance
 
-**Plan ampliado:** `PLAN-MEJORADO.md` + imagen `plan-mejorado.png` (fases, entregables, roadmap post-MVP).
+| Área | Mejora |
+|------|--------|
+| Moneda | Todo en **S/** (soles peruanos) |
+| Detalle producto | Responsive PC (2 columnas) + móvil |
+| Admin productos | **Vista previa en vivo** al editar/crear |
+| Productos nuevos | Aparecen **al frente** del catálogo |
+| Excel | Exportar productos, pedidos, clientes y cotizaciones (CSV compatible Excel) |
+| Cotizaciones | Tipo persona/empresa, DNI/RUC, descuento %, IGV, notas internas |
+| Clientes | Registro de clientes demo + acceso al catálogo |
+| Empresa | Sección **Empresa**: logo editable, RUC, Yape/Plin/transferencia, reclamaciones |
+| Responsive | Optimizado admin y tienda |
 
-## EmailJS (opcional)
-En `config.js` → `EMAILJS_CONFIG`: `enabled: true` + claves de emailjs.com.
+## Credenciales demo
 
-## Base de datos SQLite
+- Admin: `admin@tutienda.com` (ver hash en config; usa el flujo de login del proyecto)
+- Cliente: `cliente@demo.com`
 
-La tienda puede usar **SQLite** con un servidor local endurecido:
+## Estructura útil
+
+- `app.html` / `catalogo.html` — tienda
+- `admin.html` — panel
+- `js/admin-enhancements.js` — Excel, logo, preview, cotización avanzada
+- `css/styles.css` — ficha producto responsive
+- `config.js` — productos, cupones, contacto
+
+## Desarrollo local
 
 ```bash
 npm install
-npm run init-db
-export A360_ADMIN_TOKEN="$(openssl rand -hex 32)"
-PORT=8787 npm start
+npm start
+# o abrir app.html con Live Server
 ```
-
-Abre http://127.0.0.1:8787/app.html
-
-- Archivo DB: `data/absolut360.db` (no se sirve por HTTP → 403)
-- Token admin: rutas de listado/escritura requieren `X-Admin-Token` o `Authorization: Bearer …`
-- En el navegador del admin: `localStorage.setItem('A360_ADMIN_TOKEN', 'tu-token')` o `setA360AdminToken('tu-token')`
-- Documentación: `server/README-SQLITE.md` · mejoras: `SECURITY-MEJORAS.md`
-- Si el servidor no está activo, la página sigue funcionando con `localStorage`.
-

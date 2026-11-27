@@ -105,7 +105,7 @@ function renderCart() {
   if (modal) modal.querySelector('.modal-cart')?.classList.add('cart-abs');
 
   if (cart.length === 0) {
-    cartItems.innerHTML = `<div class="empty-cart"><p style="font-size:48px;margin-bottom:12px">🛒</p><p>Tu carrito está vacío</p>
+    cartItems.innerHTML = `<div class="empty-cart"><p class="empty-cart-icon">🛒</p><p>Tu carrito está vacío</p>
       <button type="button" class="btn-secondary" onclick="closeModal(document.getElementById('cartModal'))">Seguir comprando</button></div>`;
     if (cartTotalEl) cartTotalEl.textContent = '0.00';
     const extra = document.getElementById('cartAbsExtra');
@@ -206,10 +206,11 @@ function renderCart() {
           ${pointsHtml}
           <button type="button" class="btn-block cart-abs-pay" onclick="checkout()">IR A PAGAR →</button>
           <button type="button" class="btn-block cart-abs-continue" onclick="closeModal(document.getElementById('cartModal'))">SEGUIR COMPRANDO</button>
-          <p class="cart-pay-foot">Pago con Yape, Plin o transferencia · Confirmación por WhatsApp</p>
+          <p class="cart-pay-foot" id="cartPayFoot">Pago seguro · Yape / Plin / transferencia · Confirmación por WhatsApp</p>
+          <div class="cart-pay-badges" id="cartPayBadges"></div>
         </div>
       </div>
-      <div class="coupon-box cart-coupon-v2" style="margin-top:12px">
+      <div class="coupon-box cart-coupon-v2 u-mt-12">
         <input type="text" id="couponInput" placeholder="Cupón (ej. BIENVENIDO10)">
         <button type="button" class="btn-secondary" onclick="applyCoupon()">Aplicar</button>
         <div id="couponMsg" class="coupon-msg"></div>
@@ -217,7 +218,22 @@ function renderCart() {
     `;
   }
   if (cartTotalEl) cartTotalEl.textContent = productsTotal.toFixed(2);
+  try { fillCartPayBadges(); } catch (_) {}
 }
+
+function fillCartPayBadges() {
+  const el = document.getElementById('cartPayBadges');
+  if (!el) return;
+  try { syncPaymentConfigFromCompany(); } catch (_) {}
+  const en = PAYMENT_CONFIG._enabled || { yape: true, plin: true, card: true, transferencia: true };
+  const chips = [];
+  if (en.yape) chips.push('<span class="pay-chip yape">Yape</span>');
+  if (en.plin) chips.push('<span class="pay-chip plin">Plin</span>');
+  if (en.transferencia) chips.push('<span class="pay-chip bank">Transferencia</span>');
+  if (en.card) chips.push('<span class="pay-chip card">Tarjeta</span>');
+  el.innerHTML = chips.join('');
+}
+
 
 function applyCoupon() {
   const input = document.getElementById('couponInput');
@@ -252,6 +268,28 @@ const PAYMENT_CONFIG = {
   card: { name: 'Tarjeta', icon: '💳' }
 };
 
+/** Actualiza PAYMENT_CONFIG con datos de Empresa (admin) */
+function syncPaymentConfigFromCompany() {
+  try {
+    if (typeof getCompany !== 'function') return;
+    const c = getCompany();
+    const pay = c.payments || {};
+    const holder = c.legalName || c.name || 'Absolut 360';
+    if (pay.yapeNumber) PAYMENT_CONFIG.yape.phone = pay.yapeNumber;
+    if (pay.plinNumber) PAYMENT_CONFIG.plin.phone = pay.plinNumber;
+    PAYMENT_CONFIG.yape.holder = holder;
+    PAYMENT_CONFIG.plin.holder = holder;
+    PAYMENT_CONFIG._enabled = {
+      yape: pay.yape !== false,
+      plin: pay.plin !== false,
+      card: pay.tarjeta !== false,
+      transferencia: !!pay.transferencia,
+      bankName: pay.bankName || '',
+      bankAccount: pay.bankAccount || ''
+    };
+  } catch (_) {}
+}
+
 let pendingPayment = null;
 let activityLog = JSON.parse(localStorage.getItem('activityLog') || '[]');
 let productImages = []; // imágenes organizadas del producto en edición
@@ -285,7 +323,7 @@ function ensurePaymentModal() {
         <h2>💳 Método de pago</h2>
         <p>Yape, Plin (QR) o Tarjeta de crédito</p>
       </div>
-      <div class="payment-amount" id="paymentAmount">$0.00</div>
+      <div class="payment-amount" id="paymentAmount">S/ 0.00</div>
       <div class="payment-methods">
         <button type="button" class="payment-method-btn" data-method="yape" onclick="selectPaymentMethod('yape')">
           <span class="pm-icon">💜</span>
@@ -333,7 +371,7 @@ function ensurePaymentModal() {
             <label>Nombre en la tarjeta</label>
             <input type="text" id="cardName" placeholder="Como aparece en la tarjeta" autocomplete="cc-name">
           </div>
-          <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-grid u-grid-2">
             <div class="form-group">
               <label>Vencimiento</label>
               <input type="text" id="cardExp" maxlength="5" placeholder="MM/AA" autocomplete="cc-exp">
@@ -440,6 +478,7 @@ function selectPaymentMethod(method) {
 }
 
 function openPaymentModal(totals) {
+  try { syncPaymentConfigFromCompany(); } catch (_) {}
   ensurePaymentModal();
   pendingPayment = totals;
   const amountEl = document.getElementById('paymentAmount');

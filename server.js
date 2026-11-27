@@ -122,12 +122,14 @@ function securityHeaders(extra = {}) {
     // CSP endurecida: sin wildcards amplios en img-src; scripts solo self + EmailJS CDN.
     // 'unsafe-inline' se mantiene por onclick/style inline de la demo (quitar requiere refactor).
     // CSP estricta: sin unsafe-inline (acciones UI vía js/ui-actions.js + clases CSS).
+    // style-src incluye 'unsafe-inline' porque la UI usa clases + algunos estilos dinámicos
+    // (preview, delays de animación, colores de swatch). script-src sigue sin inline.
     'Content-Security-Policy': [
       "default-src 'self'",
       "script-src 'self'",
-      "style-src 'self'",
+      "style-src 'self' 'unsafe-inline'",
       "font-src 'self' data:",
-      "img-src 'self' data: blob:",
+      "img-src 'self' data: blob: https:",
       "connect-src 'self' https://api.emailjs.com",
       "object-src 'none'",
       "base-uri 'self'",
