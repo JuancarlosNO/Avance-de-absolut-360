@@ -107,6 +107,12 @@
 
     createQuote: (payload) => api('/api/quotes', { method: 'POST', body: JSON.stringify(payload) }),
     listQuotes: () => api('/api/quotes', { admin: true }),
+    acceptQuote: (token) =>
+      api('/api/quotes/accept', { method: 'POST', body: JSON.stringify({ token }) }),
+
+    getSettings: () => api('/api/settings'),
+    putSettings: (payload) =>
+      api('/api/settings', { method: 'PUT', body: JSON.stringify(payload), admin: true }),
 
     createClaim: (payload) => api('/api/claims', { method: 'POST', body: JSON.stringify(payload) }),
     listClaims: () => api('/api/claims', { admin: true }),

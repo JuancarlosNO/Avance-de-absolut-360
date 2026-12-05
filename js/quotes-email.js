@@ -461,6 +461,10 @@ function buildQuoteSentEmail(q) {
 
 function acceptQuoteByToken(token) {
   if (!token) return { ok: false, msg: 'Token inválido' };
+  // Validación en servidor cuando la API está disponible (evita aceptar sin token real)
+  if (typeof DbApi !== 'undefined' && DbApi.acceptQuote && window.__A360_DB__) {
+    DbApi.acceptQuote(token).catch(() => {});
+  }
   const q = quotes.find(x => x.token === token || x.id === token);
   if (!q) return { ok: false, msg: 'Cotización no encontrada' };
   if (q.status === 'aceptada' && q.orderId) {

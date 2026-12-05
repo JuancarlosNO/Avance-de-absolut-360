@@ -50,10 +50,9 @@ const LOYICARD = {
 };
 
 
-const defaultUsers = [
-  { id: 1, name: 'Administrador', email: 'admin@tutienda.com', password: 'sha256$a1b2c3d4e5f60708$8dd87bc4093c288812c2cfd94d10e264d88e1f8c0659071a29668ba536690fa1', role: 'admin', phone: '', address: '', createdAt: '2026-01-01' },
-  { id: 2, name: 'Cliente Demo', email: 'cliente@demo.com', password: 'sha256$b2c3d4e5f6070819$a5ce2001dd67fa05832dae8bd5e5b1767fd0f66f2558caf191feb81f2d95df5a', role: 'client', phone: '555-0100', address: 'Calle Demo 45', createdAt: '2026-02-15', points: 350, level: 'Bronce' }
-];
+/* Usuarios demo: solo se siembran en el servidor (db-init.js).
+   NO incluir hashes ni contraseñas aquí: config.js es público. */
+const defaultUsers = [];
 
 const STORE_CONTACT = {
   /* Correo comercial (como en el video de Absolut 360). Cámbialo por el real. */

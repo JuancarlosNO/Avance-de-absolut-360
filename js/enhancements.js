@@ -37,9 +37,30 @@
     return structuredClone(DEFAULT_COMPANY);
   }
 
+  /** Carga desde SQLite (API) si está disponible; cae a localStorage. */
+  async function loadCompanyAsync() {
+    try {
+      if (typeof DbApi !== 'undefined' && DbApi.getSettings) {
+        const s = await DbApi.getSettings();
+        if (s && s.company) {
+          const data = { ...DEFAULT_COMPANY, ...s.company, payments: { ...DEFAULT_COMPANY.payments, ...(s.company.payments || {}) } };
+          localStorage.setItem('absCompanySettings', JSON.stringify(data));
+          return data;
+        }
+      }
+    } catch (_) {}
+    return loadCompany();
+  }
+
   function saveCompany(data) {
     localStorage.setItem('absCompanySettings', JSON.stringify(data));
     applyCompanyBranding(data);
+    // Persistencia en servidor (SQLite) para que no se pierda al cambiar de equipo
+    try {
+      if (typeof DbApi !== 'undefined' && DbApi.putSettings) {
+        DbApi.putSettings({ company: data }).catch(() => {});
+      }
+    } catch (_) {}
     if (typeof showToast === 'function') showToast('✅ Datos de empresa guardados');
   }
 

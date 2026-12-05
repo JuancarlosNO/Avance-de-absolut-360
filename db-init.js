@@ -116,6 +116,11 @@ function migrate(db) {
       seen_by_admin INTEGER DEFAULT 0,
       created_at TEXT
     );
+    CREATE TABLE IF NOT EXISTS settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at TEXT
+    );
   `);
 }
 
@@ -151,7 +156,7 @@ function seed(db) {
   db.run(
     `INSERT INTO users (id,name,email,password,role,phone,address,points,level,created_at)
      VALUES (1,'Administrador','admin@tutienda.com','sha256$a1b2c3d4e5f60708$8dd87bc4093c288812c2cfd94d10e264d88e1f8c0659071a29668ba536690fa1','admin','','','0','Bronce','2026-01-01'),
-            (2,'Cliente Demo','cliente@demo.com','sha256$b2c3d4e5f6070819$a5ce2001dd67fa05832dae8bd5e5b1767fd0f66f2558caf191feb81f2d95df5a','client','555-0100','Calle Demo 45',350,'Bronce','2026-02-15')`
+            (2,'Cliente Demo','cliente@demo.com','sha256$b2c3d4e5f6070819$a5ce2001dd67fa05832dae8bd5e5b1767fd0f66f2558caf191feb81f2d95df5a','client','999000111','Lima, Perú (demo)',350,'Bronce','2026-02-15')`
   );
   return true;
 }

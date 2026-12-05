@@ -456,20 +456,55 @@ async function handleApi(req, res, pathname) {
   if (pathname === '/api/orders' && req.method === 'POST') {
     const body = await readBody(req);
     const id = body.id || ('ORD-' + Date.now().toString(36).toUpperCase());
+    const rawItems = Array.isArray(body.items) ? body.items.slice(0, 100) : [];
+    // Validar precios en servidor: no confiar en total ni unitPrice del cliente
+    const validatedItems = [];
+    let computedTotal = 0;
+    for (const it of rawItems) {
+      const pid = it.product_id || it.id || it.productId;
+      const qty = Math.min(Math.max(Number(it.qty || it.quantity) || 1, 1), 999);
+      if (!pid) continue;
+      const prod = get(db, 'SELECT id, name, price, stock FROM products WHERE id = ?', [pid]);
+      if (!prod) {
+        return json(res, 400, { error: 'Producto no encontrado: ' + pid });
+      }
+      const unit = Number(prod.price) || 0;
+      const line = Math.round(unit * qty * 100) / 100;
+      computedTotal += line;
+      validatedItems.push({
+        product_id: prod.id,
+        name: prod.name,
+        qty,
+        unitPrice: unit,
+        lineTotal: line
+      });
+    }
+    if (validatedItems.length === 0) {
+      return json(res, 400, { error: 'Pedido sin ítems válidos' });
+    }
+    computedTotal = Math.round(computedTotal * 100) / 100;
+    // Tolerancia mínima por redondeo; rechazar manipulación clara
+    const clientTotal = Number(body.total);
+    if (Number.isFinite(clientTotal) && Math.abs(clientTotal - computedTotal) > 0.05) {
+      return json(res, 400, {
+        error: 'Total no coincide con precios del servidor',
+        serverTotal: computedTotal
+      });
+    }
     run(db, `INSERT INTO orders (id,user_id,client_name,client_email,items,total,status,payment_status,created_at)
       VALUES (?,?,?,?,?,?,?,?,?)`, [
       id,
       body.user_id || null,
       String(body.client_name || '').slice(0, 120),
       String(body.client_email || '').slice(0, 120),
-      JSON.stringify(Array.isArray(body.items) ? body.items.slice(0, 100) : []),
-      Number(body.total) || 0,
+      JSON.stringify(validatedItems),
+      computedTotal,
       String(body.status || 'pendiente').slice(0, 40),
       String(body.payment_status || 'pendiente').slice(0, 40),
       new Date().toISOString()
     ]);
     persist(db);
-    return json(res, 201, { ok: true, id });
+    return json(res, 201, { ok: true, id, total: computedTotal });
   }
 
   // --- Quotes ---
@@ -509,6 +544,51 @@ async function handleApi(req, res, pathname) {
     ]);
     persist(db);
     return json(res, 201, { ok: true, id, token });
+  }
+  // Aceptar cotización solo con token válido (no confiar en el cliente)
+  if (pathname === '/api/quotes/accept' && req.method === 'POST') {
+    const body = await readBody(req);
+    const token = String(body.token || '').trim();
+    if (!token || token.length < 8) {
+      return json(res, 400, { error: 'Token inválido' });
+    }
+    const q = get(db, 'SELECT * FROM quotes WHERE token = ?', [token]);
+    if (!q) {
+      return json(res, 404, { error: 'Cotización no encontrada o token incorrecto' });
+    }
+    if (q.status === 'aceptada') {
+      return json(res, 200, { ok: true, id: q.id, status: 'aceptada', already: true });
+    }
+    run(db, `UPDATE quotes SET status = 'aceptada' WHERE id = ? AND token = ?`, [q.id, token]);
+    persist(db);
+    return json(res, 200, { ok: true, id: q.id, status: 'aceptada' });
+  }
+
+  // --- Settings (empresa: logo, RUC, Yape/Plin) — persistidos en SQLite ---
+  if (pathname === '/api/settings' && req.method === 'GET') {
+    const rows = all(db, 'SELECT key, value FROM settings');
+    const out = {};
+    for (const r of rows) {
+      try { out[r.key] = JSON.parse(r.value); } catch { out[r.key] = r.value; }
+    }
+    return json(res, 200, out);
+  }
+  if (pathname === '/api/settings' && req.method === 'PUT') {
+    if (!requireAdmin(req, res)) return;
+    const body = await readBody(req);
+    if (!body || typeof body !== 'object') {
+      return json(res, 400, { error: 'Body inválido' });
+    }
+    const now = new Date().toISOString();
+    for (const [key, val] of Object.entries(body)) {
+      if (!/^[a-zA-Z0-9_]{1,64}$/.test(key)) continue;
+      const value = typeof val === 'string' ? val : JSON.stringify(val);
+      run(db, `INSERT INTO settings (key, value, updated_at) VALUES (?,?,?)
+        ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+        [key, value.slice(0, 500000), now]);
+    }
+    persist(db);
+    return json(res, 200, { ok: true });
   }
 
   // --- Claims ---
