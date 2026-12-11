@@ -17,6 +17,7 @@
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-action]');
     if (!el) return;
+    if (el.disabled) return;
     var action = el.getAttribute('data-action');
     if (!action) return;
 
@@ -28,8 +29,8 @@
     }
     if (action === 'prevent-chat') {
       e.preventDefault();
-      var t = document.getElementById('chatToggle');
-      if (t) t.click();
+      var chatBtn = document.getElementById('chatToggle');
+      if (chatBtn) chatBtn.click();
       return;
     }
 
@@ -45,7 +46,12 @@
       if (a !== '' && !isNaN(Number(a)) && String(Number(a)) === a) return Number(a);
       return a;
     });
-    callGlobal(action, args);
+    try {
+      callGlobal(action, args);
+    } catch (err) {
+      console.error('[ui-actions] error en', action, err);
+      if (typeof showToast === 'function') showToast('No se pudo completar la acción', 'error');
+    }
   }, false);
 
   // Acciones auxiliares usadas por plantillas dinámicas
@@ -133,3 +139,15 @@
   };
   window.noop = function () {};
 })();
+
+  // Fallbacks de carrito (por si app.js aún no cargó)
+  window.openCartModal = window.openCartModal || function () {
+    try {
+      if (typeof renderCart === 'function') renderCart();
+      var m = document.getElementById('cartModal');
+      if (m) {
+        m.classList.add('show');
+        document.body.classList.add('modal-open');
+      }
+    } catch (e) { console.error(e); }
+  };

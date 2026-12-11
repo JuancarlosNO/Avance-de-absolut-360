@@ -59,7 +59,7 @@
     </nav>
     <div class="header-actions">
       <button class="theme-toggle" id="themeToggle" title="Cambiar tema" aria-label="Cambiar tema">🌙</button>
-      <button class="cart-btn" id="cartBtn" type="button" aria-label="Carrito">
+      <button class="cart-btn" id="cartBtn" type="button" aria-label="Carrito" data-action="openCartModal">
         🛒 <span class="cart-count" id="cartCount">0</span>
       </button>
       <div id="authArea" class="auth-area"></div>
@@ -89,7 +89,7 @@
         <p>comercial@absolut-360.com<br>WhatsApp: +51 901 345 791</p>
       </div>
       <div class="contact-card contact-brand-card">
-        <img src="image.png" alt="Absolut 360" class="contact-logo">
+        <img src="images/logo-absolut360.png" alt="Absolut 360" class="contact-logo">
         <h3>Absolut 360</h3>
         <p>Agencia de publicidad · NFC, branding y merchandising corporativo</p>
       </div>
@@ -150,7 +150,7 @@
         </details>
         <details class="u-697fabe6">
           <summary class="u-16738790">🎟️ ¿Tienen cupones de descuento?</summary>
-          <p class="u-f4da0808">Sí. Prueba: <strong>BIENVENIDO10</strong> (10%), <strong>AHORRA20</strong> (20% mín. $100) o <strong>ENVIOGRATIS</strong> ($5 de descuento).</p>
+          <p class="u-f4da0808">Sí. Prueba: <strong>BIENVENIDO10</strong> (10%), <strong>AHORRA20</strong> (20% mín. S/ 100) o <strong>ENVIOGRATIS</strong> (S/ 5 de descuento).</p>
         </details>
       </div>
     </div>
@@ -216,12 +216,12 @@
       <button class="modal-close" data-close>&times;</button>
       <h2>🛒 Tu Carrito</h2>
       <div id="cartItems"></div>
-      <div class="cart-total">Total: $<span id="cartTotal">0.00</span></div>
-      <button class="btn-primary btn-block" id="checkoutBtn">💳 Pagar · Yape / Plin / Tarjeta</button>
+      <div class="cart-total">Total: <span id="cartTotal">S/ 0.00</span></div>
+      <button class="btn-primary btn-block" id="checkoutBtn" data-action="checkout">💳 Pagar · Yape / Plin / Tarjeta</button>
     </div>
   </div>
 
-  <button class="cart-floating" id="cartFloating">
+  <button class="cart-floating" id="cartFloating" data-action="openCartModal">
     🛒
     <span class="cart-count" id="cartCount">0</span>
   </button>

@@ -6,8 +6,14 @@
 npm install
 npm run init-db
 
-# Recomendado: token de admin (obligatorio si NODE_ENV=production)
+# Token de API admin (obligatorio si NODE_ENV=production)
 export A360_ADMIN_TOKEN="$(openssl rand -hex 32)"
+
+# Primer administrador (solo se crea si la BD no tiene ninguno)
+export A360_ADMIN_EMAIL="comercial@absolut-360.com"
+export A360_ADMIN_PASSWORD="CambiaEstaClaveSegura8+"
+export A360_ADMIN_NAME="Administrador"
+
 PORT=8787 npm start
 ```
 
@@ -60,4 +66,4 @@ curl -s -H "X-Admin-Token: $A360_ADMIN_TOKEN" http://127.0.0.1:8787/api/users
 
 ## Sin servidor
 
-La página sigue funcionando con `localStorage` (modo demo offline).
+La página sigue funcionando con `localStorage` si no hay servidor. No se siembran cuentas de prueba: el primer admin se crea con las variables de entorno.

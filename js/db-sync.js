@@ -72,8 +72,8 @@
       return await DbApi.createOrder({
         id: o.id,
         user_id: o.userId || o.user_id || null,
-        client_name: o.clientName || o.name || (o.user && o.user.name) || '',
-        client_email: o.clientEmail || o.email || (o.user && o.user.email) || '',
+        client_name: o.clientName || o.userName || o.customerName || o.name || (o.user && o.user.name) || '',
+        client_email: o.clientEmail || o.userEmail || o.customerEmail || o.email || (o.user && o.user.email) || '',
         items: o.items || [],
         total: o.total || 0,
         status: o.status || 'pendiente',

@@ -374,9 +374,17 @@ body:not(.admin-body) .pro-footer {
 }
 body:not(.admin-body) .site-footer a { color: #d9c1ef !important; text-decoration: none; }
 body:not(.admin-body) .site-footer a:hover { color: #fff !important; }
-body:not(.admin-body) #floatingWhatsApp,
+body:not(.admin-body) #floatingWhatsApp { display: none !important; }
+/* Carrito flotante visible para que el usuario siempre pueda abrir el carrito */
 body:not(.admin-body) #cartFloating,
-body:not(.admin-body) .cart-floating { display: none !important; }
+body:not(.admin-body) .cart-floating {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  z-index: 90;
+  pointer-events: auto !important;
+  cursor: pointer;
+}
 body:not(.admin-body) #productsGrid,
 body:not(.admin-body) #offersGrid,
 body:not(.admin-body) .categories-grid,
@@ -529,4 +537,47 @@ body:not(.admin-body).dark-mode .contact-card p { color: #c1b4c7 !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   body:not(.admin-body) *, .admin-body * { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+
+/* === CART BUTTONS RELIABLE === */
+body:not(.admin-body) #cartBtn,
+body:not(.admin-body) .cart-btn,
+body:not(.admin-body) #cartFloating,
+body:not(.admin-body) .cart-floating,
+body:not(.admin-body) .btn-add-cart,
+body:not(.admin-body) .cart-abs-pay,
+body:not(.admin-body) .cart-abs-remove,
+body:not(.admin-body) .cart-abs-clear,
+body:not(.admin-body) #checkoutBtn {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  position: relative;
+  z-index: 2;
+}
+body:not(.admin-body) #cartFloating,
+body:not(.admin-body) .cart-floating {
+  position: fixed !important;
+  bottom: 24px !important;
+  right: 24px !important;
+  width: 60px !important;
+  height: 60px !important;
+  border-radius: 50% !important;
+  z-index: 90 !important;
+}
+#cartModal.show,
+.modal-overlay.show {
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+
+/* hide brand watermark */
+.hero-section::before,
+.store-container::before {
+  display: none !important;
+  background: none !important;
+  content: none !important;
 }

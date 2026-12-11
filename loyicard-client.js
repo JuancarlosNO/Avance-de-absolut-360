@@ -110,7 +110,7 @@
         email: global.currentUser.email,
         orderId: order.id,
         total: order.total,
-        currency: 'USD',
+        currency: 'PEN',
         items: (order.items || []).map(it => ({
           name: it.name,
           qty: it.qty,

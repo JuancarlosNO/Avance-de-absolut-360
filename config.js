@@ -79,13 +79,14 @@ const ORDER_STATUSES = [
 
 const PAYMENT_STATUSES = [
   { id: 'pendiente', label: 'Pendiente de pago', class: 'low' },
+  { id: 'por_verificar', label: 'Pago por verificar', class: 'offer' },
   { id: 'prepagado', label: 'Prepagado', class: 'in' },
   { id: 'parcial', label: 'Pago parcial', class: 'offer' },
   { id: 'pagado', label: 'Pagado', class: 'in' },
   { id: 'anulado', label: 'Anulado', class: 'out' }
 ];
 
-const USD_RATE = 3.75; // 1 USD ≈ 3.75 PEN
+const USD_RATE = 3.75; // referencia interna; la tienda muestra solo S/
 const IGV_RATE = 0.18;
 const SHIPPING = { lima: 15, provincia: 25 };
 const FREE_SHIPPING_MIN = 50; // S/ — como en el ticker del video

@@ -305,6 +305,7 @@ function sendOrderEmailJS(order) {
     '\nItems: ' + itemsText +
     '\nPago: ' + (order.paymentMethod || '')
   );
+  const fromEmail = (STORE_CONTACT && STORE_CONTACT.email) || 'comercial@absolut-360.com';
   return emailjs.send(cfg.serviceId, cfg.templateId, {
     order_id: order.id,
     customer_name: order.userName || user.name || order.customerName || '',
@@ -314,7 +315,10 @@ function sendOrderEmailJS(order) {
     total: (typeof formatPrice === 'function' ? formatPrice(order.total) : String(order.total)),
     items: itemsText,
     payment_method: order.paymentMethod || '',
-    to_email: STORE_CONTACT.email,
+    to_email: fromEmail,
+    from_name: 'Absolut 360',
+    from_email: fromEmail,
+    reply_to: order.userEmail || user.email || order.customerEmail || fromEmail,
     subject,
     message
   }).then(() => true).catch(err => { console.warn('EmailJS', err); return false; });
@@ -323,8 +327,12 @@ function sendOrderEmailJS(order) {
 function sendGenericEmailJS({ subject, message, client_name, order_id }) {
   const cfg = getEmailJSConfig();
   if (!cfg.ready || typeof emailjs === 'undefined') return Promise.resolve(false);
+  const fromEmail = (STORE_CONTACT && STORE_CONTACT.email) || 'comercial@absolut-360.com';
   return emailjs.send(cfg.serviceId, cfg.templateId, {
-    to_email: STORE_CONTACT.email,
+    to_email: fromEmail,
+    from_name: 'Absolut 360',
+    from_email: fromEmail,
+    reply_to: fromEmail,
     subject: subject || 'Aviso Absolut 360',
     message: message || '',
     client_name: client_name || '',
@@ -459,12 +467,9 @@ function buildQuoteSentEmail(q) {
   };
 }
 
-function acceptQuoteByToken(token) {
+async function acceptQuoteByToken(token) {
   if (!token) return { ok: false, msg: 'Token inválido' };
-  // Validación en servidor cuando la API está disponible (evita aceptar sin token real)
-  if (typeof DbApi !== 'undefined' && DbApi.acceptQuote && window.__A360_DB__) {
-    DbApi.acceptQuote(token).catch(() => {});
-  }
+
   const q = quotes.find(x => x.token === token || x.id === token);
   if (!q) return { ok: false, msg: 'Cotización no encontrada' };
   if (q.status === 'aceptada' && q.orderId) {
@@ -475,6 +480,19 @@ function acceptQuoteByToken(token) {
   }
   if (q.amount == null || Number(q.amount) <= 0) {
     return { ok: false, msg: 'La cotización aún no tiene monto formal. Espera la respuesta del equipo.' };
+  }
+
+  // Esperar confirmación del servidor cuando la API está disponible
+  if (typeof DbApi !== 'undefined' && DbApi.acceptQuote && window.__A360_DB__) {
+    try {
+      const serverRes = await DbApi.acceptQuote(token);
+      if (!serverRes || serverRes.error || (serverRes.ok === false)) {
+        return { ok: false, msg: (serverRes && (serverRes.error || serverRes.msg)) || 'El servidor rechazó la aceptación' };
+      }
+    } catch (err) {
+      console.warn('acceptQuote server', err);
+      return { ok: false, msg: 'No se pudo confirmar con el servidor. Intenta de nuevo.' };
+    }
   }
 
   const product = q.productId ? getProduct(q.productId) : null;
@@ -496,7 +514,7 @@ function acceptQuoteByToken(token) {
     subtotal: Number(q.amount),
     total: Number(q.amount),
     discount: 0,
-    status: 'pagado',
+    status: 'pendiente',
     paymentStatus: 'prepagado',
     paymentMethod: 'cotizacion',
     seenByAdmin: false,
@@ -514,7 +532,6 @@ function acceptQuoteByToken(token) {
   q.seenByAdmin = false;
   saveQuotes();
 
-  // Correo tipo video: "Cotización ACEPTADA ABS-..."
   const mail = buildQuoteAcceptedEmail(q, order);
   try {
     if (typeof sendOrderEmailJS === 'function') {
@@ -531,14 +548,27 @@ function acceptQuoteByToken(token) {
   return { ok: true, quote: q, order, mail };
 }
 
-function openAcceptQuoteModal(token) {
-  const res = acceptQuoteByToken(token);
+async function openAcceptQuoteModal(token) {
   let overlay = document.getElementById('acceptQuoteModal');
   if (!overlay) {
     overlay = document.createElement('div');
     overlay.id = 'acceptQuoteModal';
     overlay.className = 'modal-overlay';
     document.body.appendChild(overlay);
+  }
+  // Mostrar estado de espera mientras el servidor responde
+  overlay.innerHTML = `
+    <div class="modal" style="max-width:420px;padding:24px">
+      <h3>📋 Cotización</h3>
+      <p>Confirmando aceptación con el servidor…</p>
+    </div>`;
+  overlay.classList.add('show');
+
+  let res;
+  try {
+    res = await acceptQuoteByToken(token);
+  } catch (e) {
+    res = { ok: false, msg: 'Error al aceptar la cotización. Intenta de nuevo.' };
   }
   if (!res.ok) {
     overlay.innerHTML = `

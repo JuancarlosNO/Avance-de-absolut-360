@@ -50,16 +50,31 @@ function addToCart(productId, quantity = 1) {
 window.addToCart = addToCart;
 
 function updateCartQty(productId, newQty) {
-  const product = getProduct(productId);
-  if (!product) return;
-  if (newQty <= 0) cart = cart.filter(i => Number(i.id) !== Number(productId));
-  else if (newQty > product.stock) {
-    showToast(`⚠️ Solo hay ${product.stock} unidades`, 'warning');
+  productId = Number(productId);
+  newQty = parseInt(newQty, 10);
+  if (!Array.isArray(cart)) cart = [];
+  if (!Number.isFinite(newQty) || newQty <= 0) {
+    cart = cart.filter(i => Number(i.id) !== productId);
+    saveCart();
+    renderCart();
     return;
-  } else {
-    const item = cart.find(i => Number(i.id) === Number(productId));
-    if (item) item.qty = newQty;
   }
+  const product = typeof getProduct === 'function' ? getProduct(productId) : null;
+  if (!product) {
+    // Producto ya no existe: quitar del carrito
+    cart = cart.filter(i => Number(i.id) !== productId);
+    saveCart();
+    renderCart();
+    return;
+  }
+  const stock = Number(product.stock);
+  if (Number.isFinite(stock) && stock > 0 && newQty > stock) {
+    if (typeof showToast === 'function') showToast('Solo hay ' + stock + ' unidades', 'warning');
+    newQty = stock;
+  }
+  const item = cart.find(i => Number(i.id) === productId);
+  if (item) item.qty = newQty;
+  else cart.push({ id: productId, qty: newQty });
   saveCart();
   renderCart();
 }
@@ -104,33 +119,45 @@ function renderCart() {
   const modal = document.getElementById('cartModal');
   if (modal) modal.querySelector('.modal-cart')?.classList.add('cart-abs');
 
+  if (!Array.isArray(cart)) cart = [];
+
   if (cart.length === 0) {
     cartItems.innerHTML = `<div class="empty-cart"><p class="empty-cart-icon">🛒</p><p>Tu carrito está vacío</p>
-      <button type="button" class="btn-secondary" onclick="closeModal(document.getElementById('cartModal'))">Seguir comprando</button></div>`;
-    if (cartTotalEl) cartTotalEl.textContent = '0.00';
+      <button type="button" class="btn-secondary" data-action="closeCartModal">Seguir comprando</button></div>`;
+    if (cartTotalEl) cartTotalEl.textContent = 'S/ 0.00';
     const extra = document.getElementById('cartAbsExtra');
     if (extra) extra.innerHTML = '';
+    const totalDiv = modal && modal.querySelector('.cart-total');
+    if (totalDiv) totalDiv.style.display = '';
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    if (checkoutBtn) {
+      checkoutBtn.style.display = '';
+      checkoutBtn.disabled = true;
+      checkoutBtn.textContent = 'Carrito vacío';
+    }
     return;
   }
 
   let subtotal = 0;
   const itemsHtml = cart.map(item => {
-    const p = getProduct(item.id);
+    const p = typeof getProduct === 'function' ? getProduct(item.id) : null;
     if (!p) return '';
-    const lineTotal = p.price * item.qty;
+    const qty = Number(item.qty) || 1;
+    const lineTotal = Number(p.price || 0) * qty;
     subtotal += lineTotal;
+    const maxStock = Math.max(1, Number(p.stock) || 99);
+    const safeName = String(p.name || 'Producto').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     return `
-      <div class="cart-item cart-abs-item">
+      <div class="cart-item cart-abs-item" data-cart-id="${p.id}">
         <div class="cart-abs-item-main">
           <div>
-            <h4>${p.name}</h4>
+            <h4>${safeName}</h4>
             <p class="cart-abs-unit">${formatPrice(p.price)} c/u</p>
           </div>
           <div class="cart-abs-item-actions">
-            <input type="number" min="1" max="${p.stock}" value="${item.qty}" class="cart-abs-qty"
-              onchange="updateCartQty(${p.id}, parseInt(this.value)||1)">
+            <input type="number" min="1" max="${maxStock}" value="${qty}" class="cart-abs-qty" data-cart-qty="${p.id}" inputmode="numeric">
             <span class="cart-abs-line">${formatPrice(lineTotal)}</span>
-            <button type="button" class="cart-abs-remove" onclick="removeFromCart(${p.id})">QUITAR</button>
+            <button type="button" class="cart-abs-remove" data-action="removeFromCart" data-arg="${p.id}">QUITAR</button>
           </div>
         </div>
       </div>`;
@@ -139,20 +166,20 @@ function renderCart() {
   cartItems.innerHTML = `
     <div class="cart-abs-head"><span class="cart-abs-kicker">VOL. 360 — TIENDA</span><h2>TU CARRITO</h2></div>
     ${itemsHtml}
-    <button type="button" class="cart-abs-clear" onclick="clearCart();renderCart();">VACIAR CARRITO</button>
+    <button type="button" class="cart-abs-clear" data-action="clearCartAndRender">VACIAR CARRITO</button>
   `;
 
   let discount = 0;
   if (appliedCoupon === 'POINTS_REDEEM') {
     discount = Math.min(window._pointsRedeemDiscount || 0, subtotal);
-  } else if (appliedCoupon && COUPONS[appliedCoupon]) {
+  } else if (appliedCoupon && typeof COUPONS !== 'undefined' && COUPONS[appliedCoupon]) {
     const c = COUPONS[appliedCoupon];
     discount = c.type === 'percent' ? subtotal * c.discount : c.discount;
   }
   let levelExtra = 0;
-  if (isClient()) {
+  if (typeof isClient === 'function' && isClient() && typeof getUserLevel === 'function' && typeof getUserPoints === 'function') {
     const lvl = getUserLevel(getUserPoints());
-    if (lvl.discount > 0) levelExtra = (subtotal - discount) * lvl.discount;
+    if (lvl && lvl.discount > 0) levelExtra = (subtotal - discount) * lvl.discount;
   }
   const productsTotal = Math.max(0, subtotal - discount - levelExtra);
 
@@ -169,27 +196,33 @@ function renderCart() {
     }
   }
   const checkoutBtn = document.getElementById('checkoutBtn');
-  if (checkoutBtn) checkoutBtn.style.display = 'none';
+  if (checkoutBtn) {
+    checkoutBtn.disabled = false;
+    checkoutBtn.textContent = '💳 Pagar · Yape / Plin / Tarjeta';
+    checkoutBtn.style.display = extra ? 'none' : '';
+  }
 
   if (extra) {
-    const leftShip = Math.max(0, FREE_SHIPPING_MIN - productsTotal);
-    const pctShip = Math.min(100, Math.round((productsTotal / FREE_SHIPPING_MIN) * 100));
+    const freeMin = (typeof FREE_SHIPPING_MIN !== 'undefined' ? FREE_SHIPPING_MIN : 50);
+    const leftShip = Math.max(0, freeMin - productsTotal);
+    const pctShip = Math.min(100, Math.round((productsTotal / freeMin) * 100));
     const shipHtml = leftShip <= 0
       ? `<div class="free-ship ok">🚚 ¡Envío gratis desbloqueado!</div>`
       : `<div class="free-ship"><div class="free-ship-text">Te faltan <strong>S/ ${leftShip.toFixed(2)}</strong> para envío gratis</div>
           <div class="free-ship-track"><div class="free-ship-fill" style="width:${pctShip}%"></div></div></div>`;
-    const pts = (typeof getUserPoints === 'function' && isClient()) ? getUserPoints() : 0;
-    const canRedeem = isClient() && pts >= 100;
-    const pointsHtml = isClient() ? `
+    const pts = (typeof getUserPoints === 'function' && typeof isClient === 'function' && isClient()) ? getUserPoints() : 0;
+    const canRedeem = typeof isClient === 'function' && isClient() && pts >= 100;
+    const shipLima = (typeof SHIPPING !== 'undefined' ? SHIPPING.lima : 15);
+    const shipProv = (typeof SHIPPING !== 'undefined' ? SHIPPING.provincia : 25);
+    const pointsHtml = (typeof isClient === 'function' && isClient()) ? `
       <div class="cart-points-box ${canRedeem ? 'can-redeem' : ''}">
         <div class="cart-points-head">
           <span>⭐ Tus puntos LoyiCard</span>
           <strong>${pts} pts</strong>
         </div>
         <p class="cart-points-hint">100 pts = S/ 10 de descuento · ${canRedeem ? 'Listo para canjear' : 'Sigue comprando para canjear'}</p>
-        <button type="button" class="btn-block cart-points-btn" ${canRedeem && appliedCoupon !== 'POINTS_REDEEM' ? '' : 'disabled'}
-          onclick="redeemPoints();renderCart();">${appliedCoupon === 'POINTS_REDEEM' ? '✓ Puntos aplicados' : 'Canjear puntos en carrito'}</button>
-        ${appliedCoupon === 'POINTS_REDEEM' ? '<button type="button" class="btn-ghost btn-sm" onclick="cancelPointsRedeem();renderCart();">Quitar canje</button>' : ''}
+        <button type="button" class="btn-block cart-points-btn" data-action="redeemPointsAndRender" ${canRedeem && appliedCoupon !== 'POINTS_REDEEM' ? '' : 'disabled'}>${appliedCoupon === 'POINTS_REDEEM' ? '✓ Puntos aplicados' : 'Canjear puntos en carrito'}</button>
+        ${appliedCoupon === 'POINTS_REDEEM' ? '<button type="button" class="btn-ghost btn-sm" data-action="cancelPointsAndRender">Quitar canje</button>' : ''}
       </div>` : `<div class="cart-points-box guest"><p>Inicia sesión para acumular y canjear puntos LoyiCard</p></div>`;
 
     extra.innerHTML = `
@@ -198,27 +231,97 @@ function renderCart() {
           <h3>RESUMEN</h3>
           <div class="cart-sum-row"><span>Subtotal</span><span>${formatPrice(subtotal)}</span></div>
           ${discount > 0 ? `<div class="cart-sum-row discount"><span>Descuento</span><span>−${formatPrice(discount)}</span></div>` : ''}
-          <div class="cart-sum-row"><span>Envío Lima</span><span>${formatPrice(SHIPPING.lima)}</span></div>
-          <div class="cart-sum-row"><span>Envío Provincia</span><span>${formatPrice(SHIPPING.provincia)}</span></div>
-          <div class="cart-sum-row total"><span>Total productos</span><span id="cartTotal">${formatPrice(productsTotal)}</span></div>
+          <div class="cart-sum-row"><span>Envío Lima</span><span>${formatPrice(shipLima)}</span></div>
+          <div class="cart-sum-row"><span>Envío Provincia</span><span>${formatPrice(shipProv)}</span></div>
+          <div class="cart-sum-row total"><span>Total productos</span><span class="cart-total-live">${formatPrice(productsTotal)}</span></div>
           <div class="free-ship-box">${shipHtml}</div>
-          <p class="cart-ship-note">🚚 Envío gratis desde <strong>S/ ${FREE_SHIPPING_MIN}</strong>. En checkout eliges Lima o Provincia.</p>
+          <p class="cart-ship-note">🚚 Envío gratis desde <strong>S/ ${freeMin}</strong>. En checkout eliges Lima o Provincia.</p>
           ${pointsHtml}
-          <button type="button" class="btn-block cart-abs-pay" onclick="checkout()">IR A PAGAR →</button>
-          <button type="button" class="btn-block cart-abs-continue" onclick="closeModal(document.getElementById('cartModal'))">SEGUIR COMPRANDO</button>
+          <button type="button" class="btn-block cart-abs-pay" data-action="checkout">IR A PAGAR →</button>
+          <button type="button" class="btn-block cart-abs-continue" data-action="closeCartModal">SEGUIR COMPRANDO</button>
           <p class="cart-pay-foot" id="cartPayFoot">Pago seguro · Yape / Plin / transferencia · Confirmación por WhatsApp</p>
           <div class="cart-pay-badges" id="cartPayBadges"></div>
         </div>
       </div>
       <div class="coupon-box cart-coupon-v2 u-mt-12">
         <input type="text" id="couponInput" placeholder="Cupón (ej. BIENVENIDO10)">
-        <button type="button" class="btn-secondary" onclick="applyCoupon()">Aplicar</button>
+        <button type="button" class="btn-secondary" data-action="applyCoupon">Aplicar</button>
         <div id="couponMsg" class="coupon-msg"></div>
       </div>
     `;
   }
-  if (cartTotalEl) cartTotalEl.textContent = productsTotal.toFixed(2);
+  if (cartTotalEl) {
+    cartTotalEl.textContent = (typeof formatPrice === 'function' ? formatPrice(productsTotal) : ('S/ ' + productsTotal.toFixed(2)));
+  }
   try { fillCartPayBadges(); } catch (_) {}
+  try { bindCartDomEvents(); } catch (_) {}
+}
+
+/** Listeners sin onclick inline (compatible con CSP script-src 'self') */
+function bindCartDomEvents() {
+  const root = document.getElementById('cartModal') || document;
+
+  // Cantidades
+  root.querySelectorAll('[data-cart-qty]').forEach(inp => {
+    if (inp.dataset.boundCartQty) return;
+    inp.dataset.boundCartQty = '1';
+    const handler = () => {
+      const id = Number(inp.getAttribute('data-cart-qty'));
+      const qty = parseInt(inp.value, 10) || 1;
+      if (typeof updateCartQty === 'function') updateCartQty(id, qty);
+    };
+    inp.addEventListener('change', handler);
+    inp.addEventListener('blur', handler);
+  });
+
+  // Botones del carrito (respaldo directo además de data-action)
+  const pay = root.querySelector('.cart-abs-pay, #checkoutBtn, [data-action="checkout"]');
+  if (pay && !pay.dataset.boundPay) {
+    pay.dataset.boundPay = '1';
+    pay.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (typeof checkout === 'function') checkout();
+    });
+  }
+  root.querySelectorAll('[data-action="clearCartAndRender"], .cart-abs-clear').forEach(btn => {
+    if (btn.dataset.boundClear) return;
+    btn.dataset.boundClear = '1';
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (typeof clearCart === 'function') clearCart();
+      if (typeof renderCart === 'function') renderCart();
+    });
+  });
+  root.querySelectorAll('[data-action="removeFromCart"], .cart-abs-remove').forEach(btn => {
+    if (btn.dataset.boundRemove) return;
+    btn.dataset.boundRemove = '1';
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      const id = Number(btn.getAttribute('data-arg') || btn.getAttribute('data-cart-id'));
+      if (typeof removeFromCart === 'function') removeFromCart(id);
+    });
+  });
+  root.querySelectorAll('[data-action="closeCartModal"], .cart-abs-continue').forEach(btn => {
+    if (btn.dataset.boundClose) return;
+    btn.dataset.boundClose = '1';
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (typeof window.closeCartModal === 'function') window.closeCartModal();
+      else {
+        const m = document.getElementById('cartModal');
+        if (m) m.classList.remove('show');
+        document.body.classList.remove('modal-open');
+      }
+    });
+  });
+  root.querySelectorAll('[data-action="applyCoupon"]').forEach(btn => {
+    if (btn.dataset.boundCoupon) return;
+    btn.dataset.boundCoupon = '1';
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (typeof applyCoupon === 'function') applyCoupon();
+    });
+  });
 }
 
 function fillCartPayBadges() {
@@ -312,45 +415,59 @@ function logActivity(type, msg, meta) {
 }
 
 function ensurePaymentModal() {
-  if (document.getElementById('paymentModal')) return;
+  const existing = document.getElementById('paymentModal');
+  if (existing) {
+    // Actualizar estructura si falta el marco QR responsive
+    if (!existing.querySelector('.qr-frame') && existing.querySelector('#paymentQrImg')) {
+      const img = existing.querySelector('#paymentQrImg');
+      const frame = document.createElement('div');
+      frame.className = 'qr-frame';
+      img.parentNode.insertBefore(frame, img);
+      frame.appendChild(img);
+    }
+    return;
+  }
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
   overlay.id = 'paymentModal';
   overlay.innerHTML = `
     <div class="modal modal-payment">
-      <button class="modal-close" data-close>&times;</button>
+      <div class="payment-sheet-handle" aria-hidden="true"></div>
+      <button class="modal-close" data-close aria-label="Cerrar">&times;</button>
       <div class="payment-header">
-        <h2>💳 Método de pago</h2>
-        <p>Yape, Plin (QR) o Tarjeta de crédito</p>
+        <h2>Método de pago</h2>
+        <p>Elige Yape, Plin o tarjeta · Pago seguro en soles (S/)</p>
       </div>
       <div class="payment-amount" id="paymentAmount">S/ 0.00</div>
       <div class="payment-methods">
-        <button type="button" class="payment-method-btn" data-method="yape" onclick="selectPaymentMethod('yape')">
+        <button type="button" class="payment-method-btn" data-method="yape" data-action="selectPaymentMethod" data-arg="yape">
           <span class="pm-icon">💜</span>
           <span class="pm-name">Yape</span>
           <span class="pm-sub">QR desde el celular</span>
         </button>
-        <button type="button" class="payment-method-btn" data-method="plin" onclick="selectPaymentMethod('plin')">
+        <button type="button" class="payment-method-btn" data-method="plin" data-action="selectPaymentMethod" data-arg="plin">
           <span class="pm-icon">💙</span>
           <span class="pm-name">Plin</span>
           <span class="pm-sub">QR desde el celular</span>
         </button>
-        <button type="button" class="payment-method-btn" data-method="card" onclick="selectPaymentMethod('card')">
+        <button type="button" class="payment-method-btn" data-method="card" data-action="selectPaymentMethod" data-arg="card">
           <span class="pm-icon">💳</span>
           <span class="pm-name">Tarjeta</span>
           <span class="pm-sub">Crédito / Débito</span>
         </button>
       </div>
       <div class="payment-qr-panel" id="paymentQrPanel">
-        <img class="qr-code" id="paymentQrImg" src="" alt="Código QR">
+        <div class="qr-frame">
+          <img class="qr-code" id="paymentQrImg" src="" alt="Código QR de pago">
+        </div>
         <div class="qr-brand" id="paymentQrBrand">Yape</div>
-        <div class="qr-phone" id="paymentQrPhone">999 888 777</div>
-        <p class="qr-hint" id="paymentQrHint">Abre la app y escanea el QR</p>
+        <div class="qr-phone" id="paymentQrPhone">901 345 791 · Absolut 360 S.A.C.</div>
+        <p class="qr-hint" id="paymentQrHint">Abre Yape → Escanear QR y confirma el monto</p>
         <ul class="payment-steps">
           <li data-step="1">Abre Yape o Plin en tu celular</li>
           <li data-step="2">Toca escanear QR</li>
           <li data-step="3">Confirma el monto exacto</li>
-          <li data-step="4">Pulsa «Ya pagué»</li>
+          <li data-step="4">Pulsa «Ya pagué» — el equipo verificará el pago</li>
         </ul>
       </div>
       <div class="payment-card-panel" id="paymentCardPanel">
@@ -382,13 +499,13 @@ function ensurePaymentModal() {
             </div>
           </div>
         </div>
-        <p class="payment-note">🔒 Modo demo: no se procesa cobro real. Los datos no se envían a ningún servidor.</p>
+        <p class="payment-note">🔒 El pedido quedará como «pago por verificar» hasta la confirmación de la pasarela o del administrador. Configura Culqi o Mercado Pago en el servidor para cobro automático.</p>
       </div>
       <div class="payment-actions">
-        <button type="button" class="btn-primary" id="confirmPaymentBtn" onclick="confirmPayment()" disabled>
+        <button type="button" class="btn-primary" id="confirmPaymentBtn" data-action="confirmPayment" disabled>
           ✅ Confirmar pago
         </button>
-        <button type="button" class="btn-secondary" onclick="closeModal(document.getElementById('paymentModal'))">
+        <button type="button" class="btn-secondary" data-action="closePaymentModal">
           Cancelar
         </button>
       </div>
@@ -473,7 +590,7 @@ function selectPaymentMethod(method) {
   if (confirmBtn) {
     confirmBtn.disabled = false;
     confirmBtn.dataset.method = method;
-    confirmBtn.textContent = '✅ Ya pagué · Confirmar pedido';
+    confirmBtn.textContent = '✅ Ya pagué · Registrar pedido';
   }
 }
 
@@ -496,7 +613,7 @@ function openPaymentModal(totals) {
   selectPaymentMethod('yape');
 }
 
-function validateCardDemo() {
+function validateCardPayment() {
   const num = (document.getElementById('cardNumber')?.value || '').replace(/\s/g, '');
   const name = (document.getElementById('cardName')?.value || '').trim();
   const exp = (document.getElementById('cardExp')?.value || '').trim();
@@ -515,11 +632,13 @@ function confirmPayment() {
   }
   const method = document.getElementById('confirmPaymentBtn')?.dataset.method || 'yape';
   if (method === 'card') {
-    const err = validateCardDemo();
+    const err = validateCardPayment();
     if (err) { showToast(err, 'error'); return; }
   }
 
   const { subtotal, discount, total, pointsUsed, orderItems } = pendingPayment;
+  // El cliente solo declara el pago. Queda «por verificar» hasta que un admin
+  // o la confirmación de la pasarela lo marque como pagado.
   const order = {
     id: 'ORD-' + Date.now().toString(36).toUpperCase(),
     userId: currentUser.id,
@@ -534,8 +653,8 @@ function confirmPayment() {
     paymentMethod: method,
     channel: 'web',
     sales_channel: 'web',
-    status: 'pagado',
-    paymentStatus: 'pagado',
+    status: 'pendiente',
+    paymentStatus: 'por_verificar',
     seenByAdmin: false,
     date: new Date().toISOString()
   };
@@ -566,12 +685,12 @@ function confirmPayment() {
   window._pointsRedeemCost = 0;
 
   const label = PAYMENT_CONFIG[method]?.name || method;
-  logActivity('order', `Pedido ${order.id} pagado con ${label} · ${formatPrice(total)}`, { orderId: order.id, method, total });
+  logActivity('order', `Pedido ${order.id} declarado pagado con ${label} · pendiente de verificación · ${formatPrice(total)}`, { orderId: order.id, method, total });
 
   clearCart();
   pendingPayment = null;
   closeModal(document.getElementById('paymentModal'));
-  showToast(`🎉 ¡Pago con ${label} confirmado! #${order.id}`);
+  showToast(`Pedido #${order.id} registrado. Pago con ${label} pendiente de verificación.`);
   if (document.getElementById('productsGrid')) renderProducts(getFilteredProducts());
   if (typeof renderClientDashboard === 'function' && isClient()) {
     try { renderClientDashboard(); } catch (_) {}
@@ -987,6 +1106,12 @@ window.removeProductImage = removeProductImage;
 window.applySuggestedCategory = applySuggestedCategory;
 window.selectPaymentMethod = selectPaymentMethod;
 window.confirmPayment = confirmPayment;
+window.closePaymentModal = function () {
+  const m = document.getElementById('paymentModal');
+  if (typeof closeModal === 'function') closeModal(m);
+  else if (m) m.classList.remove('show');
+};
+
 
 
 
@@ -998,4 +1123,35 @@ window.clearCart = clearCart;
 window.renderCart = renderCart;
 window.updateCartUI = updateCartUI;
 window.checkout = typeof checkout === 'function' ? checkout : window.checkout;
+window.closeCartModal = function () {
+  const m = document.getElementById('cartModal');
+  if (typeof closeModal === 'function') closeModal(m);
+  else if (m) m.classList.remove('show');
+};
+window.clearCartAndRender = function () {
+  clearCart();
+  renderCart();
+};
+window.redeemPointsAndRender = function () {
+  if (typeof redeemPoints === 'function') redeemPoints();
+  renderCart();
+};
+window.cancelPointsAndRender = function () {
+  if (typeof cancelPointsRedeem === 'function') cancelPointsRedeem();
+  else { appliedCoupon = null; window._pointsRedeemDiscount = 0; window._pointsRedeemCost = 0; }
+  renderCart();
+};
+window.bindCartDomEvents = bindCartDomEvents;
+window.applyCoupon = applyCoupon;
 
+
+
+
+window.openCartModal = window.openCartModal || function () {
+  try {
+    if (typeof renderCart === 'function') renderCart();
+    var m = document.getElementById('cartModal');
+    if (m) { m.classList.add('show'); document.body.classList.add('modal-open'); }
+    if (typeof bindCartDomEvents === 'function') bindCartDomEvents();
+  } catch (e) { console.error(e); }
+};

@@ -16,7 +16,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { openDb, persist, migrate, seed, all, get, run, DB_PATH } = require('./db-init');
+const { openDb, persist, migrate, seed, ensureAdminFromEnv, all, get, run, DB_PATH } = require('./db-init');
 
 const PORT = process.env.PORT || 8787;
 const ROOT = __dirname;
@@ -652,6 +652,7 @@ async function start() {
   db = opened.db;
   migrate(db);
   seed(db);
+  ensureAdminFromEnv(db, hashPassword);
   persist(db);
   migratePasswordsIfNeeded();
 

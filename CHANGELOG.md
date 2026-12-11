@@ -1,5 +1,20 @@
 # Changelog — Absolut 360
 
+## [Avance-2] — 2026-12-10
+
+### Revisión «avance final» — correcciones prioritarias
+1. **Ya pagué**: el cliente solo declara el pago; el pedido queda `status: pendiente` y `paymentStatus: por_verificar`. Solo un admin (panel) o la pasarela puede marcar `pagado`.
+2. **Admin de instalación**: eliminadas cuentas fijas del seed. El primer admin se crea con `A360_ADMIN_EMAIL` + `A360_ADMIN_PASSWORD` (+ opcional `A360_ADMIN_NAME`).
+3. **Aceptar cotización**: flujo async; espera `POST /api/quotes/accept`, muestra error si falla y no marca aceptada hasta OK del servidor.
+4. **Moneda y textos**: precios y totales solo en **S/**; eliminados residuales en dólares en HTML de tienda y carrito.
+5. **Correo**: EmailJS envía con `from_email` / `to_email` = `comercial@absolut-360.com` (configurar claves reales en panel o `EMAILJS_CONFIG`).
+6. **Pagos**: Yape / Plin / tarjeta preparados para cobro real; nota de “por verificar” y mención de Culqi / Mercado Pago.
+7. **Datos demo**: sin usuarios de prueba en seed ni en `defaultUsers`; staff admin vacío por defecto.
+8. **Marca de agua**: añadido `css/image.png` para las reglas `url('image.png')` del inicio.
+
+### Carrito
+- Totales en S/, sanitizado de ítems inválidos, botón de pago coherente con carrito vacío/lleno.
+
 ## [Unreleased] — 2026-12-01
 
 ### Seguridad

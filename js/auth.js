@@ -77,7 +77,7 @@ function register(name, email, password, extra = {}) {
   }
   const birth = extra.birth || '';
   const newUser = {
-    id: Math.max(...users.map(u => u.id), 0) + 1,
+    id: (users.length ? Math.max(...users.map(u => Number(u.id) || 0)) : 0) + 1,
     name: name.trim(),
     email: email.trim().toLowerCase(),
     password: (typeof hashPassword === 'function' ? hashPassword(password) : password),
@@ -167,31 +167,22 @@ function switchAuthTab(tab) {
 
 
 
-/** Asegura usuarios demo + sesión coherente (no rompe iniciar sesión) */
+/** Inicializa lista de usuarios local (sin cuentas de prueba fijas). */
 function ensureDemoUsers() {
   try {
-    if (!Array.isArray(users) || users.length === 0) {
+    if (!Array.isArray(users)) users = [];
+    if (users.length === 0 && Array.isArray(defaultUsers) && defaultUsers.length) {
       users = structuredClone(defaultUsers);
       if (typeof hashPlainUsers === 'function') hashPlainUsers(users);
       saveUsers();
       return;
     }
-    // Si faltan cuentas demo, reinsertarlas sin borrar las demás
-    defaultUsers.forEach(du => {
-      if (!users.some(u => u.email.toLowerCase() === du.email.toLowerCase())) {
-        users.push(structuredClone(du));
-      }
-    });
-    // Garantizar al menos un operador
-    if (!users.some(u => u.role === 'admin')) {
-      const adm = structuredClone(defaultUsers.find(u => u.role === 'admin') || defaultUsers[0]);
-      users.unshift(adm);
-    }
     // Día 6: asegurar que ninguna contraseña quede en texto plano
-    if (typeof hashPlainUsers === 'function') hashPlainUsers(users);
-    saveUsers();
+    if (typeof hashPlainUsers === 'function' && hashPlainUsers(users) > 0) {
+      saveUsers();
+    }
   } catch (e) {
-    console.warn('ensureDemoUsers', e);
+    console.warn('ensureUsers', e);
   }
 }
 

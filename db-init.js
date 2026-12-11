@@ -151,13 +151,45 @@ function seed(db) {
   }
   ins.free();
 
-  // Contraseñas en texto plano aquí; server.js las migra a sha256$salt$hash al arrancar.
-  // (No uses estas credenciales en producción.)
-  db.run(
-    `INSERT INTO users (id,name,email,password,role,phone,address,points,level,created_at)
-     VALUES (1,'Administrador','admin@tutienda.com','sha256$a1b2c3d4e5f60708$8dd87bc4093c288812c2cfd94d10e264d88e1f8c0659071a29668ba536690fa1','admin','','','0','Bronce','2026-01-01'),
-            (2,'Cliente Demo','cliente@demo.com','sha256$b2c3d4e5f6070819$a5ce2001dd67fa05832dae8bd5e5b1767fd0f66f2558caf191feb81f2d95df5a','client','999000111','Lima, Perú (demo)',350,'Bronce','2026-02-15')`
+  // Sin cuentas de prueba. El primer administrador se crea en la instalación
+  // con A360_ADMIN_EMAIL + A360_ADMIN_PASSWORD (ver ensureAdminFromEnv).
+  return true;
+}
+
+/**
+ * Crea el primer administrador si no existe ninguno y hay variables de entorno.
+ * @param {object} db
+ * @param {(password: string) => string} [hashPasswordFn]
+ */
+function ensureAdminFromEnv(db, hashPasswordFn) {
+  const existing = get(db, `SELECT id FROM users WHERE role = 'admin' LIMIT 1`);
+  if (existing) return false;
+
+  const email = String(process.env.A360_ADMIN_EMAIL || '').trim().toLowerCase();
+  const password = String(process.env.A360_ADMIN_PASSWORD || '');
+  const name = String(process.env.A360_ADMIN_NAME || 'Administrador').trim() || 'Administrador';
+
+  if (!email || !password) {
+    console.warn(
+      '[setup] No hay administrador. Define A360_ADMIN_EMAIL y A360_ADMIN_PASSWORD ' +
+        'en el entorno e inicia de nuevo para crear el primer admin.'
+    );
+    return false;
+  }
+  if (password.length < 8) {
+    console.warn('[setup] A360_ADMIN_PASSWORD debe tener al menos 8 caracteres.');
+    return false;
+  }
+
+  const hashed = typeof hashPasswordFn === 'function' ? hashPasswordFn(password) : password;
+  const createdAt = new Date().toISOString().slice(0, 10);
+  run(
+    db,
+    `INSERT INTO users (name,email,password,role,phone,address,points,level,created_at)
+     VALUES (?,?,?,?,?,?,?,?,?)`,
+    [name, email, hashed, 'admin', '', '', 0, 'Bronce', createdAt]
   );
+  console.log('[setup] Administrador creado:', email);
   return true;
 }
 
@@ -179,4 +211,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { openDb, persist, migrate, seed, all, get, run, DB_PATH };
+module.exports = { openDb, persist, migrate, seed, ensureAdminFromEnv, all, get, run, DB_PATH };

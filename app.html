@@ -59,7 +59,7 @@
           <button class="header-fav-btn" id="headerFavBtn" type="button" title="Favoritos" aria-label="Favoritos" data-action="openFavoritesFromHeader">
             ❤️ <span class="fav-count" id="headerFavCount">0</span>
           </button>
-          <button class="cart-btn" id="cartBtn" type="button" aria-label="Carrito">
+          <button class="cart-btn" id="cartBtn" type="button" aria-label="Carrito" data-action="openCartModal">
             🛒 <span class="cart-count" id="cartCount">0</span>
           </button>
         </div>
@@ -171,8 +171,8 @@
             <span class="rating-text" id="detailReviews">4.5 (128 reseñas)</span>
           </div>
           <div class="price-detail">
-            <span class="price-main" id="detailPrice">$59.99</span>
-            <span class="price-old" id="detailOldPrice">$89.99</span>
+            <span class="price-main" id="detailPrice">S/ 0.00</span>
+            <span class="price-old" id="detailOldPrice">S/ 0.00</span>
             <span class="discount-badge" id="detailDiscount">-33%</span>
           </div>
           <div id="detailStock" class="stock-status-badge"></div>
@@ -214,7 +214,7 @@
             <button class="btn-large btn-primary" id="detailAddToCart">🛒 Agregar al Carrito</button>
           </div>
           <div class="product-meta">
-            <div class="meta-item">📦 Envío gratis en compras mayores a $50</div>
+            <div class="meta-item">📦 Envío gratis en compras mayores a S/ 50</div>
             <div class="meta-item">🔄 Devolución gratuita en 30 días</div>
             <div class="meta-item">🛡️ Garantía de 1 año</div>
             <div class="meta-item">💳 Pago seguro</div>
@@ -276,7 +276,7 @@
         <div class="stat-card stat-info">
           <div class="stat-icon">💰</div>
           <div class="stat-info">
-            <div class="stat-value" id="statValue">$0</div>
+            <div class="stat-value" id="statValue">S/ 0.00</div>
             <div class="stat-label">Valor Inventario</div>
           </div>
         </div>
@@ -311,7 +311,7 @@
         <div class="stat-card stat-info">
           <div class="stat-icon">💵</div>
           <div class="stat-info">
-            <div class="stat-value" id="statRevenue">$0</div>
+            <div class="stat-value" id="statRevenue">S/ 0.00</div>
             <div class="stat-label">Ingresos</div>
           </div>
         </div>
@@ -549,13 +549,13 @@
       <button class="modal-close" data-close>&times;</button>
       <h2 class="u-7002f9ca">🛒 Tu Carrito</h2>
       <div id="cartItems"></div>
-      <div class="cart-total">Total: $<span id="cartTotal">0.00</span></div>
-      <button class="btn-primary btn-block u-a8129340" id="checkoutBtn">💳 Pagar · Yape / Plin / Tarjeta</button>
+      <div class="cart-total">Total: <span id="cartTotal">S/ 0.00</span></div>
+      <button class="btn-primary btn-block u-a8129340" id="checkoutBtn" data-action="checkout">💳 Pagar · Yape / Plin / Tarjeta</button>
     </div>
   </div>
 
   
-  <button type="button" class="cart-floating" id="cartFloating" aria-label="Abrir carrito" title="Ver carrito">
+  <button type="button" class="cart-floating" id="cartFloating" data-action="openCartModal" aria-label="Abrir carrito" title="Ver carrito">
     🛒
     <span class="cart-count" id="cartCountFloat">0</span>
   </button>

@@ -307,7 +307,7 @@ function renderAdminOrders() {
           </label>
           <label class="order-status-label">Cobro
             <select class="admin-select order-status-select" onchange="adminUpdatePaymentStatus('${o.id}', this.value)">
-              ${(typeof PAYMENT_STATUSES !== 'undefined' ? PAYMENT_STATUSES : [{id:'pendiente',label:'Pendiente de pago'},{id:'prepagado',label:'Prepagado'},{id:'parcial',label:'Pago parcial'},{id:'pagado',label:'Pagado'},{id:'anulado',label:'Anulado'}]).map(s => `<option value="${s.id}" ${(o.paymentStatus || 'pagado') === s.id ? 'selected' : ''}>${s.label}</option>`).join('')}
+              ${(typeof PAYMENT_STATUSES !== 'undefined' ? PAYMENT_STATUSES : [{id:'pendiente',label:'Pendiente de pago'},{id:'por_verificar',label:'Pago por verificar'},{id:'prepagado',label:'Prepagado'},{id:'parcial',label:'Pago parcial'},{id:'pagado',label:'Pagado'},{id:'anulado',label:'Anulado'}]).map(s => `<option value="${s.id}" ${(o.paymentStatus || 'pagado') === s.id ? 'selected' : ''}>${s.label}</option>`).join('')}
             </select>
           </label>
           <div class="order-admin-actions">
@@ -1329,8 +1329,7 @@ function getStaff() {
   let staff = JSON.parse(localStorage.getItem('staffUsers') || '[]');
   if (!staff.length) {
     staff = [
-      { id: 'staff-admin', name: 'Administrador', email: 'admin@tienda.com', role: 'admin', password: 'sha256$a1b2c3d4e5f60708$8dd87bc4093c288812c2cfd94d10e264d88e1f8c0659071a29668ba536690fa1' },
-      { id: 'staff-vend', name: 'Vendedor Demo', email: 'vendedor@tienda.com', role: 'vendedor', password: 'sha256$c3d4e5f60708192a$77d2030606297f7edafab08a4a99ab420ad48193be9683685940c2b79aa6dfc3' }
+
     ];
     localStorage.setItem('staffUsers', JSON.stringify(staff));
   }
@@ -1421,7 +1420,7 @@ function downloadStoreBackup() {
 function downloadStoreBackupSQL() {
   const products = JSON.parse(localStorage.getItem('products') || '[]');
   const orders = JSON.parse(localStorage.getItem('orders') || '[]');
-  let sql = '-- Absolut 360 demo export (no es MySQL real)\n';
+  let sql = '-- Absolut 360 export\n';
   sql += '-- Generado: ' + new Date().toISOString() + '\n\n';
   sql += 'CREATE TABLE IF NOT EXISTS products (id INT, name TEXT, price DECIMAL(10,2), stock INT);\n';
   products.forEach(p => {
